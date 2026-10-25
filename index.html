@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Odyssey 509-1333 Quiz</title>
+  <title>Quiz</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -20,22 +20,46 @@
 
     <main>
     <header>
-      <h1>Odyssey 509-1333</h1>
+      <div id="quiz-picker-row">
+        <label for="quiz-select" class="quiz-select-label">Quiz</label>
+        <div class="select-wrap">
+          <select id="quiz-select" aria-label="Select Quiz">
+            <optgroup label="Farewell to Manzanar">
+              <option value="manzanar-1-5">Farewell to Manzanar — Chapters 1–5</option>
+              <option value="manzanar-6-10">Farewell to Manzanar — Chapters 6–10</option>
+              <option value="manzanar-11-15">Farewell to Manzanar — Chapters 11–15</option>
+              <option value="manzanar-16-20">Farewell to Manzanar — Chapters 16–20</option>
+              <option value="manzanar-21-22">Farewell to Manzanar — Chapters 21–22</option>
+              <option value="manzanar-all">Farewell to Manzanar — All Chapters (1–22)</option>
+            </optgroup>
+            <optgroup label="The Odyssey">
+              <option value="odyssey">Odyssey 509–1333</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+
       <div id="topbar">
-        <p id="status">1 / 30 · Score 0</p>
+        <h1 id="quiz-title">Farewell to Manzanar — Chapters 1–5</h1>
         <div id="wallet">
           <span id="coins" title="Your coins">🪙 0</span>
           <button id="shop-open" type="button">🛍️ Shop</button>
         </div>
       </div>
+      <p id="status">1 / 27 · Score 0</p>
       <div id="progress" aria-hidden="true"><div id="bar"></div></div>
-      <div id="modes" role="group" aria-label="Quiz mode">
+      <div id="modes" role="group" aria-label="Quiz mode" hidden>
         <button id="mode-forward" class="mode active" type="button">Word → Definition</button>
         <button id="mode-reverse" class="mode" type="button">Definition → Word</button>
       </div>
     </header>
 
     <section id="quiz">
+      <div id="prompt-meta" hidden>
+        <span id="question-badge" class="badge"></span>
+        <button id="hint-btn" class="hint-btn" type="button" hidden>💡 Hint</button>
+      </div>
+      <div id="hint-box" class="hint-box" hidden></div>
       <p id="term"></p>
       <p id="feedback" aria-live="polite"></p>
       <div id="options"></div>
@@ -158,6 +182,7 @@
     </div>
   </section>
   <script src="cards.js"></script>
+  <script src="quizzes.js"></script>
   <script src="quiz.js"></script>
 </body>
 </html>

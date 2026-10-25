@@ -1,3 +1,23 @@
+let currentQuizId = "manzanar-1-5";
+try {
+  const saved = localStorage.getItem("quiz-selected-id");
+  if (saved && typeof QUIZZES !== "undefined" && QUIZZES[saved]) {
+    currentQuizId = saved;
+  }
+} catch (_) {}
+
+function getCurrentQuiz() {
+  if (typeof QUIZZES !== "undefined" && QUIZZES[currentQuizId]) {
+    return QUIZZES[currentQuizId];
+  }
+  return {
+    id: "manzanar-1-5",
+    title: "Farewell to Manzanar — Chapters 1–5",
+    type: "notebooklm",
+    questions: []
+  };
+}
+
 let order = [];
 let index = 0;
 let score = 0;
@@ -6,7 +26,7 @@ let currentOptions = [];
 let mode = "forward"; // "forward" = term -> definition, "reverse" = definition -> term
 let streak = 0;
 let maxStreak = 0;
-let selectedIndex = -1;
+let selectedIndices = new Set();
 let autoTimer = null;
 let audioCtx = null;
 
@@ -21,6 +41,12 @@ try {
   coins = 50;
 }
 
+const quizSelectEl = document.getElementById("quiz-select");
+const quizTitleEl = document.getElementById("quiz-title");
+const promptMetaEl = document.getElementById("prompt-meta");
+const questionBadgeEl = document.getElementById("question-badge");
+const hintBtnEl = document.getElementById("hint-btn");
+const hintBoxEl = document.getElementById("hint-box");
 const termEl = document.getElementById("term");
 const optionsEl = document.getElementById("options");
 const statusEl = document.getElementById("status");
@@ -35,6 +61,7 @@ const bestEl = document.getElementById("best");
 const missedEl = document.getElementById("missed");
 const restartBtn = document.getElementById("restart");
 const retryMissedBtn = document.getElementById("retry-missed");
+const modesEl = document.getElementById("modes");
 const modeForwardBtn = document.getElementById("mode-forward");
 const modeReverseBtn = document.getElementById("mode-reverse");
 const motionToggle = document.getElementById("motion-toggle");
@@ -98,8 +125,8 @@ function shuffle(arr) {
 function setMode(newMode) {
   if (mode === newMode) return;
   mode = newMode;
-  modeForwardBtn.classList.toggle("active", mode === "forward");
-  modeReverseBtn.classList.toggle("active", mode === "reverse");
+  if (modeForwardBtn) modeForwardBtn.classList.toggle("active", mode === "forward");
+  if (modeReverseBtn) modeReverseBtn.classList.toggle("active", mode === "reverse");
   start();
 }
 
@@ -192,14 +219,34 @@ function clearAuto() {
 function start(customOrder) {
   clearAuto();
   document.querySelectorAll(".confetti").forEach((n) => n.remove());
-  order = customOrder && customOrder.length ? shuffle([...customOrder]) : shuffle([...CARDS.keys()]);
+
+  const quiz = getCurrentQuiz();
+  if (quizTitleEl) quizTitleEl.textContent = quiz.title;
+  document.title = `${quiz.title} · Quiz`;
+
+  if (quizSelectEl && quizSelectEl.value !== currentQuizId) {
+    quizSelectEl.value = currentQuizId;
+  }
+
+  const isFlashcard = quiz.type === "flashcards";
+  if (modesEl) modesEl.hidden = !isFlashcard;
+
+  const totalItems = isFlashcard
+    ? (quiz.cards || (typeof CARDS !== "undefined" ? CARDS : [])).length
+    : (quiz.questions || []).length;
+
+  order = customOrder && customOrder.length
+    ? shuffle([...customOrder])
+    : shuffle([...Array(totalItems).keys()]);
+
   index = 0;
   score = 0;
   missed = [];
   streak = 0;
   maxStreak = 0;
   coinsEarnedRun = 0;
-  selectedIndex = -1;
+  selectedIndices = new Set();
+  graded = false;
   document.body.dataset.hype = "0";
   document.body.classList.remove("shake-rails");
   resultSection.hidden = true;
@@ -209,45 +256,159 @@ function start(customOrder) {
 
 function render() {
   clearAuto();
-  const card = CARDS[order[index]];
+  const quiz = getCurrentQuiz();
+  const isFlashcard = quiz.type === "flashcards";
+  const itemIndex = order[index];
+
   updateStatus();
-  const isReverse = mode === "reverse";
-  // restart entrance animation
+
+  // Reset hint & badge
+  if (hintBoxEl) {
+    hintBoxEl.hidden = true;
+    hintBoxEl.textContent = "";
+  }
+  if (hintBtnEl) {
+    hintBtnEl.hidden = true;
+  }
+  if (promptMetaEl) {
+    promptMetaEl.hidden = true;
+  }
+
+  // Restart entrance animation
   termEl.style.animation = "none";
   void termEl.offsetWidth;
   termEl.style.animation = "";
-  termEl.textContent = isReverse ? card.definition : card.term;
-  termEl.classList.toggle("definition-prompt", isReverse);
+
   setFeedback("", "");
-  selectedIndex = -1;
+  selectedIndices = new Set();
   graded = false;
   resetActionButton("Submit", false);
   submitBtn.disabled = true;
 
-  const others = CARDS.filter((_, i) => i !== order[index]);
-  currentOptions = shuffle([card, ...shuffle(others).slice(0, 3)]);
+  if (isFlashcard) {
+    const cards = quiz.cards || (typeof CARDS !== "undefined" ? CARDS : []);
+    const card = cards[itemIndex];
+    const isReverse = mode === "reverse";
+
+    termEl.textContent = isReverse ? card.definition : card.term;
+    termEl.className = isReverse ? "definition-prompt" : "";
+
+    const others = cards.filter((_, i) => i !== itemIndex);
+    currentOptions = shuffle([
+      { text: isReverse ? card.term : card.definition, isCorrect: true, card },
+      ...shuffle(others).slice(0, 3).map((c) => ({
+        text: isReverse ? c.term : c.definition,
+        isCorrect: false,
+        card: c
+      }))
+    ]);
+  } else {
+    const q = quiz.questions[itemIndex];
+    termEl.textContent = q.question;
+    termEl.className = "question-prompt";
+
+    const isMulti = q.type === "multiple_select";
+    if (promptMetaEl) {
+      promptMetaEl.hidden = false;
+      if (questionBadgeEl) {
+        questionBadgeEl.textContent = isMulti ? "☑️ Select all that apply" : "Single Choice";
+        questionBadgeEl.className = isMulti ? "badge badge-multi" : "badge badge-single";
+      }
+      if (hintBtnEl && q.hint) {
+        hintBtnEl.hidden = false;
+        hintBtnEl.textContent = "💡 Hint";
+        hintBtnEl.onclick = () => {
+          if (hintBoxEl) {
+            const isHidden = !hintBoxEl.hidden;
+            hintBoxEl.hidden = isHidden;
+            hintBoxEl.textContent = q.hint;
+            hintBtnEl.textContent = isHidden ? "💡 Hint" : "💡 Hide Hint";
+          }
+        };
+      }
+    }
+
+    currentOptions = shuffle(
+      q.answerOptions.map((opt) => ({
+        text: opt.text,
+        isCorrect: Boolean(opt.isCorrect),
+        rationale: opt.rationale || ""
+      }))
+    );
+  }
 
   optionsEl.innerHTML = "";
+  const isMulti = !isFlashcard && quiz.questions[itemIndex]?.type === "multiple_select";
+
   currentOptions.forEach((opt, i) => {
     const btn = document.createElement("button");
     btn.type = "button";
+    btn.className = "option-btn";
+
+    const row = document.createElement("div");
+    row.className = "option-row";
+
     const kbd = document.createElement("kbd");
     kbd.textContent = i + 1;
-    btn.appendChild(kbd);
-    btn.appendChild(document.createTextNode(isReverse ? opt.term : opt.definition));
+    row.appendChild(kbd);
+
+    if (isMulti) {
+      const cb = document.createElement("span");
+      cb.className = "option-checkbox";
+      row.appendChild(cb);
+    }
+
+    const textSpan = document.createElement("span");
+    textSpan.className = "option-text";
+    textSpan.textContent = opt.text;
+    row.appendChild(textSpan);
+
+    btn.appendChild(row);
+
+    if (opt.rationale) {
+      const rat = document.createElement("div");
+      rat.className = "option-rationale";
+      rat.hidden = true;
+      rat.textContent = `Rationale: ${opt.rationale}`;
+      btn.appendChild(rat);
+    }
+
     btn.addEventListener("click", () => select(i));
     optionsEl.appendChild(btn);
   });
 }
 
 function select(choiceIndex) {
-  if (graded || buttonMode === "next") return; // already submitted — locked in
-  selectedIndex = choiceIndex;
+  if (graded || buttonMode === "next") return;
+  const quiz = getCurrentQuiz();
+  const isFlashcard = quiz.type === "flashcards";
+  const itemIndex = order[index];
+  const isMulti = !isFlashcard && quiz.questions[itemIndex]?.type === "multiple_select";
+
+  if (isMulti) {
+    if (selectedIndices.has(choiceIndex)) {
+      selectedIndices.delete(choiceIndex);
+    } else {
+      selectedIndices.add(choiceIndex);
+    }
+  } else {
+    selectedIndices.clear();
+    selectedIndices.add(choiceIndex);
+  }
+
   const buttons = [...optionsEl.children];
-  buttons.forEach((b, i) => b.classList.toggle("selected", i === choiceIndex));
+  buttons.forEach((b, i) => {
+    const isSel = selectedIndices.has(i);
+    b.classList.toggle("selected", isSel);
+    const cb = b.querySelector(".option-checkbox");
+    if (cb) cb.classList.toggle("checked", isSel);
+  });
+
   setFeedback("", "");
-  submitBtn.disabled = false;
-  submitBtn.focus();
+  submitBtn.disabled = selectedIndices.size === 0;
+  if (!isMulti && selectedIndices.size > 0) {
+    submitBtn.focus();
+  }
 }
 
 function submitAnswer() {
@@ -255,25 +416,58 @@ function submitAnswer() {
     advance();
     return;
   }
-  if (graded || selectedIndex < 0 || submitBtn.disabled) return;
-  const card = CARDS[order[index]];
+  if (graded || selectedIndices.size === 0 || submitBtn.disabled) return;
+  const quiz = getCurrentQuiz();
+  const isFlashcard = quiz.type === "flashcards";
+  const itemIndex = order[index];
   const buttons = [...optionsEl.children];
   buttons.forEach((b) => (b.disabled = true));
   submitBtn.disabled = true;
   graded = true;
 
-  const picked = currentOptions[selectedIndex];
-  const correctIndex = currentOptions.indexOf(card);
-  const btn = buttons[selectedIndex];
+  let isCorrect = false;
 
-  if (picked === card) {
+  if (isFlashcard) {
+    const pickedIdx = [...selectedIndices][0];
+    const picked = currentOptions[pickedIdx];
+    isCorrect = picked.isCorrect;
+  } else {
+    const q = quiz.questions[itemIndex];
+    if (q.type === "multiple_select") {
+      isCorrect = currentOptions.every((opt, i) => opt.isCorrect === selectedIndices.has(i));
+    } else {
+      const pickedIdx = [...selectedIndices][0];
+      const picked = currentOptions[pickedIdx];
+      isCorrect = picked.isCorrect;
+    }
+  }
+
+  currentOptions.forEach((opt, i) => {
+    const btn = buttons[i];
+    const isSelected = selectedIndices.has(i);
+    const rat = btn.querySelector(".option-rationale");
+
+    if (opt.isCorrect) {
+      btn.classList.add("correct");
+      if (rat) rat.hidden = false;
+    } else if (isSelected) {
+      btn.classList.add("wrong");
+      if (rat) rat.hidden = false;
+    }
+
+    if (!isSelected && opt.isCorrect && !isFlashcard && quiz.questions[itemIndex]?.type === "multiple_select") {
+      btn.classList.add("missed-answer");
+    }
+  });
+
+  if (isCorrect) {
     score++;
     streak++;
     maxStreak = Math.max(maxStreak, streak);
-    btn.classList.add("correct");
     correctSound();
     const reward = coinReward();
     addCoins(reward);
+
     if (streak >= 4) {
       setFeedback(`🔥 ${pick(FIRE_PRAISE)} x${streak} · +${reward} 🪙`, "fire");
     } else if (streak >= 2) {
@@ -281,23 +475,42 @@ function submitAnswer() {
     } else {
       setFeedback(`${pick(PRAISE)} +${reward} 🪙`, "good");
     }
-    // correct: keep momentum, auto-advance
-    resetActionButton("Submit", false);
+
     clearAuto();
-    autoTimer = setTimeout(() => advance(), 750);
+    if (isFlashcard) {
+      resetActionButton("Submit", false);
+      autoTimer = setTimeout(() => advance(), 750);
+    } else {
+      resetActionButton("Next →", true);
+      submitBtn.disabled = false;
+      submitBtn.focus();
+      autoTimer = setTimeout(() => advance(), 2200);
+    }
   } else {
     streak = 0;
-    btn.classList.add("wrong");
-    buttons[correctIndex].classList.add("correct");
     wrongSound();
     shakeRails();
     quizSection.classList.remove("shake");
     void quizSection.offsetWidth;
     quizSection.classList.add("shake");
-    const answerText = mode === "reverse" ? card.term : card.definition;
-    setFeedback(`Nope — it was "${answerText}"`, "bad");
-    missed.push(card);
-    // wrong: pause and let Submit become Next so they can read it
+
+    if (isFlashcard) {
+      const cards = quiz.cards || (typeof CARDS !== "undefined" ? CARDS : []);
+      const card = cards[itemIndex];
+      const answerText = mode === "reverse" ? card.term : card.definition;
+      setFeedback(`Nope — it was "${answerText}"`, "bad");
+      missed.push({ itemIndex, card });
+    } else {
+      const q = quiz.questions[itemIndex];
+      const correctTexts = q.answerOptions.filter((o) => o.isCorrect).map((o) => o.text);
+      if (q.type === "multiple_select") {
+        setFeedback("Incorrect — check the correct selections & explanations.", "bad");
+      } else {
+        setFeedback(`Nope — correct: "${correctTexts[0]}"`, "bad");
+      }
+      missed.push({ itemIndex, question: q });
+    }
+
     clearAuto();
     resetActionButton("Next →", true);
     submitBtn.disabled = false;
@@ -319,10 +532,10 @@ function advance() {
 }
 
 function getGrade(pct) {
-  if (pct >= 90) return "🏆 Absurd. Odyssey scholar.";
+  if (pct >= 90) return "🏆 Absurd. True scholar.";
   if (pct >= 70) return "🔥 Solid — almost there.";
   if (pct >= 50) return "📖 Getting there — hit retry on your misses.";
-  return "💀 The Odyssey wins this round. Run it back.";
+  return "💀 Tough round. Review the misses and run it back.";
 }
 
 function launchConfetti(n = 80) {
@@ -351,21 +564,38 @@ function showResult() {
   gradeEl.textContent = getGrade(pct);
 
   try {
-    const key = "odyssey-best";
+    const key = `quiz-best-${currentQuizId}`;
     const prev = Number(localStorage.getItem(key) || 0);
     const best = Math.max(prev, score);
     localStorage.setItem(key, String(best));
-    bestEl.textContent = `Best score on this device: ${best} / ${CARDS.length}`;
+    bestEl.textContent = `Best score on this device: ${best} / ${order.length}`;
   } catch (_) {
     bestEl.textContent = "";
   }
 
   missedEl.innerHTML = "";
   if (missed.length > 0) {
-    missed.forEach((c) => {
-      const p = document.createElement("p");
-      p.textContent = `${c.term} — ${c.definition}`;
-      missedEl.appendChild(p);
+    missed.forEach((m) => {
+      const div = document.createElement("div");
+      div.className = "missed-item";
+      if (m.card) {
+        div.innerHTML = `<span class="missed-q">${m.card.term}</span><span class="missed-a">${m.card.definition}</span>`;
+      } else if (m.question) {
+        const correctAnswers = m.question.answerOptions
+          .filter((o) => o.isCorrect)
+          .map((o) => o.text)
+          .join(" | ");
+        const rationales = m.question.answerOptions
+          .filter((o) => o.isCorrect && o.rationale)
+          .map((o) => o.rationale)
+          .join(" ");
+        div.innerHTML = `
+          <div class="missed-q"><b>Q:</b> ${m.question.question}</div>
+          <div class="missed-a"><b>Correct:</b> ${correctAnswers}</div>
+          ${rationales ? `<div class="missed-r">${rationales}</div>` : ""}
+        `;
+      }
+      missedEl.appendChild(div);
     });
   } else {
     const p = document.createElement("p");
@@ -383,9 +613,22 @@ restartBtn.addEventListener("click", () => start());
 
 retryMissedBtn.addEventListener("click", () => {
   if (!missed.length) return;
-  const retryOrder = missed.map((c) => CARDS.indexOf(c)).filter((i) => i >= 0);
+  const retryOrder = missed.map((m) => m.itemIndex);
   start(retryOrder);
 });
+
+if (quizSelectEl) {
+  quizSelectEl.addEventListener("change", (e) => {
+    const newQuizId = e.target.value;
+    if (newQuizId && QUIZZES[newQuizId]) {
+      currentQuizId = newQuizId;
+      try {
+        localStorage.setItem("quiz-selected-id", currentQuizId);
+      } catch (_) {}
+      start();
+    }
+  });
+}
 
 document.addEventListener("keydown", (e) => {
   if (shopEl && !shopEl.hidden) return; // shop open — don't hijack keys
@@ -398,15 +641,14 @@ document.addEventListener("keydown", (e) => {
   }
   const n = parseInt(e.key, 10);
   if (n >= 1 && n <= currentOptions.length) {
-    const btn = optionsEl.children[n - 1];
-    if (btn && !btn.disabled) btn.click();
+    select(n - 1);
   } else if (e.key === "Enter") {
     if (!submitBtn.disabled) submitAnswer();
   }
 });
 
-modeForwardBtn.addEventListener("click", () => setMode("forward"));
-modeReverseBtn.addEventListener("click", () => setMode("reverse"));
+if (modeForwardBtn) modeForwardBtn.addEventListener("click", () => setMode("forward"));
+if (modeReverseBtn) modeReverseBtn.addEventListener("click", () => setMode("reverse"));
 
 // --- shop ---
 function openShop() {
