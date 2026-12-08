@@ -1472,7 +1472,7 @@ function advance() {
   index++;
   if (index < order.length) {
     if (index % 7 === 0) {
-      if (sessionMeta.duel) window.QuizzyOnline?.requestDuelBreak();
+      if (sessionMeta.duel) window.QuizzyOnline?.requestDuelBreak(index);
       else beginGameBreak();
     } else {
       render();

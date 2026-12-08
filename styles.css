@@ -2539,6 +2539,12 @@ p {
   gap: 6px;
 }
 
+.online-join-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
 .online-list {
   display: grid;
   gap: 8px;

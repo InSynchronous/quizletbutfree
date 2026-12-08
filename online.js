@@ -240,6 +240,11 @@
     ensureParty();
   }
 
+  function openJoinDuel() {
+    closeOnlinePanel();
+    openDuel();
+  }
+
   function createNewParty() {
     if (matchActive) {
       setOnlineStatus("Finish the current match first.");
@@ -476,7 +481,9 @@
     conn.on("close", () => {
       if (connection === conn) handleConnectionClose();
     });
-    conn.on("error", () => setError("The peer connection reported an error."));
+    conn.on("error", () => {
+      if (connection === conn) setError("The peer connection reported an error.");
+    });
   }
 
   function setupBroadcastFallback(code) {
@@ -711,18 +718,35 @@
       return;
     }
     setStatus(forChallenge ? "Joining the challenge…" : "Connecting…");
+    let myPeer = null;
     try {
-      peer = new Peer(PEER_OPTIONS);
+      myPeer = new Peer(PEER_OPTIONS);
+      peer = myPeer;
     } catch (_) {
       if (forChallenge) setOnlineStatus("Could not create a peer connection.");
       else setError("Could not create a peer connection.");
       return;
     }
-    peer.on("open", () => {
-      const conn = peer.connect(peerIDForRoom(code), { reliable: true });
-      attachSocket(conn);
-    });
-    peer.on("error", (error) => {
+    let attempts = 0;
+    const maxAttempts = 6;
+    const connectToRoom = () => {
+      if (!myPeer || myPeer.destroyed) return;
+      try {
+        attachSocket(myPeer.connect(peerIDForRoom(code), { reliable: true }));
+      } catch (_) {}
+    };
+    myPeer.on("open", connectToRoom);
+    myPeer.on("error", (error) => {
+      const isUnavailable = error?.type === "peer-unavailable";
+      if (isUnavailable && attempts < maxAttempts - 1 && !connection?.open) {
+        attempts++;
+        setStatus("Looking for the room…");
+        if (forChallenge) setOnlineStatus("Waiting for the opponent's room to come online…");
+        setTimeout(() => {
+          if (!myPeer.destroyed && !connection?.open) connectToRoom();
+        }, 400 * attempts);
+        return;
+      }
       const message = error?.type === "peer-unavailable"
         ? "No room found with that code."
         : error?.type === "unavailable-id"
@@ -767,9 +791,13 @@
     return result;
   }
 
-  function quizLength(quizId) {
+  function quizLength(quizId, seen = new Set()) {
     const quiz = QUIZZES[quizId];
-    if (!quiz) return 0;
+    if (!quiz || seen.has(quizId)) return 0;
+    if (Array.isArray(quiz.composeFrom)) {
+      const nextSeen = new Set(seen).add(quizId);
+      return quiz.composeFrom.reduce((total, id) => total + quizLength(id, nextSeen), 0);
+    }
     return quiz.type === "flashcards"
       ? (quiz.cards || (typeof CARDS !== "undefined" ? CARDS : [])).length
       : (quiz.questions || []).length;
@@ -781,7 +809,12 @@
       return;
     }
     const count = quizLength(quizId);
-    if (!count) return;
+    if (!count) {
+      const message = "That quiz has no questions to race.";
+      setError(message);
+      setOnlineStatus(message);
+      return;
+    }
     const questionOrder = shuffleCopy([...Array(count).keys()]);
     try {
       connection.send({ type: "start", quizId, order: questionOrder });
@@ -938,6 +971,7 @@
     }
   });
   elf("online-party-new")?.addEventListener("click", createNewParty);
+  elf("online-join-code")?.addEventListener("click", openJoinDuel);
   elf("duel-close")?.addEventListener("click", closeDuel);
   elf("duel-create")?.addEventListener("click", hostRoom);
   elf("duel-join")?.addEventListener("click", joinRoom);
@@ -978,13 +1012,13 @@
     onLocalAnswer,
     onLocalFinish,
     leaveDuel,
-    requestDuelBreak() {
+    requestDuelBreak(atIndex = null) {
       if (!matchActive) return;
       if (role === "host") {
         try {
-          connection?.send({ type: "ttt-start", index });
+          connection?.send({ type: "ttt-start", index: atIndex });
         } catch (_) {}
-        window.QuizzyApp?.beginDuelBreak("host", index);
+        window.QuizzyApp?.beginDuelBreak("host", atIndex);
       }
     },
     sendDuelBreakMove(cell) {
