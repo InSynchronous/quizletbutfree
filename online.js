@@ -555,6 +555,7 @@
     if (onlineIncomingEl) onlineIncomingEl.hidden = false;
     openOnlinePanel();
     setOnlineStatus(`${pendingIncoming.fromName} wants to race.`);
+    window.QuizzySound?.notify();
     elf("online-accept")?.focus();
   }
 

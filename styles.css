@@ -247,6 +247,17 @@ p {
   background: var(--surface-raised);
 }
 
+.sound-toggle {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.sound-toggle.sound-off {
+  color: var(--muted);
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
 /* Buttons */
 
 .button {
@@ -321,6 +332,88 @@ p {
   border-color: #273448;
   box-shadow: none;
   opacity: 0.8;
+}
+
+/* Study countdown */
+
+.study-countdown {
+  margin-top: 32px;
+  padding: 26px 28px 30px;
+  overflow: hidden;
+  border: 1px solid var(--border-bright);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.countdown-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.countdown-heading .eyebrow {
+  margin-bottom: 5px;
+}
+
+.countdown-heading h2 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+
+#countdown-deadline {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  text-align: right;
+}
+
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+}
+
+.countdown-unit {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 12px 0;
+}
+
+.countdown-unit + .countdown-unit {
+  border-left: 1px solid var(--border);
+}
+
+.countdown-unit strong {
+  color: var(--primary-bright);
+  font-size: clamp(52px, 9vw, 112px);
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+  letter-spacing: -0.07em;
+}
+
+.countdown-unit span {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.study-countdown.urgent {
+  border-color: rgba(251, 113, 133, 0.65);
+}
+
+.study-countdown.urgent .countdown-unit strong {
+  color: var(--red);
 }
 
 /* Home hero */
@@ -2615,6 +2708,34 @@ body.no-motion .confetti {
 @media (max-width: 720px) {
   .container {
     width: min(100% - 32px, 620px);
+  }
+
+  .study-countdown {
+    margin-top: 20px;
+    padding: 20px 16px 24px;
+  }
+
+  .countdown-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  #countdown-deadline {
+    text-align: left;
+  }
+
+  .countdown-unit {
+    padding-inline: 6px;
+  }
+
+  .countdown-unit strong {
+    font-size: clamp(38px, 12vw, 64px);
+  }
+
+  .countdown-unit span {
+    font-size: 9px;
+    letter-spacing: 0.08em;
   }
 
   .nav {

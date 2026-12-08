@@ -32,7 +32,6 @@ let streak = 0;
 let maxStreak = 0;
 let selectedIndices = new Set();
 let autoTimer = null;
-let audioCtx = null;
 
 // --- coins ---
 let coins = 0;
@@ -70,6 +69,7 @@ const modesEl = document.getElementById("modes");
 const modeForwardBtn = document.getElementById("mode-forward");
 const modeReverseBtn = document.getElementById("mode-reverse");
 const motionToggle = document.getElementById("motion-toggle");
+const soundToggle = document.getElementById("sound-toggle");
 const coinsEl = document.getElementById("coins");
 const shopEl = document.getElementById("shop");
 const shopOpenBtn = document.getElementById("shop-open");
@@ -84,6 +84,12 @@ const libraryEmptyEl = document.getElementById("library-empty");
 const libraryCountEl = document.getElementById("library-count");
 const sessionStreakEl = document.getElementById("session-streak");
 const toastEl = document.getElementById("toast");
+const countdownEl = document.getElementById("study-countdown");
+const countdownDeadlineEl = document.getElementById("countdown-deadline");
+const countdownDaysEl = document.getElementById("countdown-days");
+const countdownHoursEl = document.getElementById("countdown-hours");
+const countdownMinutesEl = document.getElementById("countdown-minutes");
+const countdownSecondsEl = document.getElementById("countdown-seconds");
 const quizPickerRowEl = document.getElementById("quiz-picker-row");
 const selectionBarEl = document.getElementById("selection-bar");
 const selectionCountEl = document.getElementById("selection-count");
@@ -178,33 +184,199 @@ function pick(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-function playTone(freq, startIn, dur, type = "sine", vol = 0.12) {
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const t = audioCtx.currentTime + startIn;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(gain).connect(audioCtx.destination);
-    osc.start(t);
-    osc.stop(t + dur + 0.05);
-  } catch (_) {
-    // audio is decoration — never break the quiz
+const Sound = (() => {
+  let ctx = null;
+  let master = null;
+  let reverb = null;
+  let noiseBuffer = null;
+  let enabled = true;
+
+  function ensure() {
+    if (!enabled) return null;
+    if (!ctx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      ctx = new AudioContextClass();
+      const compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.value = -20;
+      compressor.knee.value = 24;
+      compressor.ratio.value = 3;
+      compressor.attack.value = 0.004;
+      compressor.release.value = 0.24;
+      master = ctx.createGain();
+      master.gain.value = 0.3;
+      master.connect(compressor).connect(ctx.destination);
+
+      const length = Math.floor(ctx.sampleRate * 1.3);
+      const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+      for (let channel = 0; channel < 2; channel++) {
+        const data = impulse.getChannelData(channel);
+        for (let i = 0; i < length; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2.6);
+        }
+      }
+      reverb = ctx.createConvolver();
+      reverb.buffer = impulse;
+      const wet = ctx.createGain();
+      wet.gain.value = 0.17;
+      reverb.connect(wet).connect(master);
+    }
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    return ctx;
   }
-}
+
+  function note(freq, start = 0, duration = 0.2, options = {}) {
+    const audio = ensure();
+    if (!audio) return;
+    const when = audio.currentTime + start;
+    const oscillator = audio.createOscillator();
+    const filter = audio.createBiquadFilter();
+    const gain = audio.createGain();
+    const peak = options.gain ?? 0.12;
+    oscillator.type = options.type || "triangle";
+    oscillator.frequency.setValueAtTime(freq, when);
+    if (options.glide) oscillator.frequency.exponentialRampToValueAtTime(options.glide, when + duration * 0.9);
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(options.cutoff || 2600, when);
+    filter.Q.value = 0.7;
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.exponentialRampToValueAtTime(peak, when + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+    oscillator.connect(filter).connect(gain).connect(master);
+    if (reverb && options.wet !== 0) {
+      const send = audio.createGain();
+      send.gain.value = options.wet ?? 0.16;
+      gain.connect(send).connect(reverb);
+    }
+    oscillator.start(when);
+    oscillator.stop(when + duration + 0.05);
+  }
+
+  function noise(start = 0, duration = 0.14, options = {}) {
+    const audio = ensure();
+    if (!audio) return;
+    if (!noiseBuffer) {
+      noiseBuffer = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.5), audio.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    const when = audio.currentTime + start;
+    const source = audio.createBufferSource();
+    source.buffer = noiseBuffer;
+    const filter = audio.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(options.cutoff || 900, when);
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(options.gain ?? 0.035, when);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+    source.connect(filter).connect(gain).connect(master);
+    source.start(when);
+    source.stop(when + duration + 0.02);
+  }
+
+  function correct(level = 1) {
+    const patterns = [
+      [659.25, 987.77],
+      [783.99, 1174.66],
+      [880, 1318.51],
+      [1046.5, 1567.98]
+    ];
+    const notes = patterns[Math.min(Math.max(level, 1), patterns.length) - 1];
+    note(notes[0], 0, 0.2, { gain: 0.1, wet: 0.24, cutoff: 3000 });
+    note(notes[1], 0.075, 0.3, { gain: 0.085, wet: 0.3, cutoff: 3400 });
+    if (level >= 3) note(notes[1] * 1.5, 0.16, 0.35, { gain: 0.05, wet: 0.34, cutoff: 3600 });
+  }
+
+  function wrong() {
+    note(146.83, 0, 0.2, { type: "sine", glide: 92.5, gain: 0.09, cutoff: 780, wet: 0.1 });
+    noise(0.015, 0.13, { gain: 0.028, cutoff: 600 });
+  }
+
+  function select() {
+    note(987.77, 0, 0.035, { type: "sine", gain: 0.025, wet: 0.02, cutoff: 3200 });
+  }
+
+  function place(mark) {
+    note(mark === "X" ? 540 : 380, 0, 0.07, { type: "triangle", gain: 0.06, cutoff: 1500, wet: 0.08 });
+  }
+
+  function win() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, index) => {
+      note(freq, index * 0.085, index === 3 ? 0.55 : 0.24, { gain: index === 3 ? 0.1 : 0.08, wet: 0.28, cutoff: 3200 });
+    });
+  }
+
+  function lose() {
+    note(329.63, 0, 0.22, { gain: 0.07, wet: 0.12, cutoff: 1200 });
+    note(246.94, 0.16, 0.42, { gain: 0.065, wet: 0.18, cutoff: 1100 });
+  }
+
+  function draw() {
+    note(440, 0, 0.16, { gain: 0.055, wet: 0.12 });
+    note(466.16, 0.1, 0.24, { gain: 0.05, wet: 0.15 });
+  }
+
+  function goal() {
+    [392, 523.25, 659.25, 783.99].forEach((freq, index) => {
+      note(freq, index * 0.09, index === 3 ? 0.6 : 0.28, { gain: 0.095, wet: 0.32, cutoff: 3400 });
+    });
+  }
+
+  function notify() {
+    note(783.99, 0, 0.16, { gain: 0.07, wet: 0.2, cutoff: 3000 });
+    note(1046.5, 0.11, 0.28, { gain: 0.065, wet: 0.26, cutoff: 3400 });
+  }
+
+  function setEnabled(value) {
+    enabled = Boolean(value);
+    if (master && ctx) {
+      master.gain.setTargetAtTime(enabled ? 0.3 : 0, ctx.currentTime, 0.02);
+      if (enabled && ctx.state === "suspended") ctx.resume().catch(() => {});
+    }
+  }
+
+  function unlock() {
+    ensure();
+  }
+
+  return { correct, wrong, select, place, win, lose, draw, goal, notify, setEnabled, unlock };
+})();
+
+window.QuizzySound = Sound;
 
 function correctSound() {
-  playTone(523.25, 0, 0.12);
-  playTone(783.99, 0.08, 0.18);
+  const level = streak >= 4 ? 4 : streak >= 3 ? 3 : streak >= 2 ? 2 : 1;
+  Sound.correct(level);
 }
 
 function wrongSound() {
-  playTone(160, 0, 0.22, "sawtooth", 0.06);
+  Sound.wrong();
+}
+
+function applySound(on) {
+  Sound.setEnabled(on);
+  if (soundToggle) {
+    soundToggle.textContent = "♪";
+    soundToggle.classList.toggle("sound-off", !on);
+    soundToggle.title = on ? "Mute sound effects" : "Enable sound effects";
+    soundToggle.setAttribute("aria-label", soundToggle.title);
+    soundToggle.setAttribute("aria-pressed", String(on));
+  }
+  try {
+    localStorage.setItem("quizzy-sound", on ? "on" : "off");
+  } catch (_) {}
+}
+
+function initSound() {
+  let on = true;
+  try {
+    on = localStorage.getItem("quizzy-sound") !== "off";
+  } catch (_) {}
+  applySound(on);
+  soundToggle?.addEventListener("click", () => applySound(soundToggle.classList.contains("sound-off")));
+  const unlock = () => Sound.unlock();
+  document.addEventListener("pointerdown", unlock, { once: true, capture: true });
+  document.addEventListener("keydown", unlock, { once: true, capture: true });
 }
 
 function updateStatus() {
@@ -335,6 +507,7 @@ function completeDailyGoal(celebrate = true) {
   activity.lastGoalDate = today;
   if (celebrate) {
     showToast(`Daily goal complete. Current streak: ${activity.streak} ${activity.streak === 1 ? "day" : "days"}.`);
+    Sound.goal();
     launchConfetti(45);
   }
 }
@@ -754,6 +927,55 @@ function instantPlay() {
   navigateToQuiz(pick(candidates));
 }
 
+function nextThursdayStudyDeadline(now = new Date()) {
+  const pstNow = new Date(now.getTime() - 8 * 60 * 60 * 1000);
+  const day = pstNow.getUTCDay();
+  const daysAhead = (4 - day + 7) % 7;
+  let targetUtc = Date.UTC(
+    pstNow.getUTCFullYear(),
+    pstNow.getUTCMonth(),
+    pstNow.getUTCDate() + daysAhead,
+    9,
+    33,
+    0
+  );
+  if (targetUtc + 8 * 60 * 60 * 1000 <= now.getTime()) targetUtc += 7 * 24 * 60 * 60 * 1000;
+  return targetUtc + 8 * 60 * 60 * 1000;
+}
+
+function updateStudyCountdown() {
+  if (!countdownDaysEl) return;
+  const now = new Date();
+  const deadline = nextThursdayStudyDeadline(now);
+  const remaining = Math.max(0, deadline - now.getTime());
+  const totalSeconds = Math.floor(remaining / 1000);
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  countdownDaysEl.textContent = String(days).padStart(2, "0");
+  countdownHoursEl.textContent = String(hours).padStart(2, "0");
+  countdownMinutesEl.textContent = String(minutes).padStart(2, "0");
+  countdownSecondsEl.textContent = String(seconds).padStart(2, "0");
+  countdownEl?.classList.toggle("urgent", remaining <= 24 * 60 * 60 * 1000);
+
+  const deadlinePst = new Date(deadline - 8 * 60 * 60 * 1000);
+  if (countdownDeadlineEl) {
+    const dateText = new Intl.DateTimeFormat("en-US", {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      timeZone: "UTC"
+    }).format(deadlinePst);
+    countdownDeadlineEl.textContent = `${dateText} · 9:33 AM PST`;
+  }
+}
+
+function initStudyCountdown() {
+  updateStudyCountdown();
+  setInterval(updateStudyCountdown, 1000);
+}
+
 function initLibrary() {
   loadSelection();
   populateQuizSelect();
@@ -1066,6 +1288,7 @@ function select(choiceIndex) {
     if (cb) cb.classList.toggle("checked", isSel);
   });
 
+  Sound.select();
   setFeedback("", "");
   submitBtn.disabled = selectedIndices.size === 0;
   if (!isMulti && selectedIndices.size > 0) {
@@ -1384,8 +1607,10 @@ function checkBreakResult() {
         finishDuelBreak(tttBoard[a], line);
       } else if (tttBoard[a] === "X") {
         addCoins(10);
+        Sound.win();
         finishBreakRound("You won the round. +10 coins", line);
       } else {
+        Sound.lose();
         finishBreakRound("Computer won the round.", line);
       }
       return true;
@@ -1396,6 +1621,7 @@ function checkBreakResult() {
       finishDuelBreak("draw", []);
     } else {
       addCoins(3);
+      Sound.draw();
       finishBreakRound("Draw. +3 coins");
     }
     return true;
@@ -1412,9 +1638,13 @@ function finishDuelBreak(winnerMark, winningCells) {
   let message = "Draw. No game point.";
   if (winnerMark === duelBreakMyMark) {
     addCoins(10);
+    Sound.win();
     message = "You won the game break. +10 coins";
   } else if (winnerMark !== "draw") {
+    Sound.lose();
     message = "Opponent won the game break.";
+  } else {
+    Sound.draw();
   }
   breakMessageEl.textContent = message;
   breakNextBtn.hidden = false;
@@ -1439,6 +1669,7 @@ function applyDuelBreakMove(cell) {
   const opponentMark = duelBreakMyMark === "X" ? "O" : "X";
   if (duelBreakTurn !== opponentMark) return;
   tttBoard[cell] = opponentMark;
+  Sound.place(opponentMark);
   breakMessageEl.textContent = "Opponent moved.";
   renderTttBoard();
   if (checkBreakResult()) return;
@@ -1479,6 +1710,7 @@ function computerTttMove() {
   if (choice < 0 && empty.length) choice = empty[Math.floor(Math.random() * empty.length)];
   if (choice < 0) return;
   tttBoard[choice] = "O";
+  Sound.place("O");
   renderTttBoard();
   if (!checkBreakResult()) startMoveTimer();
 }
@@ -1488,6 +1720,7 @@ function playTttCell(cellIndex) {
   if (duelBreakMode) {
     if (duelBreakTurn !== duelBreakMyMark || duelBreakFinished) return;
     tttBoard[cellIndex] = duelBreakMyMark;
+    Sound.place(duelBreakMyMark);
     stopBreakTimer();
     window.QuizzyOnline?.sendDuelBreakMove(cellIndex);
     renderTttBoard();
@@ -1500,6 +1733,7 @@ function playTttCell(cellIndex) {
     return;
   }
   tttBoard[cellIndex] = "X";
+  Sound.place("X");
   stopBreakTimer();
   renderTttBoard();
   if (checkBreakResult()) return;
@@ -1636,7 +1870,14 @@ function showResult() {
   retryMissedBtn.disabled = missed.length === 0;
   retryMissedBtn.hidden = sessionMeta.duel;
   restartBtn.hidden = sessionMeta.duel;
-  if (pct >= 70 && !sessionMeta.duel) launchConfetti();
+  if (pct >= 70 && !sessionMeta.duel) {
+    Sound.win();
+    launchConfetti();
+  } else if (pct >= 50) {
+    Sound.draw();
+  } else {
+    Sound.lose();
+  }
   window.QuizzyOnline?.onLocalFinish({ score, total: order.length });
 }
 
@@ -2138,6 +2379,8 @@ window.QuizzyApp = {
 };
 
 initMotion();
+initSound();
+initStudyCountdown();
 initLibrary();
 updateCoinsUI();
 refreshBJ();
