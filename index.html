@@ -6,6 +6,25 @@
   <meta name="theme-color" content="#0b1018">
   <meta name="color-scheme" content="dark">
   <meta name="description" content="Study quizzes with instant feedback, daily goals, and locally saved scores.">
+  <script>
+    (function () {
+      try {
+        var bg = {
+          current: "#0a0e14",
+          catppuccin: "#11111b",
+          "github-dark": "#0d1117",
+          nord: "#2e3440",
+          dracula: "#282a36",
+          "tokyo-night": "#1a1b26"
+        };
+        var theme = localStorage.getItem("quizzy-theme");
+        if (theme && bg[theme]) {
+          document.documentElement.dataset.theme = theme;
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", bg[theme]);
+        }
+      } catch (_) {}
+    })();
+  </script>
   <title>Quizzy — Study quizzes</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -33,6 +52,12 @@
         <span id="coins" title="Your coins">0 coins</span>
         <button id="duel-open" class="button button-secondary button-small" type="button">1v1</button>
         <button id="shop-open" class="button button-quiet button-small" type="button">Arcade</button>
+        <div id="theme-picker" class="theme-picker">
+          <button id="theme-toggle" class="icon-button theme-toggle" type="button" aria-haspopup="listbox" aria-controls="theme-menu" aria-expanded="false" aria-label="Choose theme" title="Choose theme">
+            <span class="theme-toggle-swatch" aria-hidden="true"></span>
+          </button>
+          <div id="theme-menu" class="theme-menu" role="listbox" aria-label="Theme" hidden></div>
+        </div>
         <button id="sound-toggle" class="icon-button sound-toggle" type="button" aria-pressed="true" title="Mute sound effects" aria-label="Mute sound effects">♪</button>
         <button id="motion-toggle" class="icon-button" type="button" aria-pressed="true" title="Toggle animation" aria-label="Toggle animation">✦</button>
       </div>

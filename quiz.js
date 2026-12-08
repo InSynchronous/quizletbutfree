@@ -70,6 +70,9 @@ const modeForwardBtn = document.getElementById("mode-forward");
 const modeReverseBtn = document.getElementById("mode-reverse");
 const motionToggle = document.getElementById("motion-toggle");
 const soundToggle = document.getElementById("sound-toggle");
+const themeToggle = document.getElementById("theme-toggle");
+const themeMenu = document.getElementById("theme-menu");
+const themePicker = document.getElementById("theme-picker");
 const coinsEl = document.getElementById("coins");
 const shopEl = document.getElementById("shop");
 const shopOpenBtn = document.getElementById("shop-open");
@@ -377,6 +380,126 @@ function initSound() {
   const unlock = () => Sound.unlock();
   document.addEventListener("pointerdown", unlock, { once: true, capture: true });
   document.addEventListener("keydown", unlock, { once: true, capture: true });
+}
+
+/* ----- Theme selection ----- */
+
+const THEMES = [
+  { id: "current", name: "Quizzy Blue", swatch: ["#0a0e14", "#3b82f6", "#60a5fa"] },
+  { id: "catppuccin", name: "Catppuccin Mocha", swatch: ["#1e1e2e", "#89b4fa", "#f5c2e7"] },
+  { id: "github-dark", name: "GitHub Dark", swatch: ["#0d1117", "#58a6ff", "#3fb950"] },
+  { id: "nord", name: "Nord", swatch: ["#2e3440", "#88c0d0", "#a3be8c"] },
+  { id: "dracula", name: "Dracula", swatch: ["#282a36", "#bd93f9", "#50fa7b"] },
+  { id: "tokyo-night", name: "Tokyo Night", swatch: ["#1a1b26", "#7aa2f7", "#7dcfff"] }
+];
+const THEME_KEY = "quizzy-theme";
+
+function currentThemeId() {
+  const applied = document.documentElement.dataset.theme || "current";
+  return THEMES.some((theme) => theme.id === applied) ? applied : "current";
+}
+
+function applyTheme(id, persist = true) {
+  const theme = THEMES.find((item) => item.id === id) || THEMES[0];
+  document.documentElement.dataset.theme = theme.id;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", theme.swatch[0]);
+  themeMenu?.querySelectorAll(".theme-option").forEach((option) => {
+    option.setAttribute("aria-selected", String(option.dataset.themeId === theme.id));
+  });
+  if (themeToggle) {
+    themeToggle.title = `Theme: ${theme.name}`;
+    themeToggle.setAttribute("aria-label", `Choose theme. Current: ${theme.name}`);
+  }
+  if (persist) {
+    try {
+      localStorage.setItem(THEME_KEY, theme.id);
+    } catch (_) {}
+  }
+}
+
+function buildThemeMenu() {
+  if (!themeMenu) return;
+  themeMenu.replaceChildren();
+  THEMES.forEach((theme) => {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "theme-option";
+    option.dataset.themeId = theme.id;
+    option.setAttribute("role", "option");
+    option.setAttribute("aria-selected", "false");
+
+    const swatches = document.createElement("span");
+    swatches.className = "theme-swatches";
+    swatches.setAttribute("aria-hidden", "true");
+    theme.swatch.forEach((color) => {
+      const dot = document.createElement("i");
+      dot.style.background = color;
+      swatches.appendChild(dot);
+    });
+
+    const label = document.createElement("span");
+    label.className = "theme-option-name";
+    label.textContent = theme.name;
+
+    option.append(swatches, label);
+    option.addEventListener("click", () => {
+      applyTheme(theme.id);
+      closeThemeMenu(true);
+    });
+    themeMenu.appendChild(option);
+  });
+}
+
+function openThemeMenu(focusSelected = false) {
+  if (!themeMenu || !themeToggle) return;
+  themeMenu.hidden = false;
+  themeToggle.setAttribute("aria-expanded", "true");
+  if (focusSelected) {
+    const selected = themeMenu.querySelector('.theme-option[aria-selected="true"]') || themeMenu.querySelector(".theme-option");
+    selected?.focus();
+  }
+}
+
+function closeThemeMenu(refocus = false) {
+  if (!themeMenu || themeMenu.hidden) return;
+  themeMenu.hidden = true;
+  themeToggle?.setAttribute("aria-expanded", "false");
+  if (refocus) themeToggle?.focus();
+}
+
+function initTheme() {
+  buildThemeMenu();
+  applyTheme(currentThemeId(), false);
+  themeToggle?.addEventListener("click", () => {
+    if (themeMenu?.hidden) openThemeMenu(false);
+    else closeThemeMenu();
+  });
+  themeToggle?.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      openThemeMenu(true);
+    }
+  });
+  themeMenu?.addEventListener("keydown", (event) => {
+    const options = [...themeMenu.querySelectorAll(".theme-option")];
+    const index = options.indexOf(document.activeElement);
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      options[(index + step + options.length) % options.length]?.focus();
+    } else if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      options[event.key === "Home" ? 0 : options.length - 1]?.focus();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      closeThemeMenu(true);
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (!themePicker || themePicker.contains(event.target)) return;
+    closeThemeMenu();
+  });
 }
 
 function updateStatus() {
@@ -2410,6 +2533,7 @@ window.QuizzyApp = {
 
 initMotion();
 initSound();
+initTheme();
 initStudyCountdown();
 initLibrary();
 updateCoinsUI();
