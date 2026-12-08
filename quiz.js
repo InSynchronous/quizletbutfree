@@ -1,4 +1,4 @@
-let currentQuizId = "manzanar-1-5";
+let currentQuizId = typeof QUIZZES !== "undefined" ? Object.keys(QUIZZES)[0] : "";
 try {
   const saved = localStorage.getItem("quiz-selected-id");
   if (saved && typeof QUIZZES !== "undefined" && QUIZZES[saved]) {
@@ -11,13 +11,17 @@ function getCurrentQuiz() {
     return QUIZZES[currentQuizId];
   }
   return {
-    id: "manzanar-1-5",
-    title: "Farewell to Manzanar — Chapters 1–5",
+    id: currentQuizId,
+    title: "Quiz",
     type: "notebooklm",
     questions: []
   };
 }
 
+let sessionItems = [];
+let lastSessionItems = [];
+let sessionMeta = { title: "Quiz", quizIds: [], bestKey: null, duel: false };
+let selectedQuizIds = new Set();
 let order = [];
 let index = 0;
 let score = 0;
@@ -50,6 +54,7 @@ const hintBoxEl = document.getElementById("hint-box");
 const termEl = document.getElementById("term");
 const optionsEl = document.getElementById("options");
 const statusEl = document.getElementById("status");
+const progressEl = document.getElementById("progress");
 const barEl = document.getElementById("bar");
 const feedbackEl = document.getElementById("feedback");
 const submitBtn = document.getElementById("submit");
@@ -70,11 +75,43 @@ const shopEl = document.getElementById("shop");
 const shopOpenBtn = document.getElementById("shop-open");
 const shopCloseBtn = document.getElementById("shop-close");
 const shopCoinsEl = document.getElementById("shop-coins");
+const homeViewEl = document.getElementById("home-view");
+const studyViewEl = document.getElementById("study-view");
+const quizGridEl = document.getElementById("quiz-grid");
+const quizSearchEl = document.getElementById("quiz-search");
+const quizFiltersEl = document.getElementById("quiz-filters");
+const libraryEmptyEl = document.getElementById("library-empty");
+const libraryCountEl = document.getElementById("library-count");
+const sessionStreakEl = document.getElementById("session-streak");
+const toastEl = document.getElementById("toast");
+const quizPickerRowEl = document.getElementById("quiz-picker-row");
+const selectionBarEl = document.getElementById("selection-bar");
+const selectionCountEl = document.getElementById("selection-count");
+const selectionQuestionsEl = document.getElementById("selection-questions");
+const duelBarEl = document.getElementById("duel-bar");
+const duelResultEl = document.getElementById("duel-result");
+const gameBreakEl = document.getElementById("game-break");
+const breakRoundEl = document.getElementById("break-round");
+const breakMessageEl = document.getElementById("break-message");
+const breakNextBtn = document.getElementById("break-next");
+const breakTimerEl = document.getElementById("break-timer");
+const breakBoardEl = document.getElementById("break-board");
+const breakCells = breakBoardEl ? [...breakBoardEl.querySelectorAll(".ttt-cell")] : [];
+
+let activeFilter = "all";
+let toastTimer = null;
+let breakActive = false;
+let breakRound = 0;
+let breakTimerId = null;
+let tttBoard = Array(9).fill("");
+let tttPlaying = false;
+let tttDeadline = 0;
+let duelRoundStartedAt = 0;
 
 let buttonMode = "submit"; // "submit" | "next"
 let graded = false;
 
-function resetActionButton(label = "Submit", next = false) {
+function resetActionButton(label = "Check answer", next = false) {
   buttonMode = next ? "next" : "submit";
   submitBtn.textContent = label;
   submitBtn.classList.toggle("is-next", next);
@@ -93,7 +130,9 @@ function shakeRails() {
 function applyMotion(off) {
   document.body.classList.toggle("no-motion", off);
   if (motionToggle) {
-    motionToggle.textContent = off ? "motion: off" : "motion: on";
+    motionToggle.textContent = off ? "✧" : "✦";
+    motionToggle.title = off ? "Turn animation on" : "Turn animation off";
+    motionToggle.setAttribute("aria-label", motionToggle.title);
     motionToggle.setAttribute("aria-pressed", String(!off));
   }
   try {
@@ -110,9 +149,6 @@ function initMotion() {
   applyMotion(off);
   if (motionToggle) motionToggle.addEventListener("click", () => applyMotion(!document.body.classList.contains("no-motion")));
 }
-
-const PRAISE = ["Nice!", "Clean!", "Got it!", "Locked in!", "Sharp!", "Easy!"];
-const FIRE_PRAISE = ["On fire!", "Unstoppable!", "Cooking!", "In the zone!"];
 
 function shuffle(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
@@ -164,12 +200,18 @@ function wrongSound() {
 }
 
 function updateStatus() {
-  const streakBit = streak >= 2 ? ` · 🔥${streak}` : "";
-  statusEl.textContent = `${index + 1} / ${order.length} · Score ${score}${streakBit}`;
+  const streakBit = streak >= 2 ? ` · ${streak} in a row` : "";
+  statusEl.textContent = `${Math.min(index + 1, order.length)} / ${order.length} · Score ${score}${streakBit}`;
   statusEl.classList.remove("bump");
   void statusEl.offsetWidth;
   statusEl.classList.add("bump");
-  barEl.style.width = `${(index / order.length) * 100}%`;
+  const pct = order.length ? (index / order.length) * 100 : 0;
+  barEl.style.width = `${pct}%`;
+  if (progressEl) progressEl.setAttribute("aria-valuenow", String(Math.round(pct)));
+  if (sessionStreakEl) {
+    sessionStreakEl.hidden = streak < 2;
+    sessionStreakEl.textContent = `${streak} correct in a row`;
+  }
 }
 
 function saveCoins() {
@@ -180,7 +222,7 @@ function saveCoins() {
 
 function updateCoinsUI() {
   if (coinsEl) {
-    coinsEl.textContent = `🪙 ${coins}`;
+    coinsEl.textContent = `${coins} coins`;
     coinsEl.classList.remove("bump");
     void coinsEl.offsetWidth;
     coinsEl.classList.add("bump");
@@ -204,6 +246,565 @@ function coinReward() {
   return 10;
 }
 
+// --- daily goals, streaks, and library ---
+const ACTIVITY_KEY = "quizzy-activity-v1";
+
+function localDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function shiftDateKey(key, amount) {
+  const [year, month, day] = key.split("-").map(Number);
+  const date = new Date(year, month - 1, day, 12);
+  date.setDate(date.getDate() + amount);
+  return localDateKey(date);
+}
+
+function daysBetween(fromKey, toKey) {
+  if (!fromKey) return Infinity;
+  const from = new Date(`${fromKey}T12:00:00`);
+  const to = new Date(`${toKey}T12:00:00`);
+  return Math.round((to - from) / 86400000);
+}
+
+function loadActivity() {
+  const fallback = { goal: 10, days: {}, totalAnswered: 0, streak: 0, bestStreak: 0, lastGoalDate: null };
+  try {
+    const parsed = JSON.parse(localStorage.getItem(ACTIVITY_KEY) || "null");
+    if (!parsed || typeof parsed !== "object") return fallback;
+    return {
+      goal: [5, 10, 20].includes(Number(parsed.goal)) ? Number(parsed.goal) : 10,
+      days: parsed.days && typeof parsed.days === "object" ? parsed.days : {},
+      totalAnswered: Math.max(0, Number(parsed.totalAnswered) || 0),
+      streak: Math.max(0, Number(parsed.streak) || 0),
+      bestStreak: Math.max(0, Number(parsed.bestStreak) || 0),
+      lastGoalDate: typeof parsed.lastGoalDate === "string" ? parsed.lastGoalDate : null
+    };
+  } catch (_) {
+    return fallback;
+  }
+}
+
+let activity = loadActivity();
+
+function saveActivity() {
+  try {
+    localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activity));
+  } catch (_) {}
+}
+
+function getDayActivity(key = localDateKey()) {
+  const day = activity.days[key];
+  return {
+    answered: Math.max(0, Number(day?.answered) || 0),
+    correct: Math.max(0, Number(day?.correct) || 0)
+  };
+}
+
+function getVisibleStreak() {
+  const gap = daysBetween(activity.lastGoalDate, localDateKey());
+  return gap <= 1 ? activity.streak : 0;
+}
+
+function showToast(message) {
+  if (!toastEl) return;
+  clearTimeout(toastTimer);
+  toastEl.textContent = message;
+  toastEl.hidden = false;
+  toastTimer = setTimeout(() => {
+    toastEl.hidden = true;
+  }, 4500);
+}
+
+function completeDailyGoal(celebrate = true) {
+  const today = localDateKey();
+  if (activity.lastGoalDate === today) return;
+  activity.streak = activity.lastGoalDate === shiftDateKey(today, -1) ? activity.streak + 1 : 1;
+  activity.bestStreak = Math.max(activity.bestStreak, activity.streak);
+  activity.lastGoalDate = today;
+  if (celebrate) {
+    showToast(`Daily goal complete. Current streak: ${activity.streak} ${activity.streak === 1 ? "day" : "days"}.`);
+    launchConfetti(45);
+  }
+}
+
+function updateDailyUI() {
+  const today = getDayActivity();
+  const goal = activity.goal;
+  const count = today.answered;
+  const remaining = Math.max(0, goal - count);
+  const pct = Math.min(100, Math.round((count / goal) * 100));
+  const complete = remaining === 0;
+  const visibleStreak = getVisibleStreak();
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+
+  setText("streak-count", String(visibleStreak));
+  setText("daily-progress-count", String(Math.min(count, goal)));
+  setText("daily-progress-goal", String(goal));
+  setText("daily-goal-heading", complete ? "Daily goal complete" : count ? "In progress" : "Not started");
+  setText(
+    "daily-goal-text",
+    complete
+      ? `You have answered ${count} ${count === 1 ? "question" : "questions"} today.`
+      : `${remaining} ${remaining === 1 ? "answer" : "answers"} left to reach today’s goal.`
+  );
+  setText("home-streak", `${visibleStreak} ${visibleStreak === 1 ? "day" : "days"}`);
+  setText("home-today", `${count} ${count === 1 ? "answer" : "answers"}`);
+  setText("study-goal-text", complete ? `${count} answers · goal met` : `${count} of ${goal} answers`);
+  setText(
+    "study-goal-detail",
+    complete ? "You can start another round or stop here." : `${remaining} ${remaining === 1 ? "answer" : "answers"} left today.`
+  );
+  setText(
+    "streak-note",
+    complete
+      ? `${visibleStreak}-day streak · Best: ${activity.bestStreak} ${activity.bestStreak === 1 ? "day" : "days"}`
+      : visibleStreak
+        ? `Complete today’s goal to continue your ${visibleStreak}-day streak.`
+        : "Complete the daily goal to start a streak."
+  );
+
+  const completedQuizzes = Object.keys(QUIZZES).filter(hasQuizResult).length;
+  setText("home-completed", `${completedQuizzes} ${completedQuizzes === 1 ? "quiz" : "quizzes"}`);
+
+  const ring = document.getElementById("daily-progress-ring");
+  if (ring) {
+    ring.style.setProperty("--progress", `${pct * 3.6}deg`);
+    ring.setAttribute("aria-label", complete ? `Daily goal complete with ${count} answers` : `${count} of ${goal} daily answers complete`);
+  }
+  const dailyBar = document.getElementById("daily-goal-bar");
+  const studyBar = document.getElementById("study-goal-bar");
+  if (dailyBar) dailyBar.style.width = `${pct}%`;
+  if (studyBar) studyBar.style.width = `${pct}%`;
+  const goalSelect = document.getElementById("daily-goal-select");
+  if (goalSelect) goalSelect.value = String(goal);
+}
+
+function recordDailyAnswer(isCorrect) {
+  const key = localDateKey();
+  const day = getDayActivity(key);
+  const wasComplete = day.answered >= activity.goal;
+  day.answered += 1;
+  if (isCorrect) day.correct += 1;
+  activity.days[key] = day;
+  activity.totalAnswered += 1;
+  if (!wasComplete && day.answered >= activity.goal) completeDailyGoal();
+  saveActivity();
+  updateDailyUI();
+}
+
+function getQuizItemCount(quiz) {
+  return quiz.type === "flashcards"
+    ? (quiz.cards || (typeof CARDS !== "undefined" ? CARDS : [])).length
+    : (quiz.questions || []).length;
+}
+
+function getQuizGroup(quiz) {
+  if (quiz.id === "odyssey" || quiz.type === "flashcards") return "The Odyssey";
+  if (quiz.title.includes("—")) return quiz.title.split("—")[0].trim();
+  return quiz.title;
+}
+
+function getQuizDisplayTitle(quiz) {
+  if (quiz.type === "flashcards") return quiz.title.replace(/^Odyssey\s*/, "Vocabulary ");
+  return quiz.title.replace(/^.*?—\s*/, "");
+}
+
+function getBestScore(id) {
+  try {
+    return Math.max(0, Number(localStorage.getItem(`quiz-best-${id}`)) || 0);
+  } catch (_) {
+    return 0;
+  }
+}
+
+function hasQuizResult(id) {
+  try {
+    return localStorage.getItem(`quiz-best-pct-${id}`) !== null || localStorage.getItem(`quiz-best-${id}`) !== null;
+  } catch (_) {
+    return false;
+  }
+}
+
+function getBestPercent(id, count) {
+  try {
+    const saved = localStorage.getItem(`quiz-best-pct-${id}`);
+    if (saved !== null && Number.isFinite(Number(saved))) return Math.max(0, Math.min(100, Number(saved)));
+  } catch (_) {}
+  const best = getBestScore(id);
+  return count ? Math.round((best / count) * 100) : 0;
+}
+
+function createQuizCard(quiz) {
+  const count = getQuizItemCount(quiz);
+  const started = hasQuizResult(quiz.id);
+  const bestPct = getBestPercent(quiz.id, count);
+  const minutes = Math.max(1, Math.ceil((count * (quiz.type === "flashcards" ? 12 : 25)) / 60));
+  const isSelected = selectedQuizIds.has(quiz.id);
+  const card = document.createElement("article");
+  card.className = `quiz-library-card${quiz.type === "flashcards" ? " vocabulary" : ""}${isSelected ? " selected" : ""}`;
+  card.dataset.quizId = quiz.id;
+
+  const top = document.createElement("div");
+  top.className = "quiz-card-top";
+  const icon = document.createElement("span");
+  icon.className = "quiz-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = quiz.type === "flashcards" ? "Aa" : "Q";
+  const type = document.createElement("span");
+  type.className = "quiz-type-label";
+  type.textContent = QUIZ_BUNDLES[quiz.id] ? "Bundle" : quiz.type === "flashcards" ? "Flashcards" : "Quiz";
+  top.append(icon, type);
+
+  const collection = document.createElement("p");
+  collection.className = "quiz-collection";
+  collection.textContent = getQuizGroup(quiz);
+  const title = document.createElement("h3");
+  title.textContent = getQuizDisplayTitle(quiz);
+
+  const meta = document.createElement("div");
+  meta.className = "quiz-card-meta";
+  const countLabel = document.createElement("span");
+  countLabel.textContent = `${count} ${quiz.type === "flashcards" ? "cards" : "questions"}`;
+  const timeLabel = document.createElement("span");
+  timeLabel.textContent = `~${minutes} min`;
+  meta.append(countLabel, timeLabel);
+
+  const progress = document.createElement("div");
+  progress.className = "quiz-card-progress";
+  const progressLabel = document.createElement("div");
+  progressLabel.className = "quiz-card-progress-label";
+  const progressText = document.createElement("span");
+  progressText.textContent = started ? "Personal best" : "No score yet";
+  const progressValue = document.createElement("strong");
+  progressValue.textContent = started ? `${bestPct}%` : "Not started";
+  progressLabel.append(progressText, progressValue);
+  const track = document.createElement("div");
+  track.className = "quiz-card-track";
+  const fill = document.createElement("div");
+  fill.style.width = `${bestPct}%`;
+  track.appendChild(fill);
+  progress.append(progressLabel, track);
+
+  const actions = document.createElement("div");
+  actions.className = "quiz-card-actions";
+
+  const startButton = document.createElement("button");
+  startButton.className = "button button-primary quiz-card-button";
+  startButton.type = "button";
+  startButton.setAttribute("aria-label", `Play now: ${quiz.title}`);
+  const startText = document.createElement("span");
+  startText.textContent = "Play now";
+  const arrow = document.createElement("span");
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.textContent = "→";
+  startButton.append(startText, arrow);
+  startButton.addEventListener("click", () => navigateToQuiz(quiz.id));
+
+  const selectToggle = document.createElement("button");
+  selectToggle.className = "quiz-select-toggle";
+  selectToggle.type = "button";
+  selectToggle.setAttribute("aria-pressed", String(isSelected));
+  selectToggle.setAttribute("aria-label", `Select ${quiz.title} for a combined session`);
+  selectToggle.textContent = isSelected ? "Selected" : "Select";
+  selectToggle.addEventListener("click", () => toggleQuizSelection(quiz.id));
+  actions.append(selectToggle, startButton);
+
+  card.append(top, collection, title, meta, progress, actions);
+  return card;
+}
+
+function renderQuizLibrary() {
+  if (!quizGridEl) return;
+  const query = (quizSearchEl?.value || "").trim().toLowerCase();
+  const quizzes = Object.values(QUIZZES);
+  const filtered = quizzes.filter((quiz) => {
+    const group = getQuizGroup(quiz);
+    const matchesFilter = activeFilter === "all" || group === activeFilter;
+    const haystack = `${quiz.title} ${group} ${quiz.type}`.toLowerCase();
+    return matchesFilter && (!query || haystack.includes(query));
+  });
+  quizGridEl.replaceChildren(...filtered.map(createQuizCard));
+  if (libraryEmptyEl) libraryEmptyEl.hidden = filtered.length > 0;
+  if (libraryCountEl) libraryCountEl.textContent = `${filtered.length} of ${quizzes.length} sets`;
+  syncSelectionUI();
+}
+
+function populateQuizSelect() {
+  if (!quizSelectEl) return;
+  const groups = new Map();
+  Object.values(QUIZZES).forEach((quiz) => {
+    const groupName = getQuizGroup(quiz);
+    if (!groups.has(groupName)) groups.set(groupName, []);
+    groups.get(groupName).push(quiz);
+  });
+  const groupEls = [...groups.entries()].map(([name, quizzes]) => {
+    const group = document.createElement("optgroup");
+    group.label = name;
+    quizzes.forEach((quiz) => {
+      const option = document.createElement("option");
+      option.value = quiz.id;
+      option.textContent = quiz.title;
+      group.appendChild(option);
+    });
+    return group;
+  });
+  quizSelectEl.replaceChildren(...groupEls);
+  quizSelectEl.value = currentQuizId;
+}
+
+function navigateToQuiz(id) {
+  if (!QUIZZES[id]) return;
+  const target = `#quiz/${encodeURIComponent(id)}`;
+  if (window.location.hash === target) activateQuiz(id);
+  else window.location.hash = target;
+}
+
+function activateQuiz(id) {
+  if (!QUIZZES[id]) return;
+  if (homeViewEl) homeViewEl.hidden = true;
+  if (studyViewEl) studyViewEl.hidden = false;
+  startQuiz(id);
+  updateDailyUI();
+  window.scrollTo({ top: 0, behavior: document.body.classList.contains("no-motion") ? "auto" : "smooth" });
+  termEl.focus({ preventScroll: true });
+}
+
+function showHome() {
+  clearAuto();
+  if (studyViewEl) studyViewEl.hidden = true;
+  if (homeViewEl) homeViewEl.hidden = false;
+  document.title = "Quizzy — Study quizzes";
+  renderQuizLibrary();
+  syncSelectionUI();
+  updateDailyUI();
+}
+
+function goHome() {
+  window.QuizzyOnline?.leaveDuel();
+  if (window.location.hash.startsWith("#quiz/") || window.location.hash.startsWith("#set/")) window.location.hash = "";
+  else showHome();
+}
+
+function startCombinedFromHash(ids) {
+  buildSessionFromIds(ids);
+}
+
+function routeFromHash() {
+  const singleMatch = window.location.hash.match(/^#quiz\/(.+)$/);
+  const setMatch = window.location.hash.match(/^#set\/(.+)$/);
+  if (singleMatch) {
+    let id = "";
+    try {
+      id = decodeURIComponent(singleMatch[1]);
+    } catch (_) {}
+    if (QUIZZES[id]) activateQuiz(id);
+    else goHome();
+    return;
+  }
+  if (setMatch) {
+    let ids = [];
+    try {
+      ids = setMatch[1].split(",").map(decodeURIComponent).filter((id) => QUIZZES[id]);
+    } catch (_) {}
+    if (ids.length) startCombinedFromHash(ids);
+    else goHome();
+    return;
+  }
+  showHome();
+}
+
+const QUIZ_BUNDLES = {
+  "manzanar-all": ["manzanar-1-5", "manzanar-6-10", "manzanar-11-15", "manzanar-16-20", "manzanar-21-22"]
+};
+const SELECTION_KEY = "quizzy-selected-quizzes-v1";
+
+function loadSelection() {
+  try {
+    const ids = JSON.parse(localStorage.getItem(SELECTION_KEY) || "[]");
+    if (Array.isArray(ids)) selectedQuizIds = new Set(ids.filter((id) => QUIZZES[id]));
+  } catch (_) {
+    selectedQuizIds = new Set();
+  }
+}
+
+function saveSelection() {
+  try {
+    localStorage.setItem(SELECTION_KEY, JSON.stringify([...selectedQuizIds]));
+  } catch (_) {}
+}
+
+function getSessionQuizIds() {
+  const ids = [...selectedQuizIds];
+  let result = ids.filter((id) => QUIZZES[id]);
+  for (const [bundleId, children] of Object.entries(QUIZ_BUNDLES)) {
+    if (selectedQuizIds.has(bundleId)) result = result.filter((id) => id === bundleId || !children.includes(id));
+  }
+  return result;
+}
+
+function getSelectionItemCount() {
+  return getSessionQuizIds().reduce((sum, id) => sum + getQuizItemCount(QUIZZES[id]), 0);
+}
+
+function toggleQuizSelection(id) {
+  if (!QUIZZES[id]) return;
+  const children = QUIZ_BUNDLES[id] || [];
+  const isRemoving = selectedQuizIds.has(id);
+  if (isRemoving) {
+    selectedQuizIds.delete(id);
+    children.forEach((childId) => selectedQuizIds.delete(childId));
+  } else {
+    selectedQuizIds.add(id);
+    children.forEach((childId) => selectedQuizIds.add(childId));
+  }
+
+  for (const [bundleId, bundleChildren] of Object.entries(QUIZ_BUNDLES)) {
+    if (bundleId === id) continue;
+    if (bundleChildren.includes(id)) {
+      if (isRemoving || !bundleChildren.every((childId) => selectedQuizIds.has(childId))) {
+        selectedQuizIds.delete(bundleId);
+      } else {
+        selectedQuizIds.add(bundleId);
+      }
+    }
+  }
+  saveSelection();
+  syncSelectionUI();
+}
+
+function syncSelectionUI() {
+  quizGridEl?.querySelectorAll(".quiz-library-card").forEach((card) => {
+    const active = selectedQuizIds.has(card.dataset.quizId);
+    card.classList.toggle("selected", active);
+    const toggle = card.querySelector(".quiz-select-toggle");
+    if (toggle) {
+      toggle.setAttribute("aria-pressed", String(active));
+      toggle.textContent = active ? "Selected" : "Select";
+    }
+  });
+  const ids = getSessionQuizIds();
+  const itemCount = getSelectionItemCount();
+  if (selectionBarEl) selectionBarEl.hidden = selectedQuizIds.size === 0;
+  if (selectionCountEl) {
+    selectionCountEl.textContent = selectedQuizIds.size > ids.length
+      ? `${selectedQuizIds.size} selected`
+      : `${ids.length} ${ids.length === 1 ? "set" : "sets"}`;
+  }
+  if (selectionQuestionsEl) selectionQuestionsEl.textContent = `${itemCount} ${itemCount === 1 ? "question" : "questions"}`;
+  const startBtn = document.getElementById("start-selected");
+  if (startBtn) startBtn.disabled = ids.length === 0;
+}
+
+function buildSessionFromIds(ids) {
+  const validIds = ids.filter((id) => QUIZZES[id]);
+  const items = validIds.flatMap(itemsForQuiz);
+  if (!items.length) return;
+  const title = validIds.length === 1
+    ? QUIZZES[validIds[0]].title
+    : `${validIds.length} sets · ${items.length} questions`;
+  if (homeViewEl) homeViewEl.hidden = true;
+  if (studyViewEl) studyViewEl.hidden = false;
+  beginSession(items, {
+    title,
+    quizIds: validIds,
+    bestKey: validIds.length === 1 ? validIds[0] : null,
+    duel: false
+  });
+  if (validIds.length === 1) currentQuizId = validIds[0];
+  updateDailyUI();
+  window.scrollTo({ top: 0, behavior: document.body.classList.contains("no-motion") ? "auto" : "smooth" });
+  termEl.focus({ preventScroll: true });
+}
+
+function startSelectedSession() {
+  const ids = getSessionQuizIds();
+  if (!ids.length) return;
+  if (ids.length === 1) {
+    navigateToQuiz(ids[0]);
+    return;
+  }
+  const target = `#set/${ids.map(encodeURIComponent).join(",")}`;
+  if (window.location.hash === target) startCombinedFromHash(ids);
+  else window.location.hash = target;
+}
+
+function instantPlay() {
+  const selected = getSessionQuizIds();
+  if (selected.length) {
+    startSelectedSession();
+    return;
+  }
+  const candidates = Object.keys(QUIZZES).filter((id) => !QUIZ_BUNDLES[id]);
+  if (!candidates.length) return;
+  navigateToQuiz(pick(candidates));
+}
+
+function initLibrary() {
+  loadSelection();
+  populateQuizSelect();
+  renderQuizLibrary();
+  syncSelectionUI();
+  updateDailyUI();
+
+  quizSearchEl?.addEventListener("input", renderQuizLibrary);
+  quizFiltersEl?.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-filter]");
+    if (!button) return;
+    activeFilter = button.dataset.filter;
+    quizFiltersEl.querySelectorAll("button").forEach((chip) => {
+      const active = chip === button;
+      chip.classList.toggle("active", active);
+      chip.setAttribute("aria-pressed", String(active));
+    });
+    renderQuizLibrary();
+  });
+  document.getElementById("clear-filters")?.addEventListener("click", () => {
+    activeFilter = "all";
+    if (quizSearchEl) quizSearchEl.value = "";
+    quizFiltersEl?.querySelectorAll("button").forEach((chip) => {
+      const active = chip.dataset.filter === "all";
+      chip.classList.toggle("active", active);
+      chip.setAttribute("aria-pressed", String(active));
+    });
+    renderQuizLibrary();
+  });
+  document.getElementById("instant-play")?.addEventListener("click", instantPlay);
+  document.getElementById("browse-quizzes")?.addEventListener("click", () => {
+    document.getElementById("library")?.scrollIntoView({ behavior: document.body.classList.contains("no-motion") ? "auto" : "smooth" });
+  });
+  document.getElementById("start-selected")?.addEventListener("click", startSelectedSession);
+  document.getElementById("clear-selection")?.addEventListener("click", () => {
+    selectedQuizIds.clear();
+    saveSelection();
+    syncSelectionUI();
+  });
+  ["brand-home", "back-to-library", "result-home"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("click", goHome);
+  });
+  document.getElementById("daily-goal-select")?.addEventListener("change", (event) => {
+    activity.goal = Number(event.target.value) || 10;
+    if (getDayActivity().answered >= activity.goal) completeDailyGoal(false);
+    saveActivity();
+    updateDailyUI();
+    showToast(`Daily goal set to ${activity.goal} answers.`);
+  });
+  document.addEventListener("keydown", (event) => {
+    const typing = event.target.matches("input, textarea, select, [contenteditable='true']");
+    if (event.key === "/" && !typing && homeViewEl && !homeViewEl.hidden) {
+      event.preventDefault();
+      quizSearchEl?.focus();
+    }
+  });
+  window.addEventListener("hashchange", routeFromHash);
+}
+
 function setFeedback(text, cls) {
   feedbackEl.textContent = text;
   feedbackEl.className = cls || "";
@@ -216,28 +817,45 @@ function clearAuto() {
   }
 }
 
-function start(customOrder) {
+function itemsForQuiz(quizId) {
+  const quiz = QUIZZES[quizId];
+  if (!quiz) return [];
+  return Array.from({ length: getQuizItemCount(quiz) }, (_, itemIndex) => ({ quizId, itemIndex }));
+}
+
+function beginSession(items, meta = {}, forcedOrder = null) {
   clearAuto();
   document.querySelectorAll(".confetti").forEach((n) => n.remove());
+  sessionItems = items.map((item) => ({ quizId: item.quizId, itemIndex: item.itemIndex }));
+  lastSessionItems = sessionItems.map((item) => ({ ...item }));
+  sessionMeta = {
+    title: meta.title || "Quiz",
+    quizIds: [...(meta.quizIds || [])],
+    bestKey: meta.bestKey ?? null,
+    duel: Boolean(meta.duel)
+  };
 
-  const quiz = getCurrentQuiz();
-  if (quizTitleEl) quizTitleEl.textContent = quiz.title;
-  document.title = `${quiz.title} · Quiz`;
-
-  if (quizSelectEl && quizSelectEl.value !== currentQuizId) {
-    quizSelectEl.value = currentQuizId;
-  }
-
-  const isFlashcard = quiz.type === "flashcards";
+  const singleQuiz = sessionMeta.quizIds.length === 1 ? QUIZZES[sessionMeta.quizIds[0]] : null;
+  const isFlashcard = singleQuiz?.type === "flashcards";
   if (modesEl) modesEl.hidden = !isFlashcard;
+  if (quizTitleEl) quizTitleEl.textContent = sessionMeta.title;
+  document.title = `${sessionMeta.title} · Quiz`;
+  if (quizSelectEl && singleQuiz && quizSelectEl.value !== singleQuiz.id) quizSelectEl.value = singleQuiz.id;
+  if (quizPickerRowEl) quizPickerRowEl.hidden = sessionMeta.duel || !singleQuiz;
+  if (duelBarEl) duelBarEl.hidden = !sessionMeta.duel;
+  if (duelResultEl) {
+    duelResultEl.hidden = true;
+    duelResultEl.textContent = "";
+  }
+  if (gameBreakEl) gameBreakEl.hidden = true;
+  breakActive = false;
+  tttPlaying = false;
+  tttBoard = Array(9).fill("");
+  stopBreakTimer();
 
-  const totalItems = isFlashcard
-    ? (quiz.cards || (typeof CARDS !== "undefined" ? CARDS : [])).length
-    : (quiz.questions || []).length;
-
-  order = customOrder && customOrder.length
-    ? shuffle([...customOrder])
-    : shuffle([...Array(totalItems).keys()]);
+  order = forcedOrder && forcedOrder.length
+    ? [...forcedOrder]
+    : shuffle([...Array(sessionItems.length).keys()]);
 
   index = 0;
   score = 0;
@@ -254,13 +872,43 @@ function start(customOrder) {
   render();
 }
 
+function start(customItems = null) {
+  const items = customItems && customItems.length ? customItems : lastSessionItems;
+  if (!items.length) {
+    startQuiz(currentQuizId);
+    return;
+  }
+  beginSession(items, { ...sessionMeta, bestKey: customItems ? null : sessionMeta.bestKey });
+}
+
+function startQuiz(quizId) {
+  const quiz = QUIZZES[quizId];
+  if (!quiz) return;
+  currentQuizId = quizId;
+  try {
+    localStorage.setItem("quiz-selected-id", quizId);
+  } catch (_) {}
+  beginSession(itemsForQuiz(quizId), {
+    title: quiz.title,
+    quizIds: [quizId],
+    bestKey: quizId,
+    duel: false
+  });
+}
+
 function render() {
   clearAuto();
-  const quiz = getCurrentQuiz();
+  const item = sessionItems[order[index]];
+  if (!item) {
+    showResult();
+    return;
+  }
+  const quiz = QUIZZES[item.quizId] || getCurrentQuiz();
   const isFlashcard = quiz.type === "flashcards";
-  const itemIndex = order[index];
+  const itemIndex = item.itemIndex;
 
   updateStatus();
+  duelRoundStartedAt = performance.now();
 
   // Reset hint & badge
   if (hintBoxEl) {
@@ -282,7 +930,7 @@ function render() {
   setFeedback("", "");
   selectedIndices = new Set();
   graded = false;
-  resetActionButton("Submit", false);
+  resetActionButton("Check answer", false);
   submitBtn.disabled = true;
 
   if (isFlashcard) {
@@ -344,6 +992,7 @@ function render() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "option-btn";
+    btn.setAttribute("aria-pressed", "false");
 
     const row = document.createElement("div");
     row.className = "option-row";
@@ -380,9 +1029,10 @@ function render() {
 
 function select(choiceIndex) {
   if (graded || buttonMode === "next") return;
-  const quiz = getCurrentQuiz();
+  const item = sessionItems[order[index]];
+  const quiz = QUIZZES[item.quizId] || getCurrentQuiz();
   const isFlashcard = quiz.type === "flashcards";
-  const itemIndex = order[index];
+  const itemIndex = item.itemIndex;
   const isMulti = !isFlashcard && quiz.questions[itemIndex]?.type === "multiple_select";
 
   if (isMulti) {
@@ -400,6 +1050,7 @@ function select(choiceIndex) {
   buttons.forEach((b, i) => {
     const isSel = selectedIndices.has(i);
     b.classList.toggle("selected", isSel);
+    b.setAttribute("aria-pressed", String(isSel));
     const cb = b.querySelector(".option-checkbox");
     if (cb) cb.classList.toggle("checked", isSel);
   });
@@ -417,9 +1068,10 @@ function submitAnswer() {
     return;
   }
   if (graded || selectedIndices.size === 0 || submitBtn.disabled) return;
-  const quiz = getCurrentQuiz();
+  const item = sessionItems[order[index]];
+  const quiz = QUIZZES[item.quizId] || getCurrentQuiz();
   const isFlashcard = quiz.type === "flashcards";
-  const itemIndex = order[index];
+  const itemIndex = item.itemIndex;
   const buttons = [...optionsEl.children];
   buttons.forEach((b) => (b.disabled = true));
   submitBtn.disabled = true;
@@ -460,6 +1112,40 @@ function submitAnswer() {
     }
   });
 
+  recordDailyAnswer(isCorrect);
+  const elapsed = Math.max(0, Math.round(performance.now() - duelRoundStartedAt));
+
+  if (sessionMeta.duel) {
+    if (isCorrect) {
+      correctSound();
+      setFeedback("Correct. Waiting for the round result.", "good");
+    } else {
+      wrongSound();
+      quizSection.classList.remove("shake");
+      void quizSection.offsetWidth;
+      quizSection.classList.add("shake");
+      if (isFlashcard) {
+        const cards = quiz.cards || (typeof CARDS !== "undefined" ? CARDS : []);
+        const card = cards[itemIndex];
+        missed.push({ quizId: item.quizId, itemIndex, card });
+      } else {
+        missed.push({ quizId: item.quizId, itemIndex, question: quiz.questions[itemIndex] });
+      }
+      setFeedback("Incorrect. Waiting for the round result.", "bad");
+    }
+    clearAuto();
+    resetActionButton("Waiting for result…", false);
+    submitBtn.disabled = true;
+    updateStatus();
+    window.QuizzyOnline?.onLocalAnswer({
+      correct: isCorrect,
+      elapsed,
+      answered: index + 1,
+      total: order.length
+    });
+    return;
+  }
+
   if (isCorrect) {
     score++;
     streak++;
@@ -468,17 +1154,12 @@ function submitAnswer() {
     const reward = coinReward();
     addCoins(reward);
 
-    if (streak >= 4) {
-      setFeedback(`🔥 ${pick(FIRE_PRAISE)} x${streak} · +${reward} 🪙`, "fire");
-    } else if (streak >= 2) {
-      setFeedback(`${pick(PRAISE)} x${streak} · +${reward} 🪙`, "good");
-    } else {
-      setFeedback(`${pick(PRAISE)} +${reward} 🪙`, "good");
-    }
+    const streakText = streak >= 2 ? ` · ${streak} in a row` : "";
+    setFeedback(`Correct${streakText} · +${reward} coins`, streak >= 4 ? "fire" : "good");
 
     clearAuto();
     if (isFlashcard) {
-      resetActionButton("Submit", false);
+      resetActionButton("Check answer", false);
       autoTimer = setTimeout(() => advance(), 750);
     } else {
       resetActionButton("Next →", true);
@@ -498,17 +1179,17 @@ function submitAnswer() {
       const cards = quiz.cards || (typeof CARDS !== "undefined" ? CARDS : []);
       const card = cards[itemIndex];
       const answerText = mode === "reverse" ? card.term : card.definition;
-      setFeedback(`Nope — it was "${answerText}"`, "bad");
-      missed.push({ itemIndex, card });
+      setFeedback(`Incorrect. Correct answer: "${answerText}"`, "bad");
+      missed.push({ quizId: item.quizId, itemIndex, card });
     } else {
       const q = quiz.questions[itemIndex];
       const correctTexts = q.answerOptions.filter((o) => o.isCorrect).map((o) => o.text);
       if (q.type === "multiple_select") {
-        setFeedback("Incorrect — check the correct selections & explanations.", "bad");
+        setFeedback("Incorrect. Review the correct selections and explanations.", "bad");
       } else {
-        setFeedback(`Nope — correct: "${correctTexts[0]}"`, "bad");
+        setFeedback(`Incorrect. Correct answer: "${correctTexts[0]}"`, "bad");
       }
-      missed.push({ itemIndex, question: q });
+      missed.push({ quizId: item.quizId, itemIndex, question: q });
     }
 
     clearAuto();
@@ -519,27 +1200,31 @@ function submitAnswer() {
 
   updateStatus();
   setHype();
+  window.QuizzyOnline?.onLocalAnswer({ correct: isCorrect, score, total: order.length, answered: index + 1 });
 }
 
 function advance() {
   clearAuto();
   index++;
   if (index < order.length) {
-    render();
+    if (!sessionMeta.duel && index % 7 === 0) beginGameBreak();
+    else render();
   } else {
     showResult();
   }
 }
 
 function getGrade(pct) {
-  if (pct >= 90) return "🏆 Absurd. True scholar.";
-  if (pct >= 70) return "🔥 Solid — almost there.";
-  if (pct >= 50) return "📖 Getting there — hit retry on your misses.";
-  return "💀 Tough round. Review the misses and run it back.";
+  if (pct >= 90) return "You answered at least 90% correctly.";
+  if (pct >= 70) return "Review the missed questions before your next round.";
+  if (pct >= 50) return "Review the correct answers below, then retry the missed questions.";
+  return "Use the review below, then select Retry missed.";
 }
 
 function launchConfetti(n = 80) {
-  const colors = ["#7ee787", "#ffa657", "#79c0ff", "#d2a8ff", "#ffa198", "#fff"];
+  if (document.body.classList.contains("no-motion")) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colors = ["#60a5fa", "#93c5fd", "#bfdbfe", "#3b82f6", "#e2e8f0"];
   for (let i = 0; i < n; i++) {
     const c = document.createElement("div");
     c.className = "confetti";
@@ -554,24 +1239,213 @@ function launchConfetti(n = 80) {
   }
 }
 
+const TTT_LINES = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6]
+];
+
+function beginGameBreak() {
+  breakActive = true;
+  breakRound = 1;
+  clearAuto();
+  quizSection.hidden = true;
+  resultSection.hidden = true;
+  gameBreakEl.hidden = false;
+  startBreakRound();
+  window.scrollTo({ top: 0, behavior: document.body.classList.contains("no-motion") ? "auto" : "smooth" });
+}
+
+function stopBreakTimer() {
+  if (breakTimerId) {
+    clearInterval(breakTimerId);
+    breakTimerId = null;
+  }
+}
+
+function renderTttBoard(winningCells = []) {
+  breakCells.forEach((cell, i) => {
+    const value = tttBoard[i];
+    cell.textContent = value;
+    cell.disabled = !tttPlaying || Boolean(value);
+    cell.classList.toggle("x", value === "X");
+    cell.classList.toggle("o", value === "O");
+    cell.classList.toggle("win", winningCells.includes(i));
+    cell.setAttribute("aria-label", `${cell.getAttribute("aria-label").split(":")[0]}${value ? `: ${value}` : ""}`);
+  });
+}
+
+function startMoveTimer() {
+  stopBreakTimer();
+  tttDeadline = Date.now() + 5000;
+  const tick = () => {
+    const left = Math.max(0, tttDeadline - Date.now());
+    if (breakTimerEl) breakTimerEl.textContent = `${(left / 1000).toFixed(1)}s`;
+    if (left <= 0 && tttPlaying) {
+      stopBreakTimer();
+      finishBreakRound("Time ran out. Round lost.");
+    }
+  };
+  tick();
+  breakTimerId = setInterval(tick, 100);
+}
+
+function finishBreakRound(message, winningCells = []) {
+  tttPlaying = false;
+  stopBreakTimer();
+  if (breakTimerEl) breakTimerEl.textContent = "0.0s";
+  if (breakMessageEl) breakMessageEl.textContent = message;
+  renderTttBoard(winningCells);
+  breakNextBtn.hidden = false;
+  breakNextBtn.textContent = breakRound >= 3 ? "Continue quiz" : "Next round";
+  breakNextBtn.focus();
+}
+
+function checkBreakResult() {
+  for (const line of TTT_LINES) {
+    const [a, b, c] = line;
+    if (tttBoard[a] && tttBoard[a] === tttBoard[b] && tttBoard[a] === tttBoard[c]) {
+      if (tttBoard[a] === "X") {
+        addCoins(10);
+        finishBreakRound("You won the round. +10 coins", line);
+      } else {
+        finishBreakRound("Computer won the round.", line);
+      }
+      return true;
+    }
+  }
+  if (tttBoard.every(Boolean)) {
+    addCoins(3);
+    finishBreakRound("Draw. +3 coins");
+    return true;
+  }
+  return false;
+}
+
+function computerTttMove() {
+  if (!tttPlaying) return;
+  const empty = tttBoard.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
+  let choice = -1;
+  for (const line of TTT_LINES) {
+    const values = line.map((i) => tttBoard[i]);
+    if (values.filter((v) => v === "O").length === 2 && values.includes("")) {
+      choice = line[values.indexOf("")];
+      break;
+    }
+  }
+  if (choice < 0) {
+    for (const line of TTT_LINES) {
+      const values = line.map((i) => tttBoard[i]);
+      if (values.filter((v) => v === "X").length === 2 && values.includes("")) {
+        choice = line[values.indexOf("")];
+        break;
+      }
+    }
+  }
+  if (choice < 0 && !tttBoard[4]) choice = 4;
+  if (choice < 0 && empty.length) choice = empty[Math.floor(Math.random() * empty.length)];
+  if (choice < 0) return;
+  tttBoard[choice] = "O";
+  renderTttBoard();
+  if (!checkBreakResult()) startMoveTimer();
+}
+
+function playTttCell(cellIndex) {
+  if (!tttPlaying || !Number.isInteger(cellIndex) || tttBoard[cellIndex]) return;
+  tttBoard[cellIndex] = "X";
+  stopBreakTimer();
+  renderTttBoard();
+  if (checkBreakResult()) return;
+  setTimeout(computerTttMove, 220);
+}
+
+function startBreakRound() {
+  if (breakRoundEl) breakRoundEl.textContent = `Round ${breakRound} of 3`;
+  if (breakMessageEl) breakMessageEl.textContent = "Your move. You are X.";
+  if (breakNextBtn) breakNextBtn.hidden = true;
+  tttBoard = Array(9).fill("");
+  tttPlaying = true;
+  renderTttBoard();
+  startMoveTimer();
+  breakCells[0]?.focus({ preventScroll: true });
+}
+
+function resumeAfterBreak() {
+  if (!breakActive) return;
+  tttPlaying = false;
+  stopBreakTimer();
+  breakActive = false;
+  gameBreakEl.hidden = true;
+  quizSection.hidden = false;
+  render();
+  termEl.focus({ preventScroll: true });
+}
+
+function continueGameBreak() {
+  if (breakRound >= 3) {
+    resumeAfterBreak();
+    return;
+  }
+  breakRound++;
+  startBreakRound();
+}
+
+function applyDuelRoundResult(result = {}) {
+  clearAuto();
+  graded = true;
+  [...optionsEl.children].forEach((button, i) => {
+    button.disabled = true;
+    if (currentOptions[i]?.isCorrect) button.classList.add("correct");
+  });
+  if (Number.isFinite(Number(result.score))) score = Number(result.score);
+  if (result.youWon) setFeedback("You answered first. +1 point", "good");
+  else if (result.tie) setFeedback("No point. Both answers were incorrect.", "fire");
+  else setFeedback("Opponent answered first.", "bad");
+  resetActionButton(result.youWon ? "Point won" : "Round over", false);
+  submitBtn.disabled = true;
+  updateStatus();
+  autoTimer = setTimeout(() => {
+    autoTimer = null;
+    advance();
+  }, 1600);
+}
+
 function showResult() {
   clearAuto();
   quizSection.hidden = true;
+  gameBreakEl.hidden = true;
+  breakActive = false;
+  tttPlaying = false;
+  stopBreakTimer();
   resultSection.hidden = false;
   barEl.style.width = "100%";
+  if (progressEl) progressEl.setAttribute("aria-valuenow", "100");
   const pct = order.length ? Math.round((score / order.length) * 100) : 0;
-  finalEl.textContent = `Score: ${score} / ${order.length} (${pct}%) · Best streak 🔥${maxStreak} · +${coinsEarnedRun} 🪙 this run (balance 🪙${coins})`;
+  const resultRing = document.getElementById("result-ring");
+  const resultPercent = document.getElementById("result-percent");
+  const resultHeading = document.getElementById("result-heading");
+  if (resultRing) resultRing.style.setProperty("--score", `${pct * 3.6}deg`);
+  if (resultPercent) resultPercent.textContent = `${pct}%`;
+  if (resultHeading) resultHeading.textContent = "Quiz complete";
+  finalEl.textContent = `${score} of ${order.length} correct · Best streak ${maxStreak} · +${coinsEarnedRun} coins this run`;
   gradeEl.textContent = getGrade(pct);
 
-  try {
-    const key = `quiz-best-${currentQuizId}`;
-    const prev = Number(localStorage.getItem(key) || 0);
-    const best = Math.max(prev, score);
-    localStorage.setItem(key, String(best));
-    bestEl.textContent = `Best score on this device: ${best} / ${order.length}`;
-  } catch (_) {
-    bestEl.textContent = "";
+  if (sessionMeta.bestKey) {
+    try {
+      const key = `quiz-best-${sessionMeta.bestKey}`;
+      const prev = Number(localStorage.getItem(key) || 0);
+      const best = Math.max(prev, score);
+      const bestPct = Math.max(getBestPercent(sessionMeta.bestKey, order.length), pct);
+      localStorage.setItem(key, String(best));
+      localStorage.setItem(`quiz-best-pct-${sessionMeta.bestKey}`, String(bestPct));
+      bestEl.textContent = `Personal best: ${bestPct}% · Saved on this device`;
+    } catch (_) {
+      bestEl.textContent = "";
+    }
+  } else {
+    bestEl.textContent = sessionMeta.duel ? "" : "Combined session · No individual quiz best changed";
   }
+  updateDailyUI();
 
   missedEl.innerHTML = "";
   if (missed.length > 0) {
@@ -599,12 +1473,15 @@ function showResult() {
     });
   } else {
     const p = document.createElement("p");
-    p.textContent = "Flawless. Nothing missed.";
+    p.textContent = "No missed questions.";
     missedEl.appendChild(p);
   }
 
   retryMissedBtn.disabled = missed.length === 0;
-  if (pct >= 70) launchConfetti();
+  retryMissedBtn.hidden = sessionMeta.duel;
+  restartBtn.hidden = sessionMeta.duel;
+  if (pct >= 70 && !sessionMeta.duel) launchConfetti();
+  window.QuizzyOnline?.onLocalFinish({ score, total: order.length });
 }
 
 submitBtn.addEventListener("click", submitAnswer);
@@ -613,25 +1490,28 @@ restartBtn.addEventListener("click", () => start());
 
 retryMissedBtn.addEventListener("click", () => {
   if (!missed.length) return;
-  const retryOrder = missed.map((m) => m.itemIndex);
-  start(retryOrder);
+  const retryItems = missed.map((m) => ({ quizId: m.quizId, itemIndex: m.itemIndex }));
+  start(retryItems);
 });
+
+breakBoardEl?.addEventListener("click", (event) => {
+  const cell = event.target.closest(".ttt-cell");
+  if (cell) playTttCell(Number(cell.dataset.cell));
+});
+breakNextBtn?.addEventListener("click", continueGameBreak);
+document.getElementById("skip-break")?.addEventListener("click", resumeAfterBreak);
 
 if (quizSelectEl) {
   quizSelectEl.addEventListener("change", (e) => {
     const newQuizId = e.target.value;
-    if (newQuizId && QUIZZES[newQuizId]) {
-      currentQuizId = newQuizId;
-      try {
-        localStorage.setItem("quiz-selected-id", currentQuizId);
-      } catch (_) {}
-      start();
-    }
+    if (newQuizId && QUIZZES[newQuizId]) navigateToQuiz(newQuizId);
   });
 }
 
 document.addEventListener("keydown", (e) => {
   if (shopEl && !shopEl.hidden) return; // shop open — don't hijack keys
+  if (homeViewEl && !homeViewEl.hidden) return;
+  if (e.target.matches("input, textarea, select, [contenteditable='true']")) return;
   if (quizSection.hidden) {
     if (e.key === "Enter" && !resultSection.hidden) {
       if (!retryMissedBtn.disabled) retryMissedBtn.click();
@@ -1060,8 +1940,35 @@ if (roFreeBtn) {
   });
 }
 
+window.QuizzyApp = {
+  startDuelMatch(quizId, questionOrder) {
+    const quiz = QUIZZES[quizId];
+    if (!quiz || !Array.isArray(questionOrder) || !questionOrder.length) return;
+    const validOrder = questionOrder.filter((i) => Number.isInteger(i) && i >= 0 && i < getQuizItemCount(quiz));
+    if (validOrder.length !== questionOrder.length) return;
+    if (homeViewEl) homeViewEl.hidden = true;
+    if (studyViewEl) studyViewEl.hidden = false;
+    beginSession(itemsForQuiz(quizId), {
+      title: `${quiz.title} · 1v1`,
+      quizIds: [quizId],
+      bestKey: null,
+      duel: true
+    }, validOrder);
+    updateDailyUI();
+    window.scrollTo({ top: 0, behavior: document.body.classList.contains("no-motion") ? "auto" : "smooth" });
+    termEl.focus({ preventScroll: true });
+  },
+  isDuelSession() {
+    return sessionMeta.duel;
+  },
+  applyDuelRoundResult(result) {
+    applyDuelRoundResult(result);
+  }
+};
+
 initMotion();
-start();
+initLibrary();
 updateCoinsUI();
 refreshBJ();
 refreshRO();
+routeFromHash();

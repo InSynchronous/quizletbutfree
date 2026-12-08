@@ -3,113 +3,376 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Quiz</title>
+  <meta name="theme-color" content="#0b1018">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Study quizzes with instant feedback, daily goals, and locally saved scores.">
+  <title>Quizzy — Study quizzes</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="stage">
-    <aside class="rail left" aria-hidden="true">
-      <div class="plinko">
-        <div class="pegfield">
-          <div class="pegset"></div>
-        </div>
-        <div class="ball b1"></div>
-        <div class="ball b2"></div>
-      </div>
-    </aside>
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
-    <main>
-    <header>
-      <div id="quiz-picker-row">
-        <label for="quiz-select" class="quiz-select-label">Quiz</label>
-        <div class="select-wrap">
-          <select id="quiz-select" aria-label="Select Quiz">
-            <optgroup label="Farewell to Manzanar">
-              <option value="manzanar-1-5">Farewell to Manzanar — Chapters 1–5</option>
-              <option value="manzanar-6-10">Farewell to Manzanar — Chapters 6–10</option>
-              <option value="manzanar-11-15">Farewell to Manzanar — Chapters 11–15</option>
-              <option value="manzanar-16-20">Farewell to Manzanar — Chapters 16–20</option>
-              <option value="manzanar-21-22">Farewell to Manzanar — Chapters 21–22</option>
-              <option value="manzanar-all">Farewell to Manzanar — All Chapters (1–22)</option>
-            </optgroup>
-            <optgroup label="The Odyssey">
-              <option value="odyssey">Odyssey 509–1333</option>
-            </optgroup>
-          </select>
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <button id="brand-home" class="brand" type="button" aria-label="Quizzy home">
+        <span class="brand-mark" aria-hidden="true">Q</span>
+        <span>quizzy<span class="brand-dot">.</span></span>
+      </button>
+
+      <div class="nav-actions">
+        <div class="streak-pill" title="Days in a row you completed your daily goal">
+          <span class="streak-dot" aria-hidden="true"></span>
+          <strong id="streak-count">0</strong>
+          <span class="nav-stat-label">day streak</span>
+        </div>
+        <button id="presence" class="presence-pill" type="button" aria-haspopup="dialog" tabindex="0" title="People with this page open in the last 30 seconds">
+          <span class="presence-dot" aria-hidden="true"></span>
+          <strong id="presence-count">—</strong>
+          <span class="presence-label">online</span>
+        </button>
+        <span id="coins" title="Your coins">0 coins</span>
+        <button id="duel-open" class="button button-secondary button-small" type="button">1v1</button>
+        <button id="shop-open" class="button button-quiet button-small" type="button">Arcade</button>
+        <button id="motion-toggle" class="icon-button" type="button" aria-pressed="true" title="Toggle animation" aria-label="Toggle animation">✦</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="container">
+    <section id="home-view" aria-labelledby="home-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Study</p>
+          <h1 id="home-title">Choose a quiz.</h1>
+          <p class="hero-subtitle">Pick one quiz, combine several, or start a random set. Scores and the daily goal stay on this device.</p>
+          <div class="hero-actions">
+            <button id="instant-play" class="button button-primary button-large" type="button">
+              <span>Instant play</span><span aria-hidden="true">→</span>
+            </button>
+            <button id="browse-quizzes" class="button button-secondary button-large" type="button">Select quizzes</button>
+          </div>
+          <div class="hero-proof" aria-label="Product details">
+            <span>No account</span>
+            <span>Instant feedback</span>
+            <span>Saved on this device</span>
+          </div>
+        </div>
+
+        <aside class="daily-card" aria-labelledby="daily-title">
+          <div class="card-heading-row">
+            <div>
+              <p class="card-kicker">Today</p>
+              <h2 id="daily-title">Today’s progress</h2>
+            </div>
+            <span class="soft-badge">Daily goal</span>
+          </div>
+
+          <div class="daily-progress-wrap">
+            <div id="daily-progress-ring" class="progress-ring" style="--progress: 0deg" role="img" aria-label="Daily goal progress">
+              <div class="progress-ring-inner">
+                <strong id="daily-progress-count">0</strong>
+                <span>of <span id="daily-progress-goal">10</span></span>
+              </div>
+            </div>
+            <div class="daily-progress-copy">
+              <strong id="daily-goal-heading">Not started</strong>
+              <p id="daily-goal-text">Answer 10 questions to complete today’s goal.</p>
+            </div>
+          </div>
+
+          <div class="goal-track" aria-hidden="true"><div id="daily-goal-bar"></div></div>
+
+          <div class="goal-settings">
+            <label for="daily-goal-select">My daily goal</label>
+            <select id="daily-goal-select">
+              <option value="5">5 answers · Light</option>
+              <option value="10" selected>10 answers · Steady</option>
+              <option value="20">20 answers · Ambitious</option>
+            </select>
+          </div>
+          <p id="streak-note" class="streak-note">Complete the daily goal to start a streak.</p>
+        </aside>
+      </div>
+
+      <div class="stats-strip" aria-label="Your study statistics">
+        <div class="stat-item">
+          <span class="stat-icon purple" aria-hidden="true">↗</span>
+          <div><strong id="home-streak">0 days</strong><span>Current streak</span></div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon green" aria-hidden="true">✓</span>
+          <div><strong id="home-today">0 answers</strong><span>Answered today</span></div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon blue" aria-hidden="true">◎</span>
+          <div><strong id="home-completed">0 quizzes</strong><span>With a saved best</span></div>
         </div>
       </div>
 
-      <div id="topbar">
-        <h1 id="quiz-title">Farewell to Manzanar — Chapters 1–5</h1>
-        <div id="wallet">
-          <span id="coins" title="Your coins">🪙 0</span>
-          <button id="shop-open" type="button">🛍️ Shop</button>
+      <section id="library" class="library" aria-labelledby="library-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Library</p>
+            <h2 id="library-title">All quizzes</h2>
+            <p>Play a set immediately, or select several sets and run them together.</p>
+          </div>
+          <span id="library-count" class="library-count"></span>
         </div>
-      </div>
-      <p id="status">1 / 27 · Score 0</p>
-      <div id="progress" aria-hidden="true"><div id="bar"></div></div>
-      <div id="modes" role="group" aria-label="Quiz mode" hidden>
-        <button id="mode-forward" class="mode active" type="button">Word → Definition</button>
-        <button id="mode-reverse" class="mode" type="button">Definition → Word</button>
-      </div>
-    </header>
 
-    <section id="quiz">
-      <div id="prompt-meta" hidden>
-        <span id="question-badge" class="badge"></span>
-        <button id="hint-btn" class="hint-btn" type="button" hidden>💡 Hint</button>
-      </div>
-      <div id="hint-box" class="hint-box" hidden></div>
-      <p id="term"></p>
-      <p id="feedback" aria-live="polite"></p>
-      <div id="options"></div>
-      <div id="quiz-actions">
-        <button id="submit" disabled>Submit</button>
-      </div>
+        <div class="library-tools">
+          <label class="search-box" for="quiz-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="quiz-search" type="search" placeholder="Search quizzes…" autocomplete="off">
+            <kbd>/</kbd>
+          </label>
+          <div id="quiz-filters" class="filter-chips" role="group" aria-label="Filter quizzes">
+            <button class="filter-chip active" type="button" data-filter="all" aria-pressed="true">All quizzes</button>
+            <button class="filter-chip" type="button" data-filter="Farewell to Manzanar" aria-pressed="false">Manzanar</button>
+            <button class="filter-chip" type="button" data-filter="The Odyssey" aria-pressed="false">Vocabulary</button>
+          </div>
+        </div>
+
+        <div id="quiz-grid" class="quiz-grid"></div>
+        <div id="selection-bar" class="selection-bar" hidden>
+          <div class="selection-summary">
+            <strong id="selection-count">0 sets</strong>
+            <span id="selection-questions">0 questions</span>
+          </div>
+          <div class="selection-actions">
+            <button id="clear-selection" class="button button-quiet" type="button">Clear</button>
+            <button id="start-selected" class="button button-primary" type="button">Start selected</button>
+          </div>
+        </div>
+        <div id="library-empty" class="empty-state" hidden>
+          <span aria-hidden="true">🔎</span>
+          <h3>No quizzes found</h3>
+          <p>Try another search or clear your filters.</p>
+          <button id="clear-filters" class="button button-secondary" type="button">Clear filters</button>
+        </div>
+      </section>
     </section>
 
-    <section id="result" hidden>
-      <p id="final"></p>
-      <p id="grade"></p>
-      <p id="best"></p>
-      <div id="missed"></div>
-      <div id="result-actions">
-        <button id="retry-missed">Retry missed</button>
-        <button id="restart">Restart</button>
+    <section id="study-view" aria-labelledby="quiz-title" hidden>
+      <div class="study-nav">
+        <button id="back-to-library" class="back-button" type="button"><span aria-hidden="true">←</span> All quizzes</button>
+        <div id="quiz-picker-row">
+          <label for="quiz-select" class="sr-only">Switch quiz</label>
+          <div class="select-wrap">
+            <select id="quiz-select" aria-label="Switch quiz"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="study-layout">
+        <div class="study-main">
+          <header class="study-header">
+            <div id="topbar">
+              <div>
+                <p class="card-kicker">Study session</p>
+                <h1 id="quiz-title">Quiz</h1>
+              </div>
+              <span id="session-streak" class="session-streak" hidden>🔥 0</span>
+            </div>
+            <div id="duel-bar" class="duel-bar" hidden>
+              <span class="duel-side">You <b id="duel-you">0</b></span>
+              <span class="duel-vs">vs</span>
+              <span class="duel-side">Opponent <b id="duel-them">0</b></span>
+              <span id="duel-opponent-progress">Opponent: 0 answered</span>
+            </div>
+            <div class="session-status-row">
+              <p id="status">1 / 1 · Score 0</p>
+              <span id="session-score-label">Session progress</span>
+            </div>
+            <div id="progress" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bar"></div></div>
+            <div id="modes" role="group" aria-label="Quiz mode" hidden>
+              <button id="mode-forward" class="mode active" type="button">Word → Definition</button>
+              <button id="mode-reverse" class="mode" type="button">Definition → Word</button>
+            </div>
+          </header>
+
+          <section id="quiz" class="quiz-card" aria-label="Current question">
+            <div id="prompt-meta" hidden>
+              <span id="question-badge" class="badge"></span>
+              <button id="hint-btn" class="hint-btn" type="button" hidden>💡 Hint</button>
+            </div>
+            <div id="hint-box" class="hint-box" hidden></div>
+            <p id="term" tabindex="-1"></p>
+            <p id="feedback" aria-live="polite"></p>
+            <div id="options" role="group" aria-label="Answer choices"></div>
+            <div id="quiz-actions">
+              <span class="keyboard-hint"><kbd>1</kbd>–<kbd>4</kbd> to select · <kbd>Enter</kbd> to continue</span>
+              <button id="submit" class="button button-primary" type="button" disabled>Check answer</button>
+            </div>
+          </section>
+
+          <section id="game-break" class="quiz-card game-break" aria-labelledby="game-break-title" hidden>
+            <div class="break-heading">
+              <div>
+                <p class="card-kicker">Game break</p>
+                <h2 id="game-break-title">Tic-tac-toe</h2>
+              </div>
+              <span id="break-round" class="soft-badge">Round 1 of 3</span>
+            </div>
+            <p class="break-copy">You are X. Each move has five seconds. Stop whenever you want and continue the quiz.</p>
+            <div class="break-timer-row">
+              <span>Your move</span>
+              <strong id="break-timer">5.0s</strong>
+            </div>
+            <div id="break-board" class="break-board" role="grid" aria-label="Tic-tac-toe board">
+              <button class="ttt-cell" type="button" role="gridcell" data-cell="0" aria-label="Top left"></button>
+              <button class="ttt-cell" type="button" role="gridcell" data-cell="1" aria-label="Top middle"></button>
+              <button class="ttt-cell" type="button" role="gridcell" data-cell="2" aria-label="Top right"></button>
+              <button class="ttt-cell" type="button" role="gridcell" data-cell="3" aria-label="Middle left"></button>
+              <button class="ttt-cell" type="button" role="gridcell" data-cell="4" aria-label="Center"></button>
+              <button class="ttt-cell" type="button" role="gridcell" data-cell="5" aria-label="Middle right"></button>
+              <button class="ttt-cell" type="button" role="gridcell" data-cell="6" aria-label="Bottom left"></button>
+              <button class="ttt-cell" type="button" role="gridcell" data-cell="7" aria-label="Bottom middle"></button>
+              <button class="ttt-cell" type="button" role="gridcell" data-cell="8" aria-label="Bottom right"></button>
+            </div>
+            <p id="break-message" class="break-message" aria-live="polite">Make the first move.</p>
+            <div class="break-actions">
+              <button id="skip-break" class="button button-secondary button-large" type="button">Skip game and continue</button>
+              <button id="break-next" class="button button-primary button-large" type="button" hidden>Next round</button>
+            </div>
+          </section>
+
+          <section id="result" class="quiz-card result-card" aria-labelledby="result-heading" hidden>
+            <div class="result-summary">
+              <div id="result-ring" class="result-ring" style="--score: 0deg">
+                <div><strong id="result-percent">0%</strong><span>correct</span></div>
+              </div>
+              <div>
+                <p class="card-kicker">Results</p>
+                <h2 id="result-heading">Quiz complete</h2>
+                <p id="duel-result" class="duel-result" hidden></p>
+                <p id="final"></p>
+                <p id="grade"></p>
+                <p id="best"></p>
+              </div>
+            </div>
+            <div class="review-heading"><h3>Review missed questions</h3><span>Correct answers and explanations are shown below.</span></div>
+            <div id="missed"></div>
+            <div id="result-actions">
+              <button id="retry-missed" class="button button-secondary" type="button">Retry missed</button>
+              <button id="restart" class="button button-primary" type="button">Practice again</button>
+              <button id="result-home" class="button button-quiet" type="button">Back to library</button>
+            </div>
+          </section>
+        </div>
+
+        <aside class="study-sidebar" aria-label="Session information">
+          <div class="sidebar-card mini-goal-card">
+            <div class="sidebar-card-heading"><span class="sidebar-index" aria-hidden="true">01</span><h2>Today’s goal</h2></div>
+            <strong id="study-goal-text">0 of 10 answers</strong>
+            <div class="goal-track" aria-hidden="true"><div id="study-goal-bar"></div></div>
+            <p id="study-goal-detail">Each submitted answer counts toward the goal.</p>
+          </div>
+          <div class="sidebar-card study-tip-card">
+            <div class="sidebar-card-heading"><span class="sidebar-index" aria-hidden="true">02</span><h2>Study tip</h2></div>
+            <p>Try to answer before reading the choices. Check the explanation after each answer.</p>
+          </div>
+          <div class="sidebar-card shortcut-card">
+            <div><kbd>1</kbd>–<kbd>4</kbd><span>Select an answer</span></div>
+            <div><kbd>Enter</kbd><span>Check or continue</span></div>
+            <div><kbd>Esc</kbd><span>Close the arcade</span></div>
+          </div>
+        </aside>
       </div>
     </section>
 
     <footer class="watermark">
       <span>Made by</span>
-      <a href="https://github.com/InSynchronous" target="_blank" rel="noopener noreferrer" aria-label="Follow me on GitHub">
+      <a href="https://github.com/InSynchronous" target="_blank" rel="noopener noreferrer" aria-label="Follow InSynchronous on GitHub">
         <svg height="14" width="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
         <span>InSynchronous</span>
       </a>
-      <span>— have a parent that works at a f500 company? plz refer my</span>
-      <a href="https://www.linkedin.com/in/ahsan-ahmed-646664371/" target="_blank" rel="noopener noreferrer" aria-label="Connect on LinkedIn">
-        <svg height="14" width="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg>
-        <span>linkedin</span>
-      </a>
+      <span class="footer-divider">·</span>
+      <a href="https://www.linkedin.com/in/ahsan-ahmed-646664371/" target="_blank" rel="noopener noreferrer" aria-label="Connect on LinkedIn">LinkedIn</a>
+      <span class="footer-note">Progress stays on this device.</span>
     </footer>
-    </main>
+  </main>
 
-    <aside class="rail right" aria-hidden="true">
-      <div class="plinko">
-        <div class="pegfield">
-          <div class="pegset"></div>
-        </div>
-        <div class="ball b1"></div>
-        <div class="ball b2"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <section id="duel" hidden>
+    <div id="duel-card" role="dialog" aria-modal="true" aria-labelledby="duel-title">
+      <div id="duel-head">
+        <div><p class="card-kicker">WebRTC match</p><h2 id="duel-title">1v1</h2></div>
+        <button id="duel-close" class="icon-button" type="button" aria-label="Close 1v1">✕</button>
       </div>
-    </aside>
-  </div>
-  <button id="motion-toggle" type="button" aria-pressed="true" title="Pause side animation">motion: on</button>
+      <p class="duel-copy">Create a room in this tab, then join from another tab or device with the room code. Both players answer the same quiz.</p>
+
+      <div class="duel-create-row">
+        <button id="duel-create" class="button button-primary" type="button">Create room</button>
+      </div>
+
+      <div class="duel-join-row">
+        <label for="duel-code">Join a room</label>
+        <div>
+          <input id="duel-code" type="text" maxlength="5" autocomplete="off" spellcheck="false" placeholder="ROOM CODE">
+          <button id="duel-join" class="button button-secondary" type="button">Join</button>
+        </div>
+      </div>
+
+      <div id="duel-room" class="duel-room" hidden>
+        <div class="duel-code-row">
+          <span>Room code</span>
+          <strong id="duel-room-code">-----</strong>
+          <button id="duel-copy" class="button button-quiet button-small" type="button">Copy</button>
+        </div>
+        <p id="duel-status" class="duel-status" role="status">Setting up…</p>
+        <div id="duel-host-controls" hidden>
+          <label for="duel-quiz-select">Quiz</label>
+          <select id="duel-quiz-select"></select>
+          <button id="duel-start" class="button button-primary" type="button" disabled>Start match</button>
+        </div>
+      </div>
+
+      <p id="duel-error" class="duel-error" role="alert" hidden></p>
+      <p class="duel-note">The room code is used for the WebRTC handshake. Quiz answers travel directly between the two browsers.</p>
+    </div>
+  </section>
+
+  <section id="online-panel" hidden>
+    <div id="online-card" role="dialog" aria-modal="true" aria-labelledby="online-title">
+      <div id="online-head">
+        <div><p class="card-kicker">Live now</p><h2 id="online-title">Who’s online</h2></div>
+        <button id="online-close" class="icon-button" type="button" aria-label="Close online players">✕</button>
+      </div>
+
+      <label class="online-name-label" for="online-name">Screen name</label>
+      <div class="online-name-row">
+        <input id="online-name" type="text" maxlength="20" autocomplete="nickname" spellcheck="false">
+        <button id="online-save-name" class="button button-secondary" type="button">Save</button>
+      </div>
+
+      <div class="online-challenge-settings">
+        <label for="online-quiz-select">Quiz for a challenge</label>
+        <select id="online-quiz-select"></select>
+      </div>
+
+      <ul id="online-list" class="online-list" aria-live="polite"></ul>
+      <p id="online-empty" class="online-empty">Loading players…</p>
+
+      <div id="online-incoming" class="online-incoming" hidden>
+        <p><strong id="online-challenger">Someone</strong> challenged you to a race.</p>
+        <div>
+          <button id="online-accept" class="button button-primary" type="button">Accept</button>
+          <button id="online-decline" class="button button-quiet" type="button">Decline</button>
+        </div>
+      </div>
+
+      <p id="online-status" class="online-status" role="status"></p>
+      <p class="duel-note">Challenges are first-correct-answer races. Names and presence IDs are visible to other people with this page open. Quiz answers travel over the duel connection.</p>
+    </div>
+  </section>
+
   <section id="shop" hidden>
-    <div id="shop-card" role="dialog" aria-modal="true" aria-label="Shop">
+    <div id="shop-card" role="dialog" aria-modal="true" aria-label="Arcade">
       <div id="shop-head">
-        <h2>🛍️ Shop</h2>
+        <div><p class="card-kicker">Just for fun</p><h2>🕹️ Arcade</h2></div>
         <span id="shop-coins">🪙 0</span>
-        <button id="shop-close" type="button" aria-label="Close shop">✕</button>
+        <button id="shop-close" class="icon-button" type="button" aria-label="Close arcade">✕</button>
       </div>
 
       <div class="shop-item">
@@ -173,16 +436,17 @@
               <button type="button" id="ro-max">MAX</button>
             </div>
           </div>
-          <div id="ro-actions">
-            <button id="ro-spin" type="button">Spin</button>
-          </div>
+          <div id="ro-actions"><button id="ro-spin" type="button">Spin</button></div>
           <button id="ro-free" type="button" hidden>Out of coins? Claim +25 free</button>
         </div>
       </div>
     </div>
   </section>
+
   <script src="cards.js"></script>
   <script src="quizzes.js"></script>
   <script src="quiz.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <script src="online.js"></script>
 </body>
 </html>
