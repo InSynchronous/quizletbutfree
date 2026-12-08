@@ -902,6 +902,49 @@ p {
   margin-bottom: 18px;
 }
 
+.quiz-card-top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.quiz-select-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  background: var(--surface-raised);
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.quiz-select-check:hover {
+  color: var(--text);
+  border-color: var(--primary);
+}
+
+.quiz-select-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.quiz-library-card {
+  cursor: pointer;
+}
+
+.quiz-card-button {
+  cursor: pointer;
+}
+
 .quiz-icon {
   display: grid;
   place-items: center;

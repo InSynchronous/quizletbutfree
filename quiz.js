@@ -580,7 +580,12 @@ function recordDailyAnswer(isCorrect) {
   updateDailyUI();
 }
 
-function getQuizItemCount(quiz) {
+function getQuizItemCount(quiz, seen = new Set()) {
+  if (!quiz || seen.has(quiz.id)) return 0;
+  if (Array.isArray(quiz.composeFrom)) {
+    const nextSeen = new Set(seen).add(quiz.id);
+    return quiz.composeFrom.reduce((total, id) => total + getQuizItemCount(QUIZZES[id], nextSeen), 0);
+  }
   return quiz.type === "flashcards"
     ? (quiz.cards || (typeof CARDS !== "undefined" ? CARDS : [])).length
     : (quiz.questions || []).length;
@@ -595,6 +600,19 @@ function getQuizGroup(quiz) {
 function getQuizDisplayTitle(quiz) {
   if (quiz.type === "flashcards") return quiz.title.replace(/^Odyssey\s*/, "Vocabulary ");
   return quiz.title.replace(/^.*?—\s*/, "");
+}
+
+function getSortedQuizzes() {
+  const insertionOrder = new Map(Object.keys(QUIZZES).map((id, index) => [id, index]));
+  const rank = (id) => {
+    if (id === "christmas-carol-all") return 0;
+    if (id.startsWith("christmas-carol-")) return 1;
+    return 2;
+  };
+  return Object.values(QUIZZES).sort((a, b) => {
+    const rankDiff = rank(a.id) - rank(b.id);
+    return rankDiff || insertionOrder.get(a.id) - insertionOrder.get(b.id);
+  });
 }
 
 function getBestScore(id) {
@@ -638,10 +656,23 @@ function createQuizCard(quiz) {
   icon.className = "quiz-icon";
   icon.setAttribute("aria-hidden", "true");
   icon.textContent = quiz.type === "flashcards" ? "Aa" : "Q";
+  const topRight = document.createElement("div");
+  topRight.className = "quiz-card-top-right";
   const type = document.createElement("span");
   type.className = "quiz-type-label";
   type.textContent = QUIZ_BUNDLES[quiz.id] ? "Bundle" : quiz.type === "flashcards" ? "Flashcards" : "Quiz";
-  top.append(icon, type);
+  const selectLabel = document.createElement("label");
+  selectLabel.className = "quiz-select-check";
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.checked = isSelected;
+  checkbox.setAttribute("aria-label", `Add ${quiz.title} to your study set`);
+  checkbox.addEventListener("change", () => toggleQuizSelection(quiz.id));
+  const checkText = document.createElement("span");
+  checkText.textContent = "Add to set";
+  selectLabel.append(checkbox, checkText);
+  topRight.append(type, selectLabel);
+  top.append(icon, topRight);
 
   const collection = document.createElement("p");
   collection.className = "quiz-collection";
@@ -687,15 +718,12 @@ function createQuizCard(quiz) {
   arrow.textContent = "→";
   startButton.append(startText, arrow);
   startButton.addEventListener("click", () => navigateToQuiz(quiz.id));
+  actions.append(startButton);
 
-  const selectToggle = document.createElement("button");
-  selectToggle.className = "quiz-select-toggle";
-  selectToggle.type = "button";
-  selectToggle.setAttribute("aria-pressed", String(isSelected));
-  selectToggle.setAttribute("aria-label", `Select ${quiz.title} for a combined session`);
-  selectToggle.textContent = isSelected ? "Selected" : "Select";
-  selectToggle.addEventListener("click", () => toggleQuizSelection(quiz.id));
-  actions.append(selectToggle, startButton);
+  card.addEventListener("click", (event) => {
+    if (event.target.closest("button, input, label, a, select, textarea")) return;
+    toggleQuizSelection(quiz.id);
+  });
 
   card.append(top, collection, title, meta, progress, actions);
   return card;
@@ -704,7 +732,7 @@ function createQuizCard(quiz) {
 function renderQuizLibrary() {
   if (!quizGridEl) return;
   const query = (quizSearchEl?.value || "").trim().toLowerCase();
-  const quizzes = Object.values(QUIZZES);
+  const quizzes = getSortedQuizzes();
   const filtered = quizzes.filter((quiz) => {
     const group = getQuizGroup(quiz);
     const matchesFilter = activeFilter === "all" || group === activeFilter;
@@ -720,7 +748,7 @@ function renderQuizLibrary() {
 function populateQuizSelect() {
   if (!quizSelectEl) return;
   const groups = new Map();
-  Object.values(QUIZZES).forEach((quiz) => {
+  getSortedQuizzes().forEach((quiz) => {
     const groupName = getQuizGroup(quiz);
     if (!groups.has(groupName)) groups.set(groupName, []);
     groups.get(groupName).push(quiz);
@@ -802,7 +830,8 @@ function routeFromHash() {
 }
 
 const QUIZ_BUNDLES = {
-  "manzanar-all": ["manzanar-1-5", "manzanar-6-10", "manzanar-11-15", "manzanar-16-20", "manzanar-21-22"]
+  "manzanar-all": ["manzanar-1-5", "manzanar-6-10", "manzanar-11-15", "manzanar-16-20", "manzanar-21-22"],
+  "christmas-carol-all": ["christmas-carol-1", "christmas-carol-2", "christmas-carol-3", "christmas-carol-4", "christmas-carol-5"]
 };
 const SELECTION_KEY = "quizzy-selected-quizzes-v1";
 
@@ -864,11 +893,8 @@ function syncSelectionUI() {
   quizGridEl?.querySelectorAll(".quiz-library-card").forEach((card) => {
     const active = selectedQuizIds.has(card.dataset.quizId);
     card.classList.toggle("selected", active);
-    const toggle = card.querySelector(".quiz-select-toggle");
-    if (toggle) {
-      toggle.setAttribute("aria-pressed", String(active));
-      toggle.textContent = active ? "Selected" : "Select";
-    }
+    const checkbox = card.querySelector(".quiz-select-check input");
+    if (checkbox) checkbox.checked = active;
   });
   const ids = getSessionQuizIds();
   const itemCount = getSelectionItemCount();
@@ -1047,9 +1073,13 @@ function clearAuto() {
   }
 }
 
-function itemsForQuiz(quizId) {
+function itemsForQuiz(quizId, seen = new Set()) {
   const quiz = QUIZZES[quizId];
-  if (!quiz) return [];
+  if (!quiz || seen.has(quizId)) return [];
+  if (Array.isArray(quiz.composeFrom)) {
+    const nextSeen = new Set(seen).add(quizId);
+    return quiz.composeFrom.flatMap((id) => itemsForQuiz(id, nextSeen));
+  }
   return Array.from({ length: getQuizItemCount(quiz) }, (_, itemIndex) => ({ quizId, itemIndex }));
 }
 

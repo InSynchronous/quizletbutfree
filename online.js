@@ -262,18 +262,38 @@
 
   function populateQuizSelect(select) {
     if (!select || select.options.length) return;
-    const manzanar = document.createElement("optgroup");
-    manzanar.label = "Farewell to Manzanar";
-    const vocabulary = document.createElement("optgroup");
-    vocabulary.label = "The Odyssey";
-    Object.values(QUIZZES).forEach((quiz) => {
-      if (quiz.id === "manzanar-all") return;
-      const option = document.createElement("option");
-      option.value = quiz.id;
-      option.textContent = quiz.title;
-      (quiz.type === "flashcards" ? vocabulary : manzanar).appendChild(option);
+    const rank = (id) => {
+      if (id === "christmas-carol-all") return 0;
+      if (id.startsWith("christmas-carol-")) return 1;
+      return 2;
+    };
+    const insertionOrder = new Map(Object.keys(QUIZZES).map((id, index) => [id, index]));
+    const sorted = Object.values(QUIZZES).sort((a, b) => {
+      const rankDiff = rank(a.id) - rank(b.id);
+      return rankDiff || insertionOrder.get(a.id) - insertionOrder.get(b.id);
     });
-    select.append(manzanar, vocabulary);
+    const groups = new Map();
+    sorted.forEach((quiz) => {
+      if (quiz.id === "manzanar-all") return;
+      const name = quiz.type === "flashcards"
+        ? "The Odyssey"
+        : quiz.title.includes("—")
+          ? quiz.title.split("—")[0].trim()
+          : quiz.title;
+      if (!groups.has(name)) groups.set(name, []);
+      groups.get(name).push(quiz);
+    });
+    groups.forEach((quizzes, name) => {
+      const group = document.createElement("optgroup");
+      group.label = name;
+      quizzes.forEach((quiz) => {
+        const option = document.createElement("option");
+        option.value = quiz.id;
+        option.textContent = quiz.title;
+        group.appendChild(option);
+      });
+      select.appendChild(group);
+    });
   }
 
   function renderOnlinePlayers(force = false) {

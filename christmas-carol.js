@@ -3546,4 +3546,18 @@ const CHRISTMAS_CAROL_QUIZZES = {
   }
 };
 
+CHRISTMAS_CAROL_QUIZZES["christmas-carol-all"] = {
+  "id": "christmas-carol-all",
+  "title": "A Christmas Carol — All Staves (1–5)",
+  "type": "notebooklm",
+  "composeFrom": [
+    "christmas-carol-1",
+    "christmas-carol-2",
+    "christmas-carol-3",
+    "christmas-carol-4",
+    "christmas-carol-5"
+  ],
+  "questions": []
+};
+
 if (typeof QUIZZES !== "undefined") { Object.assign(QUIZZES, CHRISTMAS_CAROL_QUIZZES); }
