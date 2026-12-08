@@ -25,7 +25,7 @@
           <strong id="streak-count">0</strong>
           <span class="nav-stat-label">day streak</span>
         </div>
-        <button id="presence" class="presence-pill" type="button" aria-haspopup="dialog" tabindex="0" title="People with this page open in the last 30 seconds">
+        <button id="presence" class="presence-pill" type="button" aria-haspopup="dialog" tabindex="0" title="People with this page open in the last minute">
           <span class="presence-dot" aria-hidden="true"></span>
           <strong id="presence-count">—</strong>
           <span class="presence-label">online</span>
@@ -213,9 +213,9 @@
               </div>
               <span id="break-round" class="soft-badge">Round 1 of 3</span>
             </div>
-            <p class="break-copy">You are X. Each move has five seconds. Stop whenever you want and continue the quiz.</p>
+            <p id="break-copy" class="break-copy">You are X. Each move has five seconds. Stop whenever you want and continue the quiz.</p>
             <div class="break-timer-row">
-              <span>Your move</span>
+              <span id="break-turn-label">Your move</span>
               <strong id="break-timer">5.0s</strong>
             </div>
             <div id="break-board" class="break-board" role="grid" aria-label="Tic-tac-toe board">
@@ -351,6 +351,17 @@
         <select id="online-quiz-select"></select>
       </div>
 
+      <div id="online-party" class="online-party" hidden>
+        <div>
+          <span>Your party</span>
+          <strong id="online-party-code">-----</strong>
+        </div>
+        <div class="online-party-actions">
+          <button id="online-party-copy" class="button button-quiet button-small" type="button">Copy code</button>
+          <button id="online-party-new" class="button button-secondary button-small" type="button">New party</button>
+        </div>
+      </div>
+
       <ul id="online-list" class="online-list" aria-live="polite"></ul>
       <p id="online-empty" class="online-empty">Loading players…</p>
 
@@ -447,6 +458,7 @@
   <script src="quizzes.js"></script>
   <script src="quiz.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <script src="https://cdn.pubnub.com/sdk/javascript/pubnub.9.4.0.min.js"></script>
   <script src="online.js"></script>
 </body>
 </html>

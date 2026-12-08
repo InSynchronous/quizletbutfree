@@ -1,10 +1,10 @@
 (function () {
   "use strict";
 
-  // ----- Live presence -----
-  const PRESENCE_TOPIC = "quizzy-internal-presence-v1";
-  const PRESENCE_VERSION = 2;
-  const PRESENCE_TTL = 35000;
+  // ----- Live presence and invitations -----
+  const LOBBY_CHANNEL = "quizzy-internal-lobby-v3";
+  const CHALLENGE_CHANNEL = "quizzy-internal-challenges-v3";
+  const PRESENCE_VERSION = 3;
   const presenceID = (() => {
     try {
       if (window.crypto?.randomUUID) return window.crypto.randomUUID();
@@ -14,9 +14,10 @@
   const players = new Map();
   const presenceCountEl = document.getElementById("presence-count");
   const presenceEl = document.getElementById("presence");
-  let presenceAvailable = true;
+  let presenceAvailable = false;
   let myName = "";
   let lastOnlineSignature = "";
+  let pubnub = null;
 
   function loadName() {
     try {
@@ -36,37 +37,37 @@
   } catch (_) {}
 
   function renderPresence() {
-    const now = Date.now();
-    for (const [id, player] of players) {
-      if (now - player.seenAt > PRESENCE_TTL) players.delete(id);
+    if (!players.has(presenceID)) {
+      players.set(presenceID, { id: presenceID, name: myName, seenAt: Date.now() });
     }
-    players.set(presenceID, {
-      id: presenceID,
-      seenAt: now,
-      name: myName
-    });
     if (presenceCountEl) presenceCountEl.textContent = presenceAvailable ? String(players.size) : "—";
     presenceEl?.classList.toggle("unavailable", !presenceAvailable);
     presenceEl?.setAttribute(
       "title",
       presenceAvailable
-        ? `${players.size} ${players.size === 1 ? "visitor" : "visitors"} with the page open in the last 30 seconds`
-        : "Live visitor count is unavailable"
+        ? `${players.size} ${players.size === 1 ? "player" : "players"} online now`
+        : "Live player list is unavailable"
     );
     renderOnlinePlayers();
   }
 
-  async function publishTopic(payload) {
-    await fetch(`https://ntfy.sh/${PRESENCE_TOPIC}`, {
-      method: "POST",
-      body: JSON.stringify(payload),
-      cache: "no-store"
-    });
-  }
-
-  async function publishPresence() {
+  async function refreshPresence() {
+    if (!pubnub) return;
     try {
-      await publishTopic({ type: "presence", v: PRESENCE_VERSION, id: presenceID, name: myName });
+      const result = await pubnub.hereNow({
+        channels: [LOBBY_CHANNEL],
+        includeUUIDs: true,
+        includeState: true
+      });
+      const occupants = result.channels?.[LOBBY_CHANNEL]?.occupants || [];
+      players.clear();
+      occupants.forEach((occupant) => {
+        players.set(occupant.uuid, {
+          id: occupant.uuid,
+          name: occupant.state?.name || (occupant.uuid === presenceID ? myName : "Anonymous"),
+          seenAt: Date.now()
+        });
+      });
       presenceAvailable = true;
     } catch (_) {
       presenceAvailable = false;
@@ -74,54 +75,60 @@
     renderPresence();
   }
 
+  async function syncNameState() {
+    if (!pubnub || !presenceAvailable) return;
+    try {
+      await pubnub.setState({ channels: [LOBBY_CHANNEL], state: { name: myName } });
+      await refreshPresence();
+    } catch (_) {}
+  }
+
+  async function publishChallenge(payload) {
+    if (!pubnub) throw new Error("Live service unavailable");
+    await pubnub.publish({ channel: CHALLENGE_CHANNEL, message: payload });
+  }
+
   function initPresence() {
     renderPresence();
-    if (typeof EventSource === "undefined") {
+    if (typeof PubNub === "undefined") {
       presenceAvailable = false;
       renderPresence();
       return;
     }
-    try {
-      const source = new EventSource(`https://ntfy.sh/${PRESENCE_TOPIC}/sse?since=35s`);
-      source.onmessage = (event) => {
-        try {
-          const envelope = JSON.parse(event.data);
-          if (envelope.event !== "message" || typeof envelope.message !== "string") return;
-          const message = JSON.parse(envelope.message);
-          if (message.v !== PRESENCE_VERSION) return;
-          if (message.type === "challenge" && message.to === presenceID) {
-            receiveChallenge(message);
-            return;
-          }
-          if (message.type === "challengeDeclined" && message.to === presenceID) {
-            receiveChallengeDecline(message);
-            return;
-          }
-          if (message.type !== "presence" || typeof message.id !== "string") return;
-          if (message.id === presenceID) return;
-          players.set(message.id, {
-            id: message.id,
-            seenAt: Date.now(),
-            name: String(message.name || "Anonymous")
-          });
-          presenceAvailable = true;
-          renderPresence();
-        } catch (_) {}
-      };
-      source.onerror = () => {
-        presenceAvailable = false;
-        renderPresence();
-      };
-    } catch (_) {
-      presenceAvailable = false;
-      renderPresence();
-    }
-    publishPresence();
-    setInterval(publishPresence, 10000);
-    setInterval(renderPresence, 5000);
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) publishPresence();
+    pubnub = new PubNub({
+      subscribeKey: "demo",
+      publishKey: "demo",
+      uuid: presenceID,
+      presenceTimeout: 60,
+      heartbeatInterval: 20
     });
+    pubnub.addListener({
+      status: (status) => {
+        if (status.category === "PNConnectedCategory" || status.category === "PNReconnectedCategory") {
+          presenceAvailable = true;
+          syncNameState();
+          refreshPresence();
+        } else if (status.category === "PNNetworkDownCategory" || status.category === "PNNetworkIssuesCategory") {
+          presenceAvailable = false;
+          renderPresence();
+        }
+      },
+      presence: (event) => {
+        if (event.channel === LOBBY_CHANNEL) refreshPresence();
+      },
+      message: (event) => {
+        if (event.channel !== CHALLENGE_CHANNEL) return;
+        const message = event.message;
+        if (!message || message.v !== PRESENCE_VERSION) return;
+        if (message.type === "challenge" && message.to === presenceID) receiveChallenge(message);
+        else if (message.type === "challengeDeclined" && message.to === presenceID) receiveChallengeDecline(message);
+      }
+    });
+    pubnub.subscribe({
+      channels: [LOBBY_CHANNEL, CHALLENGE_CHANNEL],
+      withPresence: true
+    });
+    setInterval(refreshPresence, 15000);
   }
 
   // ----- Shared elements -----
@@ -147,6 +154,8 @@
   const onlineIncomingEl = elf("online-incoming");
   const onlineChallengerEl = elf("online-challenger");
   const onlineQuizSelect = elf("online-quiz-select");
+  const onlinePartyCodeEl = elf("online-party-code");
+  const onlinePartyEl = elf("online-party");
 
   let peer = null;
   let connection = null;
@@ -205,6 +214,52 @@
     if (onlineEl) onlineEl.hidden = true;
   }
 
+  function updatePartyCode() {
+    if (onlinePartyCodeEl) onlinePartyCodeEl.textContent = currentRoomCode || "-----";
+    if (onlinePartyEl) onlinePartyEl.hidden = !currentRoomCode;
+  }
+
+  function ensureParty() {
+    if (matchActive) return;
+    if (role === "host" && currentRoomCode) {
+      updatePartyCode();
+      return;
+    }
+    resetConnection();
+    role = "host";
+    currentRoomCode = makeRoomCode();
+    autoStartQuizId = challengeQuizId();
+    setupBroadcastFallback(currentRoomCode);
+    openRoomPeer(currentRoomCode, true);
+    updatePartyCode();
+    setOnlineStatus("Party ready. Challenge someone from the list.");
+  }
+
+  function openDuelHub() {
+    openOnlinePanel();
+    ensureParty();
+  }
+
+  function createNewParty() {
+    if (matchActive) {
+      setOnlineStatus("Finish the current match first.");
+      return;
+    }
+    resetConnection();
+    ensureParty();
+    showToast("New party created.");
+  }
+
+  function showToast(message) {
+    const toast = elf("toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.hidden = false;
+    setTimeout(() => {
+      toast.hidden = true;
+    }, 3000);
+  }
+
   function populateQuizSelect(select) {
     if (!select || select.options.length) return;
     const manzanar = document.createElement("optgroup");
@@ -224,7 +279,6 @@
   function renderOnlinePlayers(force = false) {
     if (!onlineListEl) return;
     const visible = [...players.values()]
-      .filter((player) => Date.now() - player.seenAt <= PRESENCE_TTL)
       .sort((a, b) => (a.id === presenceID ? -1 : b.id === presenceID ? 1 : a.name.localeCompare(b.name)));
     const signature = visible.map((p) => `${p.id}|${p.name}`).join(";");
     if (!force && signature === lastOnlineSignature) return;
@@ -252,7 +306,7 @@
         challenge.className = "button button-secondary";
         challenge.type = "button";
         challenge.textContent = "Challenge";
-        challenge.disabled = !presenceAvailable;
+        challenge.disabled = false;
         challenge.setAttribute("aria-label", `Challenge ${player.name || "Anonymous"} to a duel`);
         challenge.addEventListener("click", () => challengePlayer(player));
         item.appendChild(challenge);
@@ -276,7 +330,7 @@
     } catch (_) {}
     setOnlineStatus("Screen name saved.");
     lastOnlineSignature = "";
-    publishPresence();
+    syncNameState();
   }
 
   function makeRoomCode() {
@@ -337,6 +391,7 @@
     outgoingChallenge = null;
     autoStartQuizId = null;
     if (onlineIncomingEl) onlineIncomingEl.hidden = true;
+    updatePartyCode();
   }
 
   function showRoom(code, isHost) {
@@ -465,10 +520,8 @@
       setOnlineStatus("Finish the current match first.");
       return;
     }
+    ensureParty();
     const quizId = challengeQuizId();
-    resetConnection();
-    role = "host";
-    currentRoomCode = makeRoomCode();
     autoStartQuizId = quizId;
     outgoingChallenge = {
       targetId: player.id,
@@ -476,9 +529,7 @@
       quizId
     };
     setOnlineStatus(`Waiting for ${player.name || "the other player"} to accept.`);
-    setupBroadcastFallback(currentRoomCode);
-    openRoomPeer(currentRoomCode, true);
-    publishTopic({
+    publishChallenge({
       type: "challenge",
       v: PRESENCE_VERSION,
       to: player.id,
@@ -491,7 +542,7 @@
 
   function receiveChallenge(message) {
     if (matchActive || pendingIncoming) {
-      publishTopic({ type: "challengeDeclined", v: PRESENCE_VERSION, to: message.fromId }).catch(() => {});
+      publishChallenge({ type: "challengeDeclined", v: PRESENCE_VERSION, to: message.fromId }).catch(() => {});
       return;
     }
     pendingIncoming = {
@@ -509,8 +560,9 @@
 
   function receiveChallengeDecline(message) {
     if (!outgoingChallenge || message.fromId !== outgoingChallenge.targetId) return;
-    setOnlineStatus(`${outgoingChallenge.targetName} declined the challenge.`);
-    resetConnection();
+    setOnlineStatus(`${outgoingChallenge.targetName} declined the challenge. Your party is still open.`);
+    outgoingChallenge = null;
+    autoStartQuizId = challengeQuizId();
   }
 
   function acceptIncomingChallenge() {
@@ -528,7 +580,7 @@
 
   function declineIncomingChallenge() {
     if (!pendingIncoming) return;
-    publishTopic({ type: "challengeDeclined", v: PRESENCE_VERSION, to: pendingIncoming.fromId }).catch(() => {});
+    publishChallenge({ type: "challengeDeclined", v: PRESENCE_VERSION, to: pendingIncoming.fromId }).catch(() => {});
     pendingIncoming = null;
     if (onlineIncomingEl) onlineIncomingEl.hidden = true;
     setOnlineStatus("Challenge declined.");
@@ -554,6 +606,22 @@
     }
     if (message.type === "roundResult") {
       applyRoundResult(message);
+      return;
+    }
+    if (message.type === "ttt-start" && role === "guest") {
+      window.QuizzyApp?.beginDuelBreak("guest", Number(message.index));
+      return;
+    }
+    if (message.type === "ttt-move") {
+      window.QuizzyApp?.applyDuelBreakMove(Number(message.cell));
+      return;
+    }
+    if (message.type === "ttt-timeout") {
+      window.QuizzyApp?.applyDuelBreakTimeout();
+      return;
+    }
+    if (message.type === "ttt-done") {
+      window.QuizzyApp?.resumeDuelBreak();
       return;
     }
     if (message.type === "finish") {
@@ -837,7 +905,18 @@
 
   elf("presence")?.addEventListener("click", openOnlinePanel);
   elf("online-close")?.addEventListener("click", closeOnlinePanel);
-  elf("duel-open")?.addEventListener("click", openDuel);
+  elf("duel-open")?.addEventListener("click", openDuelHub);
+  elf("online-party-copy")?.addEventListener("click", () => {
+    if (!currentRoomCode) return;
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(currentRoomCode)
+        .then(() => setOnlineStatus(`Party code ${currentRoomCode} copied.`))
+        .catch(() => setOnlineStatus("Could not copy the party code."));
+    } else {
+      setOnlineStatus(`Party code: ${currentRoomCode}`);
+    }
+  });
+  elf("online-party-new")?.addEventListener("click", createNewParty);
   elf("duel-close")?.addEventListener("click", closeDuel);
   elf("duel-create")?.addEventListener("click", hostRoom);
   elf("duel-join")?.addEventListener("click", joinRoom);
@@ -877,7 +956,31 @@
   window.QuizzyOnline = {
     onLocalAnswer,
     onLocalFinish,
-    leaveDuel
+    leaveDuel,
+    requestDuelBreak() {
+      if (!matchActive) return;
+      if (role === "host") {
+        try {
+          connection?.send({ type: "ttt-start", index });
+        } catch (_) {}
+        window.QuizzyApp?.beginDuelBreak("host", index);
+      }
+    },
+    sendDuelBreakMove(cell) {
+      try {
+        connection?.send({ type: "ttt-move", cell });
+      } catch (_) {}
+    },
+    sendDuelBreakTimeout() {
+      try {
+        connection?.send({ type: "ttt-timeout" });
+      } catch (_) {}
+    },
+    notifyDuelBreakDone() {
+      try {
+        connection?.send({ type: "ttt-done" });
+      } catch (_) {}
+    }
   };
 
   initPresence();

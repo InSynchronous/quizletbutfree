@@ -96,6 +96,8 @@ const breakMessageEl = document.getElementById("break-message");
 const breakNextBtn = document.getElementById("break-next");
 const breakTimerEl = document.getElementById("break-timer");
 const breakBoardEl = document.getElementById("break-board");
+const breakCopyEl = document.getElementById("break-copy");
+const breakTurnLabelEl = document.getElementById("break-turn-label");
 const breakCells = breakBoardEl ? [...breakBoardEl.querySelectorAll(".ttt-cell")] : [];
 
 let activeFilter = "all";
@@ -107,6 +109,12 @@ let tttBoard = Array(9).fill("");
 let tttPlaying = false;
 let tttDeadline = 0;
 let duelRoundStartedAt = 0;
+let duelBreakMode = false;
+let duelBreakRole = null;
+let duelBreakMyMark = "X";
+let duelBreakTurn = "X";
+let duelBreakFinished = false;
+let duelBreakDoneTimer = null;
 
 let buttonMode = "submit"; // "submit" | "next"
 let graded = false;
@@ -851,6 +859,9 @@ function beginSession(items, meta = {}, forcedOrder = null) {
   breakActive = false;
   tttPlaying = false;
   tttBoard = Array(9).fill("");
+  duelBreakMode = false;
+  duelBreakFinished = false;
+  clearTimeout(duelBreakDoneTimer);
   stopBreakTimer();
 
   order = forcedOrder && forcedOrder.length
@@ -1207,8 +1218,12 @@ function advance() {
   clearAuto();
   index++;
   if (index < order.length) {
-    if (!sessionMeta.duel && index % 7 === 0) beginGameBreak();
-    else render();
+    if (index % 7 === 0) {
+      if (sessionMeta.duel) window.QuizzyOnline?.requestDuelBreak();
+      else beginGameBreak();
+    } else {
+      render();
+    }
   } else {
     showResult();
   }
@@ -1248,11 +1263,47 @@ const TTT_LINES = [
 function beginGameBreak() {
   breakActive = true;
   breakRound = 1;
+  duelBreakMode = false;
+  duelBreakFinished = false;
   clearAuto();
   quizSection.hidden = true;
   resultSection.hidden = true;
   gameBreakEl.hidden = false;
+  if (breakCopyEl) breakCopyEl.textContent = "You are X. Each move has five seconds. Stop whenever you want and continue the quiz.";
   startBreakRound();
+  window.scrollTo({ top: 0, behavior: document.body.classList.contains("no-motion") ? "auto" : "smooth" });
+}
+
+function beginDuelBreak(role, atIndex = null) {
+  if (!sessionMeta.duel || breakActive) return;
+  if (Number.isInteger(atIndex) && atIndex >= 0 && atIndex < order.length) index = atIndex;
+  breakActive = true;
+  duelBreakMode = true;
+  duelBreakRole = role;
+  duelBreakMyMark = role === "host" ? "X" : "O";
+  duelBreakTurn = "X";
+  duelBreakFinished = false;
+  breakRound = 1;
+  clearTimeout(duelBreakDoneTimer);
+  clearAuto();
+  quizSection.hidden = true;
+  resultSection.hidden = true;
+  gameBreakEl.hidden = false;
+  breakRoundEl.textContent = "1v1 · one game";
+  breakCopyEl.textContent = `You are ${duelBreakMyMark}. Host is X and moves first. Each move has five seconds.`;
+  breakNextBtn.hidden = true;
+  tttBoard = Array(9).fill("");
+  tttPlaying = true;
+  renderTttBoard();
+  if (role === "host") {
+    startDuelTurnTimer();
+    breakMessageEl.textContent = "Your move. You are X.";
+  } else {
+    stopBreakTimer();
+    breakTimerEl.textContent = "—";
+    breakTurnLabelEl.textContent = "Opponent’s move";
+    breakMessageEl.textContent = "Waiting for the host’s first move.";
+  }
   window.scrollTo({ top: 0, behavior: document.body.classList.contains("no-motion") ? "auto" : "smooth" });
 }
 
@@ -1264,10 +1315,11 @@ function stopBreakTimer() {
 }
 
 function renderTttBoard(winningCells = []) {
+  const myTurn = !duelBreakMode || duelBreakTurn === duelBreakMyMark;
   breakCells.forEach((cell, i) => {
     const value = tttBoard[i];
     cell.textContent = value;
-    cell.disabled = !tttPlaying || Boolean(value);
+    cell.disabled = !tttPlaying || Boolean(value) || (duelBreakMode && !myTurn);
     cell.classList.toggle("x", value === "X");
     cell.classList.toggle("o", value === "O");
     cell.classList.toggle("win", winningCells.includes(i));
@@ -1283,11 +1335,34 @@ function startMoveTimer() {
     if (breakTimerEl) breakTimerEl.textContent = `${(left / 1000).toFixed(1)}s`;
     if (left <= 0 && tttPlaying) {
       stopBreakTimer();
-      finishBreakRound("Time ran out. Round lost.");
+      if (duelBreakMode) {
+        if (duelBreakTurn === duelBreakMyMark) {
+          window.QuizzyOnline?.sendDuelBreakTimeout();
+          duelBreakTurn = duelBreakMyMark === "X" ? "O" : "X";
+          renderTttBoard();
+          breakTimerEl.textContent = "—";
+          breakTurnLabelEl.textContent = "Opponent’s move";
+          breakMessageEl.textContent = "Time ran out. Turn passed.";
+        }
+      } else {
+        finishBreakRound("Time ran out. Round lost.");
+      }
     }
   };
   tick();
   breakTimerId = setInterval(tick, 100);
+}
+
+function startDuelTurnTimer() {
+  stopBreakTimer();
+  if (!tttPlaying || duelBreakTurn !== duelBreakMyMark) {
+    breakTimerEl.textContent = "—";
+    breakTurnLabelEl.textContent = "Opponent’s move";
+    return;
+  }
+  breakTurnLabelEl.textContent = "Your move";
+  breakMessageEl.textContent = `Your move. You are ${duelBreakMyMark}.`;
+  startMoveTimer();
 }
 
 function finishBreakRound(message, winningCells = []) {
@@ -1305,7 +1380,9 @@ function checkBreakResult() {
   for (const line of TTT_LINES) {
     const [a, b, c] = line;
     if (tttBoard[a] && tttBoard[a] === tttBoard[b] && tttBoard[a] === tttBoard[c]) {
-      if (tttBoard[a] === "X") {
+      if (duelBreakMode) {
+        finishDuelBreak(tttBoard[a], line);
+      } else if (tttBoard[a] === "X") {
         addCoins(10);
         finishBreakRound("You won the round. +10 coins", line);
       } else {
@@ -1315,11 +1392,67 @@ function checkBreakResult() {
     }
   }
   if (tttBoard.every(Boolean)) {
-    addCoins(3);
-    finishBreakRound("Draw. +3 coins");
+    if (duelBreakMode) {
+      finishDuelBreak("draw", []);
+    } else {
+      addCoins(3);
+      finishBreakRound("Draw. +3 coins");
+    }
     return true;
   }
   return false;
+}
+
+function finishDuelBreak(winnerMark, winningCells) {
+  tttPlaying = false;
+  duelBreakFinished = true;
+  stopBreakTimer();
+  breakTimerEl.textContent = "—";
+  renderTttBoard(winningCells);
+  let message = "Draw. No game point.";
+  if (winnerMark === duelBreakMyMark) {
+    addCoins(10);
+    message = "You won the game break. +10 coins";
+  } else if (winnerMark !== "draw") {
+    message = "Opponent won the game break.";
+  }
+  breakMessageEl.textContent = message;
+  breakNextBtn.hidden = false;
+  breakNextBtn.textContent = "Continue quiz";
+  breakNextBtn.focus();
+  clearTimeout(duelBreakDoneTimer);
+  duelBreakDoneTimer = setTimeout(() => {
+    if (breakActive && duelBreakMode) requestFinishDuelBreak();
+  }, 5000);
+}
+
+function requestFinishDuelBreak() {
+  if (!breakActive || !duelBreakMode) return;
+  clearTimeout(duelBreakDoneTimer);
+  window.QuizzyOnline?.notifyDuelBreakDone();
+  resumeAfterBreak();
+}
+
+function applyDuelBreakMove(cell) {
+  if (!breakActive || !duelBreakMode || duelBreakFinished) return;
+  if (!Number.isInteger(cell) || cell < 0 || cell > 8 || tttBoard[cell]) return;
+  const opponentMark = duelBreakMyMark === "X" ? "O" : "X";
+  if (duelBreakTurn !== opponentMark) return;
+  tttBoard[cell] = opponentMark;
+  breakMessageEl.textContent = "Opponent moved.";
+  renderTttBoard();
+  if (checkBreakResult()) return;
+  duelBreakTurn = duelBreakMyMark;
+  renderTttBoard();
+  startDuelTurnTimer();
+}
+
+function applyDuelBreakTimeout() {
+  if (!breakActive || !duelBreakMode || duelBreakFinished) return;
+  duelBreakTurn = duelBreakMyMark;
+  renderTttBoard();
+  breakMessageEl.textContent = "Opponent’s time ran out. Your move.";
+  startDuelTurnTimer();
 }
 
 function computerTttMove() {
@@ -1352,6 +1485,20 @@ function computerTttMove() {
 
 function playTttCell(cellIndex) {
   if (!tttPlaying || !Number.isInteger(cellIndex) || tttBoard[cellIndex]) return;
+  if (duelBreakMode) {
+    if (duelBreakTurn !== duelBreakMyMark || duelBreakFinished) return;
+    tttBoard[cellIndex] = duelBreakMyMark;
+    stopBreakTimer();
+    window.QuizzyOnline?.sendDuelBreakMove(cellIndex);
+    renderTttBoard();
+    if (checkBreakResult()) return;
+    duelBreakTurn = duelBreakMyMark === "X" ? "O" : "X";
+    renderTttBoard();
+    breakTimerEl.textContent = "—";
+    breakTurnLabelEl.textContent = "Opponent’s move";
+    breakMessageEl.textContent = "Waiting for the opponent.";
+    return;
+  }
   tttBoard[cellIndex] = "X";
   stopBreakTimer();
   renderTttBoard();
@@ -1361,6 +1508,8 @@ function playTttCell(cellIndex) {
 
 function startBreakRound() {
   if (breakRoundEl) breakRoundEl.textContent = `Round ${breakRound} of 3`;
+  if (breakCopyEl) breakCopyEl.textContent = "You are X. Each move has five seconds. Stop whenever you want and continue the quiz.";
+  if (breakTurnLabelEl) breakTurnLabelEl.textContent = "Your move";
   if (breakMessageEl) breakMessageEl.textContent = "Your move. You are X.";
   if (breakNextBtn) breakNextBtn.hidden = true;
   tttBoard = Array(9).fill("");
@@ -1372,9 +1521,12 @@ function startBreakRound() {
 
 function resumeAfterBreak() {
   if (!breakActive) return;
+  clearTimeout(duelBreakDoneTimer);
   tttPlaying = false;
   stopBreakTimer();
   breakActive = false;
+  duelBreakMode = false;
+  duelBreakFinished = false;
   gameBreakEl.hidden = true;
   quizSection.hidden = false;
   render();
@@ -1382,6 +1534,10 @@ function resumeAfterBreak() {
 }
 
 function continueGameBreak() {
+  if (duelBreakMode) {
+    requestFinishDuelBreak();
+    return;
+  }
   if (breakRound >= 3) {
     resumeAfterBreak();
     return;
@@ -1499,7 +1655,10 @@ breakBoardEl?.addEventListener("click", (event) => {
   if (cell) playTttCell(Number(cell.dataset.cell));
 });
 breakNextBtn?.addEventListener("click", continueGameBreak);
-document.getElementById("skip-break")?.addEventListener("click", resumeAfterBreak);
+document.getElementById("skip-break")?.addEventListener("click", () => {
+  if (duelBreakMode) requestFinishDuelBreak();
+  else resumeAfterBreak();
+});
 
 if (quizSelectEl) {
   quizSelectEl.addEventListener("change", (e) => {
@@ -1963,6 +2122,18 @@ window.QuizzyApp = {
   },
   applyDuelRoundResult(result) {
     applyDuelRoundResult(result);
+  },
+  beginDuelBreak(role, atIndex = null) {
+    beginDuelBreak(role, atIndex);
+  },
+  applyDuelBreakMove(cell) {
+    applyDuelBreakMove(cell);
+  },
+  applyDuelBreakTimeout() {
+    applyDuelBreakTimeout();
+  },
+  resumeDuelBreak() {
+    if (breakActive && duelBreakMode) resumeAfterBreak();
   }
 };
 

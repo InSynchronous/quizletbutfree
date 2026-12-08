@@ -2369,6 +2369,40 @@ p {
   font-size: 13px;
 }
 
+.online-party {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 13px 14px;
+  border: 1px solid var(--primary);
+  border-radius: 12px;
+  background: #10233b;
+}
+
+.online-party > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.online-party span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.online-party strong {
+  color: var(--primary-bright);
+  font-size: 23px;
+  letter-spacing: 0.12em;
+}
+
+.online-party-actions {
+  display: flex;
+  gap: 6px;
+}
+
 .online-list {
   display: grid;
   gap: 8px;
