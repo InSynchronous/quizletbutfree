@@ -640,13 +640,17 @@ function getQuizItemCount(quiz, seen = new Set()) {
 }
 
 function getQuizGroup(quiz) {
-  if (quiz.id === "odyssey" || quiz.type === "flashcards") return "The Odyssey";
+  if (quiz.id === "odyssey") return "The Odyssey";
   if (quiz.title.includes("—")) return quiz.title.split("—")[0].trim();
   return quiz.title;
 }
 
 function getQuizDisplayTitle(quiz) {
-  if (quiz.type === "flashcards") return quiz.title.replace(/^Odyssey\s*/, "Vocabulary ");
+  if (quiz.type === "flashcards") {
+    return quiz.title.includes("—")
+      ? quiz.title.replace(/^.*?—\s*/, "")
+      : quiz.title.replace(/^Odyssey\s*/, "Vocabulary ");
+  }
   return quiz.title.replace(/^.*?—\s*/, "");
 }
 

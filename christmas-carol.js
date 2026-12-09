@@ -3560,4 +3560,42 @@ CHRISTMAS_CAROL_QUIZZES["christmas-carol-all"] = {
   "questions": []
 };
 
+CHRISTMAS_CAROL_QUIZZES["christmas-carol-vocab"] = {
+  "id": "christmas-carol-vocab",
+  "title": "A Christmas Carol — Vocabulary",
+  "type": "flashcards",
+  "cards": [
+    { "term": "apparition", "definition": "an unusual or unexpected sight, ghostly spirit" },
+    { "term": "avarice", "definition": "too strong a desire for wealth or gain" },
+    { "term": "bereft", "definition": "not having something needed, wanted, or expected" },
+    { "term": "blithe", "definition": "of a happy lighthearted character or disposition" },
+    { "term": "brigand", "definition": "a person who lives by plunder usually as a member of a band" },
+    { "term": "capacious", "definition": "able to contain a great deal" },
+    { "term": "demure", "definition": "marked by quiet modesty" },
+    { "term": "excrescence", "definition": "an abnormal outgrowth (as a wart) on the body" },
+    { "term": "fetter", "definition": "a chain or shackle for the feet" },
+    { "term": "gallant", "definition": "polite and attentive, especially towards women" },
+    { "term": "giddy", "definition": "lightheartedly silly" },
+    { "term": "heed", "definition": "to pay attention" },
+    { "term": "illustrious", "definition": "notably outstanding because of rank or achievement" },
+    { "term": "inexorable", "definition": "not to be persuaded or moved by entreaty" },
+    { "term": "intercede", "definition": "to beg or plead in behalf of another" },
+    { "term": "jocund", "definition": "happily excited" },
+    { "term": "jovial", "definition": "markedly good-humored especially as shown by jollity and good-fellowship" },
+    { "term": "malady", "definition": "a disease or disorder of the body or mind" },
+    { "term": "morose", "definition": "having a sullen and gloomy disposition" },
+    { "term": "munificence", "definition": "one who has given generously or in plenty" },
+    { "term": "odious", "definition": "causing or deserving hatred or repugnance" },
+    { "term": "offal", "definition": "the waste or by-product of a process, internal organs of a butchered animal" },
+    { "term": "penitence", "definition": "sorrow for one's sins or faults" },
+    { "term": "petrify", "definition": "to make or become rigid or inert like stone, to make lifeless or still" },
+    { "term": "remonstrate", "definition": "to present and urge reasons in opposition" },
+    { "term": "sepulcher", "definition": "a place of burial" },
+    { "term": "shroud", "definition": "something that covers, screens, or guards" },
+    { "term": "trifle", "definition": "something of little value or importance" },
+    { "term": "undertaker", "definition": "one whose business is to prepare the dead for burial and to take charge of funerals" },
+    { "term": "vestige", "definition": "a visible sign left by something vanished or lost" }
+  ]
+};
+
 if (typeof QUIZZES !== "undefined") { Object.assign(QUIZZES, CHRISTMAS_CAROL_QUIZZES); }
