@@ -1395,11 +1395,13 @@ function submitAnswer() {
   graded = true;
 
   let isCorrect = false;
+  let pickedText = "";
 
   if (isFlashcard) {
     const pickedIdx = [...selectedIndices][0];
     const picked = currentOptions[pickedIdx];
     isCorrect = picked.isCorrect;
+    pickedText = picked.text;
   } else {
     const q = quiz.questions[itemIndex];
     if (q.type === "multiple_select") {
@@ -1444,7 +1446,7 @@ function submitAnswer() {
       if (isFlashcard) {
         const cards = quiz.cards || (typeof CARDS !== "undefined" ? CARDS : []);
         const card = cards[itemIndex];
-        missed.push({ quizId: item.quizId, itemIndex, card });
+        missed.push({ quizId: item.quizId, itemIndex, card, picked: pickedText });
       } else {
         missed.push({ quizId: item.quizId, itemIndex, question: quiz.questions[itemIndex] });
       }
@@ -1495,9 +1497,11 @@ function submitAnswer() {
     if (isFlashcard) {
       const cards = quiz.cards || (typeof CARDS !== "undefined" ? CARDS : []);
       const card = cards[itemIndex];
-      const answerText = mode === "reverse" ? card.term : card.definition;
-      setFeedback(`Incorrect. Correct answer: "${answerText}"`, "bad");
-      missed.push({ quizId: item.quizId, itemIndex, card });
+      setFeedback(
+        `Incorrect. "${card.term}" means "${card.definition}". You picked: "${pickedText}".`,
+        "bad"
+      );
+      missed.push({ quizId: item.quizId, itemIndex, card, picked: pickedText });
     } else {
       const q = quiz.questions[itemIndex];
       const correctTexts = q.answerOptions.filter((o) => o.isCorrect).map((o) => o.text);
@@ -1926,7 +1930,10 @@ function showResult() {
       const div = document.createElement("div");
       div.className = "missed-item";
       if (m.card) {
-        div.innerHTML = `<span class="missed-q">${m.card.term}</span><span class="missed-a">${m.card.definition}</span>`;
+        const picked = m.picked
+          ? `<span class="missed-picked">You picked: ${m.picked}</span>`
+          : "";
+        div.innerHTML = `<span class="missed-q">${m.card.term}</span><span class="missed-a">${m.card.definition}</span>${picked}`;
       } else if (m.question) {
         const correctAnswers = m.question.answerOptions
           .filter((o) => o.isCorrect)

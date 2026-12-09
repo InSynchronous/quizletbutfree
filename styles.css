@@ -1804,6 +1804,11 @@ p {
   line-height: 1.5;
 }
 
+.missed-picked {
+  color: var(--red);
+  line-height: 1.5;
+}
+
 .missed-r {
   color: var(--muted);
   font-size: 12px;
