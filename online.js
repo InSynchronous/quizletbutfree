@@ -268,9 +268,10 @@
   function populateQuizSelect(select) {
     if (!select || select.options.length) return;
     const rank = (id) => {
-      if (id === "christmas-carol-all") return 0;
-      if (id.startsWith("christmas-carol-")) return 1;
-      return 2;
+      if (id === "christmas-carol-vocab") return 0;
+      if (id === "christmas-carol-all") return 1;
+      if (id.startsWith("christmas-carol-")) return 2;
+      return 3;
     };
     const insertionOrder = new Map(Object.keys(QUIZZES).map((id, index) => [id, index]));
     const sorted = Object.values(QUIZZES).sort((a, b) => {
