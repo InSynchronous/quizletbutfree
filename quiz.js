@@ -96,6 +96,7 @@ const libraryCountEl = document.getElementById("library-count");
 const sessionStreakEl = document.getElementById("session-streak");
 const toastEl = document.getElementById("toast");
 const countdownEl = document.getElementById("study-countdown");
+const countdownTitleEl = document.getElementById("countdown-title");
 const countdownDeadlineEl = document.getElementById("countdown-deadline");
 const countdownDaysEl = document.getElementById("countdown-days");
 const countdownHoursEl = document.getElementById("countdown-hours");
@@ -1069,26 +1070,17 @@ function instantPlay() {
   navigateToQuiz(pick(candidates));
 }
 
-function nextThursdayStudyDeadline(now = new Date()) {
-  const pstNow = new Date(now.getTime() - 8 * 60 * 60 * 1000);
-  const day = pstNow.getUTCDay();
-  const daysAhead = (4 - day + 7) % 7;
-  let targetUtc = Date.UTC(
-    pstNow.getUTCFullYear(),
-    pstNow.getUTCMonth(),
-    pstNow.getUTCDate() + daysAhead,
-    9,
-    33,
-    0
-  );
-  if (targetUtc + 8 * 60 * 60 * 1000 <= now.getTime()) targetUtc += 7 * 24 * 60 * 60 * 1000;
-  return targetUtc + 8 * 60 * 60 * 1000;
+// Wednesday, December 16, 2026 · 9:33 AM PST
+const STUDY_DEADLINE_UTC = Date.UTC(2026, 11, 16, 17, 33, 0);
+
+function studyDeadlineTimestamp() {
+  return STUDY_DEADLINE_UTC;
 }
 
 function updateStudyCountdown() {
   if (!countdownDaysEl) return;
   const now = new Date();
-  const deadline = nextThursdayStudyDeadline(now);
+  const deadline = studyDeadlineTimestamp();
   const remaining = Math.max(0, deadline - now.getTime());
   const totalSeconds = Math.floor(remaining / 1000);
   const days = Math.floor(totalSeconds / 86400);
@@ -1099,7 +1091,12 @@ function updateStudyCountdown() {
   countdownHoursEl.textContent = String(hours).padStart(2, "0");
   countdownMinutesEl.textContent = String(minutes).padStart(2, "0");
   countdownSecondsEl.textContent = String(seconds).padStart(2, "0");
-  countdownEl?.classList.toggle("urgent", remaining <= 24 * 60 * 60 * 1000);
+  const passed = remaining <= 0;
+  countdownEl?.classList.toggle("urgent", !passed && remaining <= 24 * 60 * 60 * 1000);
+  const titleText = passed ? "Deadline passed" : "Time left to study";
+  if (countdownTitleEl && countdownTitleEl.textContent !== titleText) {
+    countdownTitleEl.textContent = titleText;
+  }
 
   const deadlinePst = new Date(deadline - 8 * 60 * 60 * 1000);
   if (countdownDeadlineEl) {
