@@ -26,7 +26,7 @@
     })();
   </script>
   <title>Quizzy — Study quizzes</title>
-  <link rel="stylesheet" href="styles.css?v=20261208-3">
+  <link rel="stylesheet" href="styles.css?v=20261213-1">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -212,7 +212,7 @@
           <header class="study-header">
             <div id="topbar">
               <div>
-                <p class="card-kicker">Study session</p>
+                <p class="card-kicker" id="session-kicker">Study session</p>
                 <h1 id="quiz-title">Quiz</h1>
               </div>
               <span id="session-streak" class="session-streak" hidden>🔥 0</span>
@@ -228,7 +228,8 @@
               <span id="session-score-label">Session progress</span>
             </div>
             <div id="progress" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bar"></div></div>
-            <div id="modes" role="group" aria-label="Quiz mode" hidden>
+            <div id="modes" role="group" aria-label="Study mode" hidden>
+              <button id="mode-cards" class="mode" type="button">Flashcards</button>
               <button id="mode-forward" class="mode active" type="button">Word → Definition</button>
               <button id="mode-reverse" class="mode" type="button">Definition → Word</button>
             </div>
@@ -246,6 +247,63 @@
             <div id="quiz-actions">
               <span class="keyboard-hint"><kbd>1</kbd>–<kbd>4</kbd> to select · <kbd>Enter</kbd> to continue</span>
               <button id="submit" class="button button-primary" type="button" disabled>Check answer</button>
+            </div>
+          </section>
+
+          <section id="flashcards" class="quiz-card flashcards-card" aria-labelledby="flashcards-title" hidden>
+            <div class="flashcards-head">
+              <div>
+                <p class="card-kicker">Flashcards</p>
+                <h2 id="flashcards-title">Vocabulary cards</h2>
+              </div>
+              <div class="flashcards-head-badges">
+                <span id="flashcard-known-badge" class="soft-badge flashcard-known-badge" hidden>Known ✓</span>
+                <span id="flashcard-count" class="soft-badge">0 cards</span>
+              </div>
+            </div>
+
+            <div class="flashcard-stage">
+              <button id="flashcard" class="flashcard" type="button" aria-pressed="false">
+                <span class="flashcard-inner">
+                  <span class="flashcard-face flashcard-front">
+                    <span class="flashcard-kicker">Term</span>
+                    <span id="flashcard-term" class="flashcard-term">—</span>
+                    <span class="flashcard-hint">Tap the card to reveal the definition</span>
+                  </span>
+                  <span class="flashcard-face flashcard-back" aria-hidden="true">
+                    <span class="flashcard-kicker">Definition</span>
+                    <span id="flashcard-definition" class="flashcard-definition">—</span>
+                    <span id="flashcard-back-term" class="flashcard-back-term"></span>
+                  </span>
+                </span>
+              </button>
+            </div>
+
+            <p id="flashcard-live" class="sr-only" aria-live="polite"></p>
+
+            <div class="flashcard-controls">
+              <button id="flashcard-prev" class="button button-secondary" type="button" aria-label="Previous card">←</button>
+              <button id="flashcard-flip" class="button button-secondary flashcard-flip-btn" type="button">Flip card</button>
+              <button id="flashcard-next" class="button button-secondary" type="button" aria-label="Next card">→</button>
+            </div>
+
+            <div class="flashcard-mark-row">
+              <button id="flashcard-again" class="button button-quiet" type="button">Still learning</button>
+              <button id="flashcard-known" class="button button-primary" type="button">Got it</button>
+            </div>
+
+            <div class="flashcard-progress">
+              <div class="flashcard-progress-label">
+                <span id="flashcard-known-label">0 of 0 marked known</span>
+                <button id="flashcard-shuffle" class="button button-quiet button-small" type="button">Shuffle</button>
+              </div>
+              <div class="goal-track" aria-hidden="true"><div id="flashcard-known-bar"></div></div>
+              <p id="flashcard-note" class="flashcard-note"></p>
+            </div>
+
+            <div class="flashcard-footer">
+              <span class="keyboard-hint"><kbd>Space</kbd> flip · <kbd>←</kbd><kbd>→</kbd> move · <kbd>K</kbd> got it · <kbd>R</kbd> review</span>
+              <button id="flashcard-reset" class="button button-quiet button-small" type="button" hidden>Reset known cards</button>
             </div>
           </section>
 
@@ -313,12 +371,18 @@
           </div>
           <div class="sidebar-card study-tip-card">
             <div class="sidebar-card-heading"><span class="sidebar-index" aria-hidden="true">02</span><h2>Study tip</h2></div>
-            <p>Try to answer before reading the choices. Check the explanation after each answer.</p>
+            <p id="study-tip-text">Try to answer before reading the choices. Check the explanation after each answer.</p>
           </div>
-          <div class="sidebar-card shortcut-card">
+          <div id="quiz-shortcuts" class="sidebar-card shortcut-card">
             <div><kbd>1</kbd>–<kbd>4</kbd><span>Select an answer</span></div>
             <div><kbd>Enter</kbd><span>Check or continue</span></div>
             <div><kbd>Esc</kbd><span>Close the arcade</span></div>
+          </div>
+          <div id="flashcard-shortcuts" class="sidebar-card shortcut-card" hidden>
+            <div><kbd>Space</kbd><span>Flip the card</span></div>
+            <div><kbd>←</kbd><kbd>→</kbd><span>Previous or next card</span></div>
+            <div><kbd>K</kbd><span>Mark the card known</span></div>
+            <div><kbd>R</kbd><span>Keep the card in review</span></div>
           </div>
         </aside>
       </div>
@@ -502,12 +566,12 @@
     </div>
   </section>
 
-  <script src="cards.js?v=20261208-3"></script>
-  <script src="quizzes.js?v=20261208-3"></script>
-  <script src="christmas-carol.js?v=20261208-3"></script>
-  <script src="quiz.js?v=20261208-3"></script>
+  <script src="cards.js?v=20261213-1"></script>
+  <script src="quizzes.js?v=20261213-1"></script>
+  <script src="christmas-carol.js?v=20261213-1"></script>
+  <script src="quiz.js?v=20261213-1"></script>
   <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
   <script src="https://cdn.pubnub.com/sdk/javascript/pubnub.9.4.0.min.js"></script>
-  <script src="online.js?v=20261208-3"></script>
+  <script src="online.js?v=20261213-1"></script>
 </body>
 </html>

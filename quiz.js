@@ -33,6 +33,16 @@ let maxStreak = 0;
 let selectedIndices = new Set();
 let autoTimer = null;
 
+// --- flashcards ---
+let cardModeActive = false;
+let cardDeckId = "";
+let cardOrder = [];
+let cardPos = 0;
+let cardFlipped = false;
+let knownCards = new Set();
+const QUIZ_TIP_TEXT = "Try to answer before reading the choices. Check the explanation after each answer.";
+const CARD_TIP_TEXT = "Say the definition before you flip. Mark the cards you miss as still learning.";
+
 // --- coins ---
 let coins = 0;
 let coinsEarnedRun = 0;
@@ -106,6 +116,30 @@ const breakBoardEl = document.getElementById("break-board");
 const breakCopyEl = document.getElementById("break-copy");
 const breakTurnLabelEl = document.getElementById("break-turn-label");
 const breakCells = breakBoardEl ? [...breakBoardEl.querySelectorAll(".ttt-cell")] : [];
+const flashcardsSectionEl = document.getElementById("flashcards");
+const flashcardEl = document.getElementById("flashcard");
+const flashcardTermEl = document.getElementById("flashcard-term");
+const flashcardDefinitionEl = document.getElementById("flashcard-definition");
+const flashcardBackTermEl = document.getElementById("flashcard-back-term");
+const flashcardCountEl = document.getElementById("flashcard-count");
+const flashcardKnownBadgeEl = document.getElementById("flashcard-known-badge");
+const flashcardLiveEl = document.getElementById("flashcard-live");
+const flashcardPrevBtn = document.getElementById("flashcard-prev");
+const flashcardNextBtn = document.getElementById("flashcard-next");
+const flashcardFlipBtn = document.getElementById("flashcard-flip");
+const flashcardAgainBtn = document.getElementById("flashcard-again");
+const flashcardKnownBtn = document.getElementById("flashcard-known");
+const flashcardShuffleBtn = document.getElementById("flashcard-shuffle");
+const flashcardResetBtn = document.getElementById("flashcard-reset");
+const flashcardKnownLabelEl = document.getElementById("flashcard-known-label");
+const flashcardKnownBarEl = document.getElementById("flashcard-known-bar");
+const flashcardNoteEl = document.getElementById("flashcard-note");
+const modeCardsBtn = document.getElementById("mode-cards");
+const quizShortcutsEl = document.getElementById("quiz-shortcuts");
+const flashcardShortcutsEl = document.getElementById("flashcard-shortcuts");
+const studyTipTextEl = document.getElementById("study-tip-text");
+const sessionScoreLabelEl = document.getElementById("session-score-label");
+const sessionKickerEl = document.getElementById("session-kicker");
 
 let activeFilter = "all";
 let toastTimer = null;
@@ -174,11 +208,28 @@ function shuffle(arr) {
 }
 
 function setMode(newMode) {
+  if (newMode === "cards") {
+    if (cardModeActive) return;
+    const quiz = QUIZZES[currentQuizId];
+    if (quiz && quiz.type === "flashcards") enterFlashcards(quiz.id);
+    return;
+  }
+  if (cardModeActive) {
+    mode = newMode;
+    syncModeButtons();
+    startQuiz(cardDeckId || currentQuizId);
+    return;
+  }
   if (mode === newMode) return;
   mode = newMode;
-  if (modeForwardBtn) modeForwardBtn.classList.toggle("active", mode === "forward");
-  if (modeReverseBtn) modeReverseBtn.classList.toggle("active", mode === "reverse");
+  syncModeButtons();
   start();
+}
+
+function syncModeButtons() {
+  if (modeCardsBtn) modeCardsBtn.classList.toggle("active", cardModeActive);
+  if (modeForwardBtn) modeForwardBtn.classList.toggle("active", !cardModeActive && mode === "forward");
+  if (modeReverseBtn) modeReverseBtn.classList.toggle("active", !cardModeActive && mode === "reverse");
 }
 
 function pick(arr) {
@@ -695,9 +746,12 @@ function getBestPercent(id, count) {
 
 function createQuizCard(quiz) {
   const count = getQuizItemCount(quiz);
+  const isCardDeck = quiz.type === "flashcards";
+  const knownCount = isCardDeck ? loadKnownCards(quiz.id).size : 0;
+  const knownPct = isCardDeck && count ? Math.round((knownCount / count) * 100) : 0;
   const started = hasQuizResult(quiz.id);
   const bestPct = getBestPercent(quiz.id, count);
-  const minutes = Math.max(1, Math.ceil((count * (quiz.type === "flashcards" ? 12 : 25)) / 60));
+  const minutes = Math.max(1, Math.ceil((count * (isCardDeck ? 12 : 25)) / 60));
   const isSelected = selectedQuizIds.has(quiz.id);
   const card = document.createElement("article");
   card.className = `quiz-library-card${quiz.type === "flashcards" ? " vocabulary" : ""}${isSelected ? " selected" : ""}`;
@@ -746,14 +800,19 @@ function createQuizCard(quiz) {
   const progressLabel = document.createElement("div");
   progressLabel.className = "quiz-card-progress-label";
   const progressText = document.createElement("span");
-  progressText.textContent = started ? "Personal best" : "No score yet";
   const progressValue = document.createElement("strong");
-  progressValue.textContent = started ? `${bestPct}%` : "Not started";
+  if (isCardDeck) {
+    progressText.textContent = "Cards marked known";
+    progressValue.textContent = `${knownCount} of ${count}`;
+  } else {
+    progressText.textContent = started ? "Personal best" : "No score yet";
+    progressValue.textContent = started ? `${bestPct}%` : "Not started";
+  }
   progressLabel.append(progressText, progressValue);
   const track = document.createElement("div");
   track.className = "quiz-card-track";
   const fill = document.createElement("div");
-  fill.style.width = `${bestPct}%`;
+  fill.style.width = `${isCardDeck ? knownPct : bestPct}%`;
   track.appendChild(fill);
   progress.append(progressLabel, track);
 
@@ -763,9 +822,9 @@ function createQuizCard(quiz) {
   const startButton = document.createElement("button");
   startButton.className = "button button-primary quiz-card-button";
   startButton.type = "button";
-  startButton.setAttribute("aria-label", `Play now: ${quiz.title}`);
+  startButton.setAttribute("aria-label", `${isCardDeck ? "Study flashcards" : "Play now"}: ${quiz.title}`);
   const startText = document.createElement("span");
-  startText.textContent = "Play now";
+  startText.textContent = isCardDeck ? "Study cards" : "Play now";
   const arrow = document.createElement("span");
   arrow.setAttribute("aria-hidden", "true");
   arrow.textContent = "→";
@@ -832,14 +891,18 @@ function activateQuiz(id) {
   if (!QUIZZES[id]) return;
   if (homeViewEl) homeViewEl.hidden = true;
   if (studyViewEl) studyViewEl.hidden = false;
-  startQuiz(id);
+  if (QUIZZES[id].type === "flashcards") enterFlashcards(id);
+  else startQuiz(id);
   updateDailyUI();
-  window.scrollTo({ top: 0, behavior: document.body.classList.contains("no-motion") ? "auto" : "smooth" });
-  termEl.focus({ preventScroll: true });
+  if (QUIZZES[id].type !== "flashcards") {
+    window.scrollTo({ top: 0, behavior: document.body.classList.contains("no-motion") ? "auto" : "smooth" });
+    termEl.focus({ preventScroll: true });
+  }
 }
 
 function showHome() {
   clearAuto();
+  cardModeActive = false;
   if (studyViewEl) studyViewEl.hidden = true;
   if (homeViewEl) homeViewEl.hidden = false;
   document.title = "Quizzy — Study quizzes";
@@ -1138,6 +1201,7 @@ function itemsForQuiz(quizId, seen = new Set()) {
 
 function beginSession(items, meta = {}, forcedOrder = null) {
   clearAuto();
+  cardModeActive = false;
   document.querySelectorAll(".confetti").forEach((n) => n.remove());
   sessionItems = items.map((item) => ({ quizId: item.quizId, itemIndex: item.itemIndex }));
   lastSessionItems = sessionItems.map((item) => ({ ...item }));
@@ -1151,6 +1215,15 @@ function beginSession(items, meta = {}, forcedOrder = null) {
   const singleQuiz = sessionMeta.quizIds.length === 1 ? QUIZZES[sessionMeta.quizIds[0]] : null;
   const isFlashcard = singleQuiz?.type === "flashcards";
   if (modesEl) modesEl.hidden = !isFlashcard;
+  if (modeCardsBtn) modeCardsBtn.hidden = Boolean(sessionMeta.duel);
+  syncModeButtons();
+  if (flashcardsSectionEl) flashcardsSectionEl.hidden = true;
+  if (quizSection) quizSection.hidden = false;
+  if (quizShortcutsEl) quizShortcutsEl.hidden = false;
+  if (flashcardShortcutsEl) flashcardShortcutsEl.hidden = true;
+  if (studyTipTextEl) studyTipTextEl.textContent = QUIZ_TIP_TEXT;
+  if (sessionScoreLabelEl) sessionScoreLabelEl.textContent = "Session progress";
+  if (sessionKickerEl) sessionKickerEl.textContent = "Study session";
   if (quizTitleEl) quizTitleEl.textContent = sessionMeta.title;
   document.title = `${sessionMeta.title} · Quiz`;
   if (quizSelectEl && singleQuiz && quizSelectEl.value !== singleQuiz.id) quizSelectEl.value = singleQuiz.id;
@@ -1210,6 +1283,257 @@ function startQuiz(quizId) {
     bestKey: quizId,
     duel: false
   });
+}
+
+// --- flashcards ---
+
+function getCardList(quiz) {
+  return quiz?.cards || (typeof CARDS !== "undefined" ? CARDS : []);
+}
+
+function cardKnownStorageKey(quizId) {
+  return `quizzy-cards-known-${quizId}`;
+}
+
+function loadKnownCards(quizId) {
+  const total = getQuizItemCount(QUIZZES[quizId]);
+  try {
+    const saved = JSON.parse(localStorage.getItem(cardKnownStorageKey(quizId)) || "[]");
+    if (!Array.isArray(saved)) return new Set();
+    return new Set(saved.filter((n) => Number.isInteger(n) && n >= 0 && n < total));
+  } catch (_) {
+    return new Set();
+  }
+}
+
+function saveKnownCards() {
+  try {
+    localStorage.setItem(cardKnownStorageKey(cardDeckId), JSON.stringify([...knownCards]));
+  } catch (_) {}
+}
+
+function enterFlashcards(quizId) {
+  const quiz = QUIZZES[quizId];
+  if (!quiz || quiz.type !== "flashcards") return;
+  clearAuto();
+  const previousDeckId = cardDeckId;
+  cardModeActive = true;
+  cardDeckId = quizId;
+  currentQuizId = quizId;
+  try {
+    localStorage.setItem("quiz-selected-id", quizId);
+  } catch (_) {}
+  knownCards = loadKnownCards(quizId);
+  const totalCards = getQuizItemCount(quiz);
+  const sameDeck = previousDeckId === quizId && cardOrder.length === totalCards;
+  if (!sameDeck) {
+    cardOrder = shuffle([...Array(totalCards).keys()]);
+    const firstUnknown = cardOrder.findIndex((cardIndex) => !knownCards.has(cardIndex));
+    cardPos = firstUnknown >= 0 ? firstUnknown : 0;
+  }
+  if (cardPos >= cardOrder.length) cardPos = 0;
+  cardFlipped = false;
+
+  sessionMeta = { title: quiz.title, quizIds: [quizId], bestKey: quizId, duel: false };
+  breakActive = false;
+  tttPlaying = false;
+  stopBreakTimer();
+  if (homeViewEl) homeViewEl.hidden = true;
+  if (studyViewEl) studyViewEl.hidden = false;
+  if (quizTitleEl) quizTitleEl.textContent = quiz.title;
+  document.title = `${quiz.title} · Flashcards`;
+  if (quizPickerRowEl) quizPickerRowEl.hidden = false;
+  if (quizSelectEl && quizSelectEl.value !== quizId) quizSelectEl.value = quizId;
+  if (duelBarEl) duelBarEl.hidden = true;
+  if (duelResultEl) {
+    duelResultEl.hidden = true;
+    duelResultEl.textContent = "";
+  }
+  if (quizSection) quizSection.hidden = true;
+  if (gameBreakEl) gameBreakEl.hidden = true;
+  if (resultSection) resultSection.hidden = true;
+  if (flashcardsSectionEl) flashcardsSectionEl.hidden = false;
+  if (modesEl) modesEl.hidden = false;
+  if (modeCardsBtn) modeCardsBtn.hidden = false;
+  syncModeButtons();
+  if (quizShortcutsEl) quizShortcutsEl.hidden = true;
+  if (flashcardShortcutsEl) flashcardShortcutsEl.hidden = false;
+  if (studyTipTextEl) studyTipTextEl.textContent = CARD_TIP_TEXT;
+  if (sessionScoreLabelEl) sessionScoreLabelEl.textContent = "Card progress";
+  if (sessionKickerEl) sessionKickerEl.textContent = "Flashcard review";
+  renderFlashcard();
+  updateDailyUI();
+  window.scrollTo({ top: 0, behavior: document.body.classList.contains("no-motion") ? "auto" : "smooth" });
+  flashcardEl?.focus({ preventScroll: true });
+}
+
+function setFlashcardAccessibility(flipped) {
+  if (flashcardEl) flashcardEl.setAttribute("aria-pressed", String(flipped));
+  const front = flashcardEl?.querySelector(".flashcard-front");
+  const back = flashcardEl?.querySelector(".flashcard-back");
+  if (front) front.setAttribute("aria-hidden", flipped ? "true" : "false");
+  if (back) back.setAttribute("aria-hidden", flipped ? "false" : "true");
+}
+
+function updateCardStatus() {
+  const total = cardOrder.length;
+  if (statusEl) {
+    statusEl.textContent = `Card ${total ? cardPos + 1 : 0} of ${total} · ${knownCards.size} known`;
+    statusEl.classList.remove("bump");
+    void statusEl.offsetWidth;
+    statusEl.classList.add("bump");
+  }
+  const pct = total ? ((cardPos + 1) / total) * 100 : 0;
+  if (barEl) barEl.style.width = `${pct}%`;
+  if (progressEl) progressEl.setAttribute("aria-valuenow", String(Math.round(pct)));
+  if (sessionStreakEl) sessionStreakEl.hidden = true;
+}
+
+function renderFlashcard() {
+  if (!flashcardsSectionEl || flashcardsSectionEl.hidden) return;
+  const quiz = QUIZZES[cardDeckId];
+  const cards = getCardList(quiz);
+  const total = cards.length;
+  cardFlipped = false;
+  if (flashcardLiveEl) flashcardLiveEl.textContent = "";
+  if (flashcardFlipBtn) flashcardFlipBtn.textContent = "Flip card";
+
+  const cardControls = [flashcardFlipBtn, flashcardPrevBtn, flashcardNextBtn, flashcardKnownBtn, flashcardAgainBtn, flashcardShuffleBtn, flashcardResetBtn];
+  if (!total) {
+    if (flashcardTermEl) flashcardTermEl.textContent = "No cards yet";
+    if (flashcardDefinitionEl) flashcardDefinitionEl.textContent = "Add vocabulary cards to this deck.";
+    if (flashcardBackTermEl) flashcardBackTermEl.textContent = "";
+    if (flashcardCountEl) flashcardCountEl.textContent = "0 cards";
+    if (flashcardKnownBadgeEl) flashcardKnownBadgeEl.hidden = true;
+    if (flashcardKnownLabelEl) flashcardKnownLabelEl.textContent = "0 of 0 marked known";
+    if (flashcardKnownBarEl) flashcardKnownBarEl.style.width = "0%";
+    if (flashcardEl) {
+      flashcardEl.classList.remove("flipped", "is-known");
+      flashcardEl.disabled = true;
+      flashcardEl.setAttribute("aria-pressed", "false");
+    }
+    cardControls.forEach((btn) => {
+      if (btn) btn.disabled = true;
+    });
+    if (flashcardNoteEl) flashcardNoteEl.textContent = "This deck has no cards yet.";
+    updateCardStatus();
+    return;
+  }
+
+  if (cardPos >= total) cardPos = 0;
+  const cardIndex = cardOrder[cardPos];
+  const card = cards[cardIndex];
+  const known = knownCards.has(cardIndex);
+  cardControls.forEach((btn) => {
+    if (btn) btn.disabled = false;
+  });
+  if (flashcardResetBtn) flashcardResetBtn.hidden = knownCards.size === 0;
+  if (flashcardPrevBtn) flashcardPrevBtn.disabled = total < 2;
+  if (flashcardNextBtn) flashcardNextBtn.disabled = total < 2;
+  if (flashcardEl) {
+    flashcardEl.classList.remove("flipped");
+    flashcardEl.classList.toggle("is-known", known);
+    flashcardEl.disabled = false;
+  }
+  if (flashcardTermEl) flashcardTermEl.textContent = card.term;
+  if (flashcardDefinitionEl) flashcardDefinitionEl.textContent = card.definition;
+  if (flashcardBackTermEl) flashcardBackTermEl.textContent = card.term;
+  if (flashcardCountEl) flashcardCountEl.textContent = `${total} ${total === 1 ? "card" : "cards"}`;
+  if (flashcardKnownBadgeEl) flashcardKnownBadgeEl.hidden = !known;
+  if (flashcardKnownLabelEl) flashcardKnownLabelEl.textContent = `${knownCards.size} of ${total} marked known`;
+  if (flashcardKnownBarEl) flashcardKnownBarEl.style.width = `${(knownCards.size / total) * 100}%`;
+  if (flashcardKnownBtn) flashcardKnownBtn.textContent = known ? "Got it again" : "Got it";
+  if (flashcardNoteEl) {
+    flashcardNoteEl.textContent = knownCards.size >= total
+      ? `All ${total} cards marked known. Reset whenever you want another pass.`
+      : "";
+  }
+  setFlashcardAccessibility(false);
+  updateCardStatus();
+}
+
+function toggleFlashcard() {
+  if (!cardModeActive) return;
+  const quiz = QUIZZES[cardDeckId];
+  const cards = getCardList(quiz);
+  const card = cards[cardOrder[cardPos]];
+  if (!card) return;
+  cardFlipped = !cardFlipped;
+  if (flashcardEl) flashcardEl.classList.toggle("flipped", cardFlipped);
+  setFlashcardAccessibility(cardFlipped);
+  if (flashcardFlipBtn) flashcardFlipBtn.textContent = cardFlipped ? "Show term" : "Flip card";
+  if (flashcardLiveEl) {
+    flashcardLiveEl.textContent = cardFlipped ? `Definition: ${card.definition}` : `Term: ${card.term}`;
+  }
+  Sound.select();
+}
+
+function moveFlashcard(delta) {
+  if (!cardModeActive || cardOrder.length === 0) return;
+  cardPos = (cardPos + delta + cardOrder.length) % cardOrder.length;
+  renderFlashcard();
+  const card = getCardList(QUIZZES[cardDeckId])[cardOrder[cardPos]];
+  if (card && flashcardLiveEl) {
+    flashcardLiveEl.textContent = `Card ${cardPos + 1} of ${cardOrder.length}. Term: ${card.term}`;
+  }
+  Sound.select();
+}
+
+function markFlashcard(known) {
+  if (!cardModeActive || cardOrder.length === 0) return;
+  const total = cardOrder.length;
+  const cardIndex = cardOrder[cardPos];
+  const wasKnown = knownCards.has(cardIndex);
+  if (known) knownCards.add(cardIndex);
+  else knownCards.delete(cardIndex);
+  if (known !== wasKnown) {
+    saveKnownCards();
+    recordDailyAnswer(known);
+  }
+  const allKnown = knownCards.size >= total;
+  if (!allKnown) {
+    let next = -1;
+    for (let step = 1; step <= total; step++) {
+      const pos = (cardPos + step) % total;
+      if (!knownCards.has(cardOrder[pos])) {
+        next = pos;
+        break;
+      }
+    }
+    cardPos = next >= 0 ? next : (cardPos + 1) % total;
+  } else if (total > 1) {
+    cardPos = (cardPos + 1) % total;
+  }
+  Sound.select();
+  renderFlashcard();
+  if (!allKnown && flashcardNoteEl) {
+    flashcardNoteEl.textContent = known ? "Marked known. On to the next one." : "Kept in review. It will come back around.";
+  }
+  if (flashcardLiveEl) {
+    flashcardLiveEl.textContent = allKnown
+      ? `All ${total} cards marked known.`
+      : known
+        ? "Marked known."
+        : "Kept in review.";
+  }
+}
+
+function shuffleFlashcards() {
+  if (!cardModeActive || cardOrder.length === 0) return;
+  shuffle(cardOrder);
+  const firstUnknown = cardOrder.findIndex((cardIndex) => !knownCards.has(cardIndex));
+  cardPos = firstUnknown >= 0 ? firstUnknown : 0;
+  renderFlashcard();
+  showToast("Cards shuffled.");
+}
+
+function resetKnownCards() {
+  if (!knownCards.size) return;
+  knownCards = new Set();
+  saveKnownCards();
+  cardPos = 0;
+  renderFlashcard();
+  showToast("Known marks cleared.");
 }
 
 function render() {
@@ -2002,6 +2326,30 @@ document.addEventListener("keydown", (e) => {
   if (shopEl && !shopEl.hidden) return; // shop open — don't hijack keys
   if (homeViewEl && !homeViewEl.hidden) return;
   if (e.target.matches("input, textarea, select, [contenteditable='true']")) return;
+  if (cardModeActive && flashcardsSectionEl && !flashcardsSectionEl.hidden) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const onCard = e.target === flashcardEl;
+    const onOtherControl = !onCard && Boolean(e.target.closest("button, a, input, select, textarea"));
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      moveFlashcard(-1);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      moveFlashcard(1);
+    } else if (!onOtherControl && (e.key === " " || e.key === "Enter")) {
+      if (!onCard) {
+        e.preventDefault();
+        toggleFlashcard();
+      }
+    } else if (e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      markFlashcard(true);
+    } else if (e.key.toLowerCase() === "r") {
+      e.preventDefault();
+      markFlashcard(false);
+    }
+    return;
+  }
   if (quizSection.hidden) {
     if (e.key === "Enter" && !resultSection.hidden) {
       if (!retryMissedBtn.disabled) retryMissedBtn.click();
@@ -2017,8 +2365,18 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+if (modeCardsBtn) modeCardsBtn.addEventListener("click", () => setMode("cards"));
 if (modeForwardBtn) modeForwardBtn.addEventListener("click", () => setMode("forward"));
 if (modeReverseBtn) modeReverseBtn.addEventListener("click", () => setMode("reverse"));
+
+if (flashcardEl) flashcardEl.addEventListener("click", toggleFlashcard);
+if (flashcardFlipBtn) flashcardFlipBtn.addEventListener("click", toggleFlashcard);
+if (flashcardPrevBtn) flashcardPrevBtn.addEventListener("click", () => moveFlashcard(-1));
+if (flashcardNextBtn) flashcardNextBtn.addEventListener("click", () => moveFlashcard(1));
+if (flashcardKnownBtn) flashcardKnownBtn.addEventListener("click", () => markFlashcard(true));
+if (flashcardAgainBtn) flashcardAgainBtn.addEventListener("click", () => markFlashcard(false));
+if (flashcardShuffleBtn) flashcardShuffleBtn.addEventListener("click", shuffleFlashcards);
+if (flashcardResetBtn) flashcardResetBtn.addEventListener("click", resetKnownCards);
 
 // --- shop ---
 function openShop() {
