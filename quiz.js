@@ -167,24 +167,25 @@ function resetActionButton(label = "Check answer", next = false) {
   submitBtn.classList.toggle("is-next", next);
 }
 
-function setHype() {
-  document.body.dataset.hype = streak >= 2 ? "1" : "0";
-}
-
 function shakeRails() {
   document.body.classList.remove("shake-rails");
   void document.body.offsetWidth;
   document.body.classList.add("shake-rails");
 }
 
+function setToggleState(button, on, title) {
+  if (!button) return;
+  button.setAttribute("aria-pressed", String(on));
+  if (title) {
+    button.title = title;
+  }
+  const label = button.querySelector(".toggle-state");
+  if (label) label.textContent = on ? "On" : "Off";
+}
+
 function applyMotion(off) {
   document.body.classList.toggle("no-motion", off);
-  if (motionToggle) {
-    motionToggle.textContent = off ? "✧" : "✦";
-    motionToggle.title = off ? "Turn animation on" : "Turn animation off";
-    motionToggle.setAttribute("aria-label", motionToggle.title);
-    motionToggle.setAttribute("aria-pressed", String(!off));
-  }
+  setToggleState(motionToggle, !off, off ? "Turn animation on" : "Turn animation off");
   try {
     localStorage.setItem("odyssey-motion", off ? "off" : "on");
   } catch (_) {}
@@ -408,13 +409,8 @@ function wrongSound() {
 
 function applySound(on) {
   Sound.setEnabled(on);
-  if (soundToggle) {
-    soundToggle.textContent = "♪";
-    soundToggle.classList.toggle("sound-off", !on);
-    soundToggle.title = on ? "Mute sound effects" : "Enable sound effects";
-    soundToggle.setAttribute("aria-label", soundToggle.title);
-    soundToggle.setAttribute("aria-pressed", String(on));
-  }
+  soundToggle?.classList.toggle("sound-off", !on);
+  setToggleState(soundToggle, on, on ? "Mute sound effects" : "Enable sound effects");
   try {
     localStorage.setItem("quizzy-sound", on ? "on" : "off");
   } catch (_) {}
@@ -435,23 +431,20 @@ function initSound() {
 /* ----- Theme selection ----- */
 
 const THEMES = [
-  { id: "current", name: "Quizzy Blue", swatch: ["#0a0e14", "#3b82f6", "#60a5fa"] },
-  { id: "catppuccin", name: "Catppuccin Mocha", swatch: ["#1e1e2e", "#89b4fa", "#f5c2e7"] },
-  { id: "github-dark", name: "GitHub Dark", swatch: ["#0d1117", "#58a6ff", "#3fb950"] },
-  { id: "nord", name: "Nord", swatch: ["#2e3440", "#88c0d0", "#a3be8c"] },
-  { id: "dracula", name: "Dracula", swatch: ["#282a36", "#bd93f9", "#50fa7b"] },
-  { id: "tokyo-night", name: "Tokyo Night", swatch: ["#1a1b26", "#7aa2f7", "#7dcfff"] }
+  { id: "light", name: "Light", swatch: ["#f5f7f5", "#1a7a4f", "#16201a"] },
+  { id: "dark", name: "Dark", swatch: ["#0f1512", "#7ad3a2", "#edf3ee"] }
 ];
 const THEME_KEY = "quizzy-theme";
 
 function currentThemeId() {
-  const applied = document.documentElement.dataset.theme || "current";
-  return THEMES.some((theme) => theme.id === applied) ? applied : "current";
+  const applied = document.documentElement.dataset.theme || "light";
+  return THEMES.some((theme) => theme.id === applied) ? applied : "light";
 }
 
 function applyTheme(id, persist = true) {
   const theme = THEMES.find((item) => item.id === id) || THEMES[0];
   document.documentElement.dataset.theme = theme.id;
+  document.documentElement.style.colorScheme = theme.id === "dark" ? "dark" : "light";
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", theme.swatch[0]);
   if (themeSelect) {
@@ -479,15 +472,36 @@ function initTheme() {
   applyTheme(currentThemeId(), false);
 }
 
+function initSettings() {
+  const openButton = document.getElementById("settings-open");
+  const panel = document.getElementById("settings-panel");
+  if (!openButton || !panel) return;
+  const setOpen = (open) => {
+    panel.hidden = !open;
+    openButton.setAttribute("aria-expanded", String(open));
+    if (open) themeSelect?.focus();
+  };
+  openButton.addEventListener("click", () => setOpen(panel.hidden));
+  document.addEventListener("click", (event) => {
+    if (panel.hidden) return;
+    if (event.target.closest(".settings-wrap")) return;
+    setOpen(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || panel.hidden) return;
+    setOpen(false);
+    openButton.focus();
+  });
+}
+
 function updateStatus() {
   const streakBit = streak >= 2 ? ` · ${streak} in a row` : "";
-  statusEl.textContent = `${Math.min(index + 1, order.length)} / ${order.length} · Score ${score}${streakBit}`;
-  statusEl.classList.remove("bump");
+  statusEl.textContent = `${Math.min(index + 1, order.length)} / ${order.length} · Score ${score}${streakBit}`;  statusEl.classList.remove("bump");
   void statusEl.offsetWidth;
   statusEl.classList.add("bump");
-  const pct = order.length ? (index / order.length) * 100 : 0;
-  barEl.style.width = `${pct}%`;
-  if (progressEl) progressEl.setAttribute("aria-valuenow", String(Math.round(pct)));
+  const completedPct = order.length ? ((index + (graded ? 1 : 0)) / order.length) * 100 : 0;
+  barEl.style.width = `${completedPct}%`;
+  if (progressEl) progressEl.setAttribute("aria-valuenow", String(Math.round(completedPct)));
   if (sessionStreakEl) {
     sessionStreakEl.hidden = streak < 2;
     sessionStreakEl.textContent = `${streak} correct in a row`;
@@ -507,7 +521,7 @@ function updateCoinsUI() {
     void coinsEl.offsetWidth;
     coinsEl.classList.add("bump");
   }
-  if (shopCoinsEl) shopCoinsEl.textContent = `🪙 ${coins}`;
+  if (shopCoinsEl) shopCoinsEl.textContent = `${coins} coins`;
   if (typeof refreshBJ === "function") refreshBJ();
   if (typeof refreshRO === "function") refreshRO();
 }
@@ -645,14 +659,14 @@ function updateDailyUI() {
   setText(
     "streak-note",
     complete
-      ? `${visibleStreak}-day streak · Best: ${activity.bestStreak} ${activity.bestStreak === 1 ? "day" : "days"}`
+      ? `${visibleStreak}-day streak · best ${activity.bestStreak} ${activity.bestStreak === 1 ? "day" : "days"}`
       : visibleStreak
-        ? `Complete today’s goal to continue your ${visibleStreak}-day streak.`
-        : "Complete the daily goal to start a streak."
+        ? `Finish today’s goal to keep a ${visibleStreak}-day streak.`
+        : "Finish the daily goal to start a streak."
   );
 
   const completedQuizzes = Object.keys(QUIZZES).filter(hasQuizResult).length;
-  setText("home-completed", `${completedQuizzes} ${completedQuizzes === 1 ? "quiz" : "quizzes"}`);
+  setText("home-completed", `${completedQuizzes} ${completedQuizzes === 1 ? "set" : "sets"}`);
 
   const ring = document.getElementById("daily-progress-ring");
   if (ring) {
@@ -663,6 +677,12 @@ function updateDailyUI() {
   const studyBar = document.getElementById("study-goal-bar");
   if (dailyBar) dailyBar.style.width = `${pct}%`;
   if (studyBar) studyBar.style.width = `${pct}%`;
+  const dailyTrack = dailyBar?.parentElement;
+  if (dailyTrack) {
+    dailyTrack.setAttribute("aria-valuenow", String(Math.min(count, goal)));
+    dailyTrack.setAttribute("aria-valuemax", String(goal));
+    dailyTrack.setAttribute("aria-label", complete ? "Daily goal complete" : `${count} of ${goal} daily answers`);
+  }
   const goalSelect = document.getElementById("daily-goal-select");
   if (goalSelect) goalSelect.value = String(goal);
 }
@@ -745,7 +765,14 @@ function getBestPercent(id, count) {
   return count ? Math.round((best / count) * 100) : 0;
 }
 
-function createQuizCard(quiz) {
+function makeEl(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+function createQuizRow(quiz) {
   const count = getQuizItemCount(quiz);
   const isCardDeck = quiz.type === "flashcards";
   const knownCount = isCardDeck ? loadKnownCards(quiz.id).size : 0;
@@ -754,92 +781,45 @@ function createQuizCard(quiz) {
   const bestPct = getBestPercent(quiz.id, count);
   const minutes = Math.max(1, Math.ceil((count * (isCardDeck ? 12 : 25)) / 60));
   const isSelected = selectedQuizIds.has(quiz.id);
-  const card = document.createElement("article");
-  card.className = `quiz-library-card${quiz.type === "flashcards" ? " vocabulary" : ""}${isSelected ? " selected" : ""}`;
-  card.dataset.quizId = quiz.id;
+  const isBundle = Boolean(QUIZ_BUNDLES[quiz.id]);
 
-  const top = document.createElement("div");
-  top.className = "quiz-card-top";
-  const icon = document.createElement("span");
-  icon.className = "quiz-icon";
-  icon.setAttribute("aria-hidden", "true");
-  icon.textContent = quiz.type === "flashcards" ? "Aa" : "Q";
-  const topRight = document.createElement("div");
-  topRight.className = "quiz-card-top-right";
-  const type = document.createElement("span");
-  type.className = "quiz-type-label";
-  type.textContent = QUIZ_BUNDLES[quiz.id] ? "Bundle" : quiz.type === "flashcards" ? "Flashcards" : "Quiz";
-  const selectLabel = document.createElement("label");
-  selectLabel.className = "quiz-select-check";
+  const row = makeEl("article", `set-row${isSelected ? " is-selected" : ""}`);
+  row.dataset.quizId = quiz.id;
+
+  const pick = makeEl("label", "set-check");
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
   checkbox.checked = isSelected;
-  checkbox.setAttribute("aria-label", `Add ${quiz.title} to your study set`);
+  checkbox.setAttribute("aria-label", `Add ${quiz.title} to the current set`);
   checkbox.addEventListener("change", () => toggleQuizSelection(quiz.id));
-  const checkText = document.createElement("span");
-  checkText.textContent = "Add to set";
-  selectLabel.append(checkbox, checkText);
-  topRight.append(type, selectLabel);
-  top.append(icon, topRight);
+  pick.append(checkbox);
 
-  const collection = document.createElement("p");
-  collection.className = "quiz-collection";
-  collection.textContent = getQuizGroup(quiz);
-  const title = document.createElement("h3");
-  title.textContent = getQuizDisplayTitle(quiz);
+  const main = makeEl("div", "set-main");
+  const titleLine = makeEl("div", "set-title-line");
+  titleLine.append(makeEl("h3", "set-title", getQuizDisplayTitle(quiz)));
+  titleLine.append(makeEl("span", `set-tag${isBundle ? " tag-bundle" : ""}`, isBundle ? "Bundle" : isCardDeck ? "Cards" : "Quiz"));
+  main.append(titleLine);
+  const metaBits = [`${count} ${isCardDeck ? "cards" : "questions"}`, `~${minutes} min`];
+  if (isCardDeck) metaBits.push(`${knownCount} of ${count} known`);
+  else if (started) metaBits.push(`best ${bestPct}%`);
+  main.append(makeEl("p", "set-meta", metaBits.join(" · ")));
 
-  const meta = document.createElement("div");
-  meta.className = "quiz-card-meta";
-  const countLabel = document.createElement("span");
-  countLabel.textContent = `${count} ${quiz.type === "flashcards" ? "cards" : "questions"}`;
-  const timeLabel = document.createElement("span");
-  timeLabel.textContent = `~${minutes} min`;
-  meta.append(countLabel, timeLabel);
-
-  const progress = document.createElement("div");
-  progress.className = "quiz-card-progress";
-  const progressLabel = document.createElement("div");
-  progressLabel.className = "quiz-card-progress-label";
-  const progressText = document.createElement("span");
-  const progressValue = document.createElement("strong");
-  if (isCardDeck) {
-    progressText.textContent = "Cards marked known";
-    progressValue.textContent = `${knownCount} of ${count}`;
-  } else {
-    progressText.textContent = started ? "Personal best" : "No score yet";
-    progressValue.textContent = started ? `${bestPct}%` : "Not started";
-  }
-  progressLabel.append(progressText, progressValue);
-  const track = document.createElement("div");
-  track.className = "quiz-card-track";
-  const fill = document.createElement("div");
-  fill.style.width = `${isCardDeck ? knownPct : bestPct}%`;
-  track.appendChild(fill);
-  progress.append(progressLabel, track);
-
-  const actions = document.createElement("div");
-  actions.className = "quiz-card-actions";
-
-  const startButton = document.createElement("button");
-  startButton.className = "button button-primary quiz-card-button";
+  const actionText = isCardDeck ? (knownCount ? "Review" : "Study") : started ? "Again" : "Start";
+  const actionName = isCardDeck
+    ? (knownCount ? "Review cards" : "Study cards")
+    : started ? "Practice again" : "Start";
+  const startButton = makeEl("button", "button set-start", actionText);
   startButton.type = "button";
-  startButton.setAttribute("aria-label", `${isCardDeck ? "Study flashcards" : "Play now"}: ${quiz.title}`);
-  const startText = document.createElement("span");
-  startText.textContent = isCardDeck ? "Study cards" : "Play now";
-  const arrow = document.createElement("span");
-  arrow.setAttribute("aria-hidden", "true");
-  arrow.textContent = "→";
-  startButton.append(startText, arrow);
+  startButton.setAttribute("aria-label", `${actionName}: ${quiz.title}`);
   startButton.addEventListener("click", () => navigateToQuiz(quiz.id));
-  actions.append(startButton);
 
-  card.addEventListener("click", (event) => {
-    if (event.target.closest("button, input, label, a, select, textarea")) return;
-    toggleQuizSelection(quiz.id);
+  row.addEventListener("click", (event) => {
+    if (event.target.closest("button, a, input, label")) return;
+    navigateToQuiz(quiz.id);
   });
 
-  card.append(top, collection, title, meta, progress, actions);
-  return card;
+  row.append(pick, main, startButton);
+  return row;
 }
 
 function renderQuizLibrary() {
@@ -852,7 +832,30 @@ function renderQuizLibrary() {
     const haystack = `${quiz.title} ${group} ${quiz.type}`.toLowerCase();
     return matchesFilter && (!query || haystack.includes(query));
   });
-  quizGridEl.replaceChildren(...filtered.map(createQuizCard));
+
+  const groups = new Map();
+  filtered.forEach((quiz) => {
+    const group = getQuizGroup(quiz);
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(quiz);
+  });
+
+  const sections = [];
+  let groupIndex = 0;
+  groups.forEach((items, name) => {
+    groupIndex += 1;
+    const section = makeEl("section", "set-group");
+    section.dataset.book = name;
+    const head = makeEl("div", "set-group-head");
+    head.id = `set-group-${groupIndex}`;
+    head.append(makeEl("h3", "set-group-title", name));
+    head.append(makeEl("span", "set-group-meta", `${items.length} ${items.length === 1 ? "set" : "sets"}`));
+    section.setAttribute("aria-labelledby", head.id);
+    section.append(head, ...items.map(createQuizRow));
+    sections.push(section);
+  });
+
+  quizGridEl.replaceChildren(...sections);
   if (libraryEmptyEl) libraryEmptyEl.hidden = filtered.length > 0;
   if (libraryCountEl) libraryCountEl.textContent = `${filtered.length} of ${quizzes.length} sets`;
   syncSelectionUI();
@@ -906,7 +909,7 @@ function showHome() {
   cardModeActive = false;
   if (studyViewEl) studyViewEl.hidden = true;
   if (homeViewEl) homeViewEl.hidden = false;
-  document.title = "Quizzy — Study quizzes";
+  document.title = "quizzy · study sets";
   renderQuizLibrary();
   syncSelectionUI();
   updateDailyUI();
@@ -980,6 +983,13 @@ function getSelectionItemCount() {
   return getSessionQuizIds().reduce((sum, id) => sum + getQuizItemCount(QUIZZES[id]), 0);
 }
 
+function itemsLabel(count, ids) {
+  const hasCards = ids.some((id) => QUIZZES[id]?.type === "flashcards");
+  const hasQuestions = ids.some((id) => QUIZZES[id] && QUIZZES[id].type !== "flashcards");
+  const noun = hasCards && hasQuestions ? "items" : hasCards ? "cards" : "questions";
+  return `${count} ${count === 1 ? noun.slice(0, -1) : noun}`;
+}
+
 function toggleQuizSelection(id) {
   if (!QUIZZES[id]) return;
   const children = QUIZ_BUNDLES[id] || [];
@@ -1007,10 +1017,10 @@ function toggleQuizSelection(id) {
 }
 
 function syncSelectionUI() {
-  quizGridEl?.querySelectorAll(".quiz-library-card").forEach((card) => {
-    const active = selectedQuizIds.has(card.dataset.quizId);
-    card.classList.toggle("selected", active);
-    const checkbox = card.querySelector(".quiz-select-check input");
+  quizGridEl?.querySelectorAll(".set-row").forEach((row) => {
+    const active = selectedQuizIds.has(row.dataset.quizId);
+    row.classList.toggle("is-selected", active);
+    const checkbox = row.querySelector(".set-check input");
     if (checkbox) checkbox.checked = active;
   });
   const ids = getSessionQuizIds();
@@ -1021,18 +1031,18 @@ function syncSelectionUI() {
       ? `${selectedQuizIds.size} selected`
       : `${ids.length} ${ids.length === 1 ? "set" : "sets"}`;
   }
-  if (selectionQuestionsEl) selectionQuestionsEl.textContent = `${itemCount} ${itemCount === 1 ? "question" : "questions"}`;
+  if (selectionQuestionsEl) selectionQuestionsEl.textContent = itemsLabel(itemCount, ids);
   const startBtn = document.getElementById("start-selected");
   if (startBtn) startBtn.disabled = ids.length === 0;
 }
 
 function buildSessionFromIds(ids) {
   const validIds = ids.filter((id) => QUIZZES[id]);
-  const items = validIds.flatMap(itemsForQuiz);
+  const items = validIds.flatMap((id) => itemsForQuiz(id));
   if (!items.length) return;
   const title = validIds.length === 1
     ? QUIZZES[validIds[0]].title
-    : `${validIds.length} sets · ${items.length} questions`;
+    : `${validIds.length} sets · ${itemsLabel(items.length, validIds)}`;
   if (homeViewEl) homeViewEl.hidden = true;
   if (studyViewEl) studyViewEl.hidden = false;
   beginSession(items, {
@@ -1065,9 +1075,10 @@ function instantPlay() {
     startSelectedSession();
     return;
   }
-  const candidates = Object.keys(QUIZZES).filter((id) => !QUIZ_BUNDLES[id]);
+  const candidates = Object.keys(QUIZZES).filter((id) => !QUIZ_BUNDLES[id] && QUIZZES[id].type !== "flashcards");
   if (!candidates.length) return;
-  navigateToQuiz(pick(candidates));
+  const unseen = candidates.filter((id) => !hasQuizResult(id));
+  navigateToQuiz(pick(unseen.length ? unseen : candidates));
 }
 
 // Wednesday, December 16, 2026 · 9:33 AM PST
@@ -1101,8 +1112,8 @@ function updateStudyCountdown() {
   const deadlinePst = new Date(deadline - 8 * 60 * 60 * 1000);
   if (countdownDeadlineEl) {
     const dateText = new Intl.DateTimeFormat("en-US", {
-      weekday: "long",
-      month: "long",
+      weekday: "short",
+      month: "short",
       day: "numeric",
       timeZone: "UTC"
     }).format(deadlinePst);
@@ -1165,6 +1176,11 @@ function initLibrary() {
     showToast(`Daily goal set to ${activity.goal} answers.`);
   });
   document.addEventListener("keydown", (event) => {
+    const overlayOpen = ["shop", "duel", "online-panel", "settings-panel"].some((id) => {
+      const el = document.getElementById(id);
+      return el && !el.hidden;
+    });
+    if (overlayOpen) return;
     const typing = event.target.matches("input, textarea, select, [contenteditable='true']");
     if (event.key === "/" && !typing && homeViewEl && !homeViewEl.hidden) {
       event.preventDefault();
@@ -1222,7 +1238,7 @@ function beginSession(items, meta = {}, forcedOrder = null) {
   if (sessionScoreLabelEl) sessionScoreLabelEl.textContent = "Session progress";
   if (sessionKickerEl) sessionKickerEl.textContent = "Study session";
   if (quizTitleEl) quizTitleEl.textContent = sessionMeta.title;
-  document.title = `${sessionMeta.title} · Quiz`;
+  document.title = `${sessionMeta.title} · quizzy`;
   if (quizSelectEl && singleQuiz && quizSelectEl.value !== singleQuiz.id) quizSelectEl.value = singleQuiz.id;
   if (quizPickerRowEl) quizPickerRowEl.hidden = sessionMeta.duel || !singleQuiz;
   if (duelBarEl) duelBarEl.hidden = !sessionMeta.duel;
@@ -1251,7 +1267,6 @@ function beginSession(items, meta = {}, forcedOrder = null) {
   coinsEarnedRun = 0;
   selectedIndices = new Set();
   graded = false;
-  document.body.dataset.hype = "0";
   document.body.classList.remove("shake-rails");
   resultSection.hidden = true;
   quizSection.hidden = false;
@@ -1338,7 +1353,7 @@ function enterFlashcards(quizId) {
   if (homeViewEl) homeViewEl.hidden = true;
   if (studyViewEl) studyViewEl.hidden = false;
   if (quizTitleEl) quizTitleEl.textContent = quiz.title;
-  document.title = `${quiz.title} · Flashcards`;
+  document.title = `${quiz.title} · quizzy`;
   if (quizPickerRowEl) quizPickerRowEl.hidden = false;
   if (quizSelectEl && quizSelectEl.value !== quizId) quizSelectEl.value = quizId;
   if (duelBarEl) duelBarEl.hidden = true;
@@ -1596,18 +1611,18 @@ function render() {
     if (promptMetaEl) {
       promptMetaEl.hidden = false;
       if (questionBadgeEl) {
-        questionBadgeEl.textContent = isMulti ? "☑️ Select all that apply" : "Single Choice";
+        questionBadgeEl.textContent = isMulti ? "Multiple answers" : "Single answer";
         questionBadgeEl.className = isMulti ? "badge badge-multi" : "badge badge-single";
       }
       if (hintBtnEl && q.hint) {
         hintBtnEl.hidden = false;
-        hintBtnEl.textContent = "💡 Hint";
+        hintBtnEl.textContent = "Hint";
         hintBtnEl.onclick = () => {
           if (hintBoxEl) {
             const isHidden = !hintBoxEl.hidden;
             hintBoxEl.hidden = isHidden;
             hintBoxEl.textContent = q.hint;
-            hintBtnEl.textContent = isHidden ? "💡 Hint" : "💡 Hide Hint";
+            hintBtnEl.textContent = isHidden ? "Hint" : "Hide hint";
           }
         };
       }
@@ -1655,13 +1670,17 @@ function render() {
       const rat = document.createElement("div");
       rat.className = "option-rationale";
       rat.hidden = true;
-      rat.textContent = `Rationale: ${opt.rationale}`;
+      rat.textContent = opt.rationale;
       btn.appendChild(rat);
     }
 
     btn.addEventListener("click", () => select(i));
     optionsEl.appendChild(btn);
   });
+
+  if (quizSection && !quizSection.hidden) {
+    termEl.focus({ preventScroll: false });
+  }
 }
 
 function select(choiceIndex) {
@@ -1711,7 +1730,7 @@ function submitAnswer() {
   const isFlashcard = quiz.type === "flashcards";
   const itemIndex = item.itemIndex;
   const buttons = [...optionsEl.children];
-  buttons.forEach((b) => (b.disabled = true));
+  buttons.forEach((b) => b.setAttribute("aria-disabled", "true"));
   submitBtn.disabled = true;
   graded = true;
 
@@ -1774,7 +1793,7 @@ function submitAnswer() {
       setFeedback("Incorrect. Waiting for the round result.", "bad");
     }
     clearAuto();
-    resetActionButton("Waiting for result…", false);
+    resetActionButton("Waiting for result", false);
     submitBtn.disabled = true;
     updateStatus();
     window.QuizzyOnline?.onLocalAnswer({
@@ -1802,10 +1821,9 @@ function submitAnswer() {
       resetActionButton("Check answer", false);
       autoTimer = setTimeout(() => advance(), 750);
     } else {
-      resetActionButton("Next →", true);
+      resetActionButton("Next question", true);
       submitBtn.disabled = false;
       submitBtn.focus();
-      autoTimer = setTimeout(() => advance(), 2200);
     }
   } else {
     streak = 0;
@@ -1819,7 +1837,7 @@ function submitAnswer() {
       const cards = quiz.cards || (typeof CARDS !== "undefined" ? CARDS : []);
       const card = cards[itemIndex];
       setFeedback(
-        `Incorrect. "${card.term}" means "${card.definition}". You picked: "${pickedText}".`,
+        `Not quite. "${card.term}" means "${card.definition}". You picked: "${pickedText}".`,
         "bad"
       );
       missed.push({ quizId: item.quizId, itemIndex, card, picked: pickedText });
@@ -1827,21 +1845,20 @@ function submitAnswer() {
       const q = quiz.questions[itemIndex];
       const correctTexts = q.answerOptions.filter((o) => o.isCorrect).map((o) => o.text);
       if (q.type === "multiple_select") {
-        setFeedback("Incorrect. Review the correct selections and explanations.", "bad");
+        setFeedback("Not quite. The correct selections are marked below.", "bad");
       } else {
-        setFeedback(`Incorrect. Correct answer: "${correctTexts[0]}"`, "bad");
+        setFeedback(`Not quite. Correct answer: "${correctTexts[0]}"`, "bad");
       }
       missed.push({ quizId: item.quizId, itemIndex, question: q });
     }
 
     clearAuto();
-    resetActionButton("Next →", true);
+    resetActionButton("Next question", true);
     submitBtn.disabled = false;
     submitBtn.focus();
   }
 
   updateStatus();
-  setHype();
   window.QuizzyOnline?.onLocalAnswer({ correct: isCorrect, score, total: order.length, answered: index + 1 });
 }
 
@@ -1861,16 +1878,19 @@ function advance() {
 }
 
 function getGrade(pct) {
-  if (pct >= 90) return "You answered at least 90% correctly.";
-  if (pct >= 70) return "Review the missed questions before your next round.";
-  if (pct >= 50) return "Review the correct answers below, then retry the missed questions.";
-  return "Use the review below, then select Retry missed.";
+  if (pct >= 90) return "Strong round. Skim the misses below, then close the book.";
+  if (pct >= 70) return "Solid. The misses below are worth one more pass.";
+  if (pct >= 50) return "Half landed. Retry the missed ones while they’re fresh.";
+  return "Rough round. Retry the misses first, then run the set again.";
 }
 
 function launchConfetti(n = 80) {
   if (document.body.classList.contains("no-motion")) return;
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const colors = ["#60a5fa", "#93c5fd", "#bfdbfe", "#3b82f6", "#e2e8f0"];
+  const rootStyle = getComputedStyle(document.documentElement);
+  const colors = ["--primary", "--primary-bright", "--green", "--blue", "--text-soft"]
+    .map((token) => rootStyle.getPropertyValue(token).trim())
+    .filter(Boolean);
   for (let i = 0; i < n; i++) {
     const c = document.createElement("div");
     c.className = "confetti";
@@ -1900,7 +1920,7 @@ function beginGameBreak() {
   quizSection.hidden = true;
   resultSection.hidden = true;
   gameBreakEl.hidden = false;
-  if (breakCopyEl) breakCopyEl.textContent = "You are X. Each move has five seconds. Stop whenever you want and continue the quiz.";
+  if (breakCopyEl) breakCopyEl.textContent = "You’re X, with five seconds per move. Stop whenever you want and go back to the quiz.";
   startBreakRound();
   window.scrollTo({ top: 0, behavior: document.body.classList.contains("no-motion") ? "auto" : "smooth" });
 }
@@ -1921,14 +1941,14 @@ function beginDuelBreak(role, atIndex = null) {
   resultSection.hidden = true;
   gameBreakEl.hidden = false;
   breakRoundEl.textContent = "1v1 · one game";
-  breakCopyEl.textContent = `You are ${duelBreakMyMark}. Host is X and moves first. Each move has five seconds.`;
+  breakCopyEl.textContent = `You’re ${duelBreakMyMark}. Host is X and moves first; each move has five seconds.`;
   breakNextBtn.hidden = true;
   tttBoard = Array(9).fill("");
   tttPlaying = true;
   renderTttBoard();
   if (role === "host") {
     startDuelTurnTimer();
-    breakMessageEl.textContent = "Your move. You are X.";
+    breakMessageEl.textContent = "Your move, X.";
   } else {
     stopBreakTimer();
     breakTimerEl.textContent = "—";
@@ -1973,7 +1993,7 @@ function startMoveTimer() {
           renderTttBoard();
           breakTimerEl.textContent = "—";
           breakTurnLabelEl.textContent = "Opponent’s move";
-          breakMessageEl.textContent = "Time ran out. Turn passed.";
+          breakMessageEl.textContent = "Time ran out, so the turn passed.";
         }
       } else {
         finishBreakRound("Time ran out. Round lost.");
@@ -1992,7 +2012,7 @@ function startDuelTurnTimer() {
     return;
   }
   breakTurnLabelEl.textContent = "Your move";
-  breakMessageEl.textContent = `Your move. You are ${duelBreakMyMark}.`;
+  breakMessageEl.textContent = `Your move, ${duelBreakMyMark}.`;
   startMoveTimer();
 }
 
@@ -2150,9 +2170,9 @@ function playTttCell(cellIndex) {
 
 function startBreakRound() {
   if (breakRoundEl) breakRoundEl.textContent = `Round ${breakRound} of 3`;
-  if (breakCopyEl) breakCopyEl.textContent = "You are X. Each move has five seconds. Stop whenever you want and continue the quiz.";
+  if (breakCopyEl) breakCopyEl.textContent = "You’re X, with five seconds per move. Stop whenever you want and go back to the quiz.";
   if (breakTurnLabelEl) breakTurnLabelEl.textContent = "Your move";
-  if (breakMessageEl) breakMessageEl.textContent = "Your move. You are X.";
+  if (breakMessageEl) breakMessageEl.textContent = "Your move, X.";
   if (breakNextBtn) breakNextBtn.hidden = true;
   tttBoard = Array(9).fill("");
   tttPlaying = true;
@@ -2192,12 +2212,12 @@ function applyDuelRoundResult(result = {}) {
   clearAuto();
   graded = true;
   [...optionsEl.children].forEach((button, i) => {
-    button.disabled = true;
+    button.setAttribute("aria-disabled", "true");
     if (currentOptions[i]?.isCorrect) button.classList.add("correct");
   });
   if (Number.isFinite(Number(result.score))) score = Number(result.score);
   if (result.youWon) setFeedback("You answered first. +1 point", "good");
-  else if (result.tie) setFeedback("No point. Both answers were incorrect.", "fire");
+  else if (result.tie) setFeedback("No point this round.", "fire");
   else setFeedback("Opponent answered first.", "bad");
   resetActionButton(result.youWon ? "Point won" : "Round over", false);
   submitBtn.disabled = true;
@@ -2224,8 +2244,8 @@ function showResult() {
   const resultHeading = document.getElementById("result-heading");
   if (resultRing) resultRing.style.setProperty("--score", `${pct * 3.6}deg`);
   if (resultPercent) resultPercent.textContent = `${pct}%`;
-  if (resultHeading) resultHeading.textContent = "Quiz complete";
-  finalEl.textContent = `${score} of ${order.length} correct · Best streak ${maxStreak} · +${coinsEarnedRun} coins this run`;
+  if (resultHeading) resultHeading.textContent = pct === 100 ? "Clean sweep" : "Round complete";
+  finalEl.textContent = `${score} of ${order.length} correct · best streak ${maxStreak} · ${coinsEarnedRun} coins earned`;
   gradeEl.textContent = getGrade(pct);
 
   if (sessionMeta.bestKey) {
@@ -2236,51 +2256,51 @@ function showResult() {
       const bestPct = Math.max(getBestPercent(sessionMeta.bestKey, order.length), pct);
       localStorage.setItem(key, String(best));
       localStorage.setItem(`quiz-best-pct-${sessionMeta.bestKey}`, String(bestPct));
-      bestEl.textContent = `Personal best: ${bestPct}% · Saved on this device`;
+      bestEl.textContent = `Personal best ${bestPct}% · saved in this browser`;
     } catch (_) {
       bestEl.textContent = "";
     }
   } else {
-    bestEl.textContent = sessionMeta.duel ? "" : "Combined session · No individual quiz best changed";
+    bestEl.textContent = sessionMeta.duel ? "" : "Combined session · no individual best changed";
   }
   updateDailyUI();
 
-  missedEl.innerHTML = "";
+  missedEl.replaceChildren();
   if (missed.length > 0) {
     missed.forEach((m) => {
-      const div = document.createElement("div");
-      div.className = "missed-item";
+      const item = makeEl("div", "missed-item");
       if (m.card) {
-        const picked = m.picked
-          ? `<span class="missed-picked">You picked: ${m.picked}</span>`
-          : "";
-        div.innerHTML = `<span class="missed-q">${m.card.term}</span><span class="missed-a">${m.card.definition}</span>${picked}`;
+        item.append(makeEl("p", "missed-q", m.card.term));
+        item.append(makeEl("p", "missed-a", m.card.definition));
+        if (m.picked) item.append(makeEl("p", "missed-picked", `You picked: ${m.picked}`));
       } else if (m.question) {
+        item.append(makeEl("p", "missed-q", m.question.question));
         const correctAnswers = m.question.answerOptions
           .filter((o) => o.isCorrect)
           .map((o) => o.text)
-          .join(" | ");
+          .join(" · ");
+        const answer = makeEl("p", "missed-a");
+        answer.append(makeEl("b", null, "Answer"), document.createTextNode(` ${correctAnswers}`));
+        item.append(answer);
         const rationales = m.question.answerOptions
           .filter((o) => o.isCorrect && o.rationale)
           .map((o) => o.rationale)
           .join(" ");
-        div.innerHTML = `
-          <div class="missed-q"><b>Q:</b> ${m.question.question}</div>
-          <div class="missed-a"><b>Correct:</b> ${correctAnswers}</div>
-          ${rationales ? `<div class="missed-r">${rationales}</div>` : ""}
-        `;
+        if (rationales) item.append(makeEl("p", "missed-r", rationales));
       }
-      missedEl.appendChild(div);
+      missedEl.appendChild(item);
     });
   } else {
     const p = document.createElement("p");
-    p.textContent = "No missed questions.";
+    p.textContent = "Nothing missed. Try a harder set or come back tomorrow.";
     missedEl.appendChild(p);
   }
 
   retryMissedBtn.disabled = missed.length === 0;
   retryMissedBtn.hidden = sessionMeta.duel;
   restartBtn.hidden = sessionMeta.duel;
+  window.scrollTo({ top: 0, behavior: document.body.classList.contains("no-motion") ? "auto" : "smooth" });
+  resultHeading?.focus({ preventScroll: true });
   if (pct >= 70 && !sessionMeta.duel) {
     Sound.win();
     launchConfetti();
@@ -2320,7 +2340,11 @@ if (quizSelectEl) {
 }
 
 document.addEventListener("keydown", (e) => {
-  if (shopEl && !shopEl.hidden) return; // shop open — don't hijack keys
+  const overlayOpen = ["shop", "duel", "online-panel", "settings-panel"].some((id) => {
+    const el = document.getElementById(id);
+    return el && !el.hidden;
+  });
+  if (overlayOpen) return;
   if (homeViewEl && !homeViewEl.hidden) return;
   if (e.target.matches("input, textarea, select, [contenteditable='true']")) return;
   if (cardModeActive && flashcardsSectionEl && !flashcardsSectionEl.hidden) {
@@ -2349,6 +2373,7 @@ document.addEventListener("keydown", (e) => {
   }
   if (quizSection.hidden) {
     if (e.key === "Enter" && !resultSection.hidden) {
+      if (e.target.closest("button")) return;
       if (!retryMissedBtn.disabled) retryMissedBtn.click();
       else restartBtn.click();
     }
@@ -2358,7 +2383,11 @@ document.addEventListener("keydown", (e) => {
   if (n >= 1 && n <= currentOptions.length) {
     select(n - 1);
   } else if (e.key === "Enter") {
-    if (!submitBtn.disabled) submitAnswer();
+    if (e.target === submitBtn) return;
+    if (!submitBtn.disabled) {
+      e.preventDefault();
+      submitAnswer();
+    }
   }
 });
 
@@ -2375,15 +2404,26 @@ if (flashcardAgainBtn) flashcardAgainBtn.addEventListener("click", () => markFla
 if (flashcardShuffleBtn) flashcardShuffleBtn.addEventListener("click", shuffleFlashcards);
 if (flashcardResetBtn) flashcardResetBtn.addEventListener("click", resetKnownCards);
 
-// --- shop ---
+/* --- shop --- */
+let shopReturnFocus = null;
 function openShop() {
   if (shopEl) {
+    shopReturnFocus = document.activeElement;
+    const onlinePanel = document.getElementById("online-panel");
+    const duelPanel = document.getElementById("duel");
+    if (onlinePanel) onlinePanel.hidden = true;
+    if (duelPanel) duelPanel.hidden = true;
     shopEl.hidden = false;
     updateCoinsUI();
+    document.getElementById("shop-card")?.focus({ preventScroll: true });
   }
 }
 function closeShop() {
   if (shopEl) shopEl.hidden = true;
+  if (shopReturnFocus && document.contains(shopReturnFocus)) {
+    shopReturnFocus.focus({ preventScroll: true });
+  }
+  shopReturnFocus = null;
 }
 if (shopOpenBtn) shopOpenBtn.addEventListener("click", openShop);
 if (shopCloseBtn) shopCloseBtn.addEventListener("click", closeShop);
@@ -2393,6 +2433,39 @@ if (shopEl) {
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !shopEl.hidden) closeShop();
+  });
+}
+
+function initDialogFocusTrap() {
+  const overlays = ["shop", "duel", "online-panel"]
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab") return;
+    const open = overlays.find((overlay) => !overlay.hidden);
+    if (!open) return;
+    const focusable = [...open.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )].filter((el) => el.offsetParent !== null);
+    if (!focusable.length) {
+      event.preventDefault();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const activeIndex = focusable.indexOf(document.activeElement);
+    if (activeIndex === -1) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+      return;
+    }
+    if (event.shiftKey && activeIndex === 0) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && activeIndex === focusable.length - 1) {
+      event.preventDefault();
+      first.focus();
+    }
   });
 }
 
@@ -2452,7 +2525,7 @@ function bjIsBlackjack(hand) {
 function bjCardEl(card, faceDown) {
   const div = document.createElement("div");
   div.className = "bj-card" + (faceDown ? " face-down" : "") + (card && (card.s === "♥" || card.s === "♦") ? " red" : "");
-  div.textContent = faceDown ? "🂠" : `${card.r}${card.s}`;
+  div.textContent = faceDown ? "" : `${card.r}${card.s}`;
   return div;
 }
 
@@ -2484,7 +2557,7 @@ function refreshBJ() {
     bjHitBtn.disabled = true;
     bjStandBtn.disabled = true;
     if (coins < bjBet) {
-      bjSetMsg(coins < 10 ? "Out of coins — answer quiz questions or claim free coins." : "Bet too high for your balance. Lower it or earn more in the quiz.");
+      bjSetMsg(coins < 10 ? "Out of coins. Answer questions or take 25 below." : "Bet too high for your balance. Lower it or earn more in the quiz.");
     } else if (bjDealer.length === 0 && bjPlayer.length === 0) {
       if (!bjMsgEl.textContent) bjSetMsg("Place a bet to start.");
     }
@@ -2524,23 +2597,23 @@ function bjDeal() {
     if (pBJ && dBJ) {
       coins += bjBet; // push
       saveCoins();
-      bjSetMsg(`Both blackjack — push. Bet returned.`);
+      bjSetMsg("Both blackjack. Bet returned.");
     } else if (pBJ) {
       const payout = Math.floor(bjBet * 2.5);
       coins += payout;
       saveCoins();
-      bjSetMsg(`BLACKJACK! +${payout - bjBet} 🪙`);
+      bjSetMsg(`Blackjack. +${payout - bjBet} coins.`);
       correctSound();
       launchConfetti(30);
     } else {
-      bjSetMsg(`Dealer blackjack. You lose 🪙${bjBet}.`);
+      bjSetMsg(`Dealer blackjack. You lose ${bjBet} coins.`);
       wrongSound();
     }
     updateCoinsUI();
     refreshBJ();
     return;
   }
-  bjSetMsg(`Your move: Hit or Stand? (bet 🪙${bjBet})`);
+  bjSetMsg(`Your move: hit or stand? ${bjBet} coins in play.`);
   refreshBJ();
 }
 
@@ -2551,7 +2624,7 @@ function bjHit() {
   if (v > 21) {
     bjHoleHidden = false;
     bjPhase = "done";
-    bjSetMsg(`Bust! ${v} over 21. You lose 🪙${bjBet}.`);
+    bjSetMsg(`Bust at ${v}. You lose ${bjBet} coins.`);
     wrongSound();
     shakeRails();
   } else if (v === 21) {
@@ -2574,16 +2647,16 @@ function bjStand() {
   if (d > 21) {
     coins += bjBet * 2;
     saveCoins();
-    bjSetMsg(`Dealer busts at ${d}! You win +${bjBet} 🪙`);
+    bjSetMsg(`Dealer busts at ${d}. +${bjBet} coins.`);
     correctSound();
     launchConfetti(30);
   } else if (d > p) {
-    bjSetMsg(`Dealer ${d} beats ${p}. You lose 🪙${bjBet}.`);
+    bjSetMsg(`Dealer ${d} beats ${p}. You lose ${bjBet} coins.`);
     wrongSound();
   } else if (p > d) {
     coins += bjBet * 2;
     saveCoins();
-    bjSetMsg(`You ${p} beat dealer ${d}! +${bjBet} 🪙`);
+    bjSetMsg(`You ${p} beat dealer ${d}. +${bjBet} coins.`);
     correctSound();
     launchConfetti(30);
   } else {
@@ -2617,7 +2690,7 @@ if (bjFreeBtn) {
     coins += 25;
     saveCoins();
     updateCoinsUI();
-    bjSetMsg("Claimed +25 🪙. Good luck!");
+    bjSetMsg("Took 25 coins. Good luck.");
     refreshBJ();
   });
 }
@@ -2639,7 +2712,6 @@ const roColorBtns = {
 
 // 15 slots, matches the conic-gradient order: 1 green + 7 red + 7 black
 const RO_SLOTS = ["green", "red", "black", "red", "black", "red", "black", "red", "black", "red", "black", "red", "black", "red", "black"];
-const RO_EMOJI = { red: "🔴", black: "⚫", green: "🟢" };
 
 let roBet = 10;
 let roColor = "red";
@@ -2689,7 +2761,7 @@ function refreshRO() {
   if (coins < roBet && coins >= 10) {
     roSetMsg("Bet too high for your balance. Lower it or earn more in the quiz.");
   } else if (coins < 10 && roMsgEl && !roMsgEl.textContent) {
-    roSetMsg("Out of coins — answer quiz questions or claim free coins.");
+    roSetMsg("Out of coins. Answer questions or take 25 below.");
   }
 }
 
@@ -2711,7 +2783,7 @@ function roSpin() {
   updateCoinsUI();
   roPhase = "spinning";
   refreshRO();
-  roSetMsg(`Spinning for ${RO_EMOJI[roColor]} ${roColor}… (bet 🪙${roBet})`);
+  roSetMsg(`Spinning for ${roColor} · ${roBet} coins.`);
 
   const idx = Math.floor(Math.random() * RO_SLOTS.length);
   const outcome = RO_SLOTS[idx];
@@ -2733,15 +2805,15 @@ function roSpin() {
       saveCoins();
       correctSound();
       if (outcome === "green") {
-        roSetMsg(`🟢 GREEN HITS! +${profit} 🪙 on 🪙${roBet} bet 🎉`);
+        roSetMsg(`Green hits. +${profit} coins on a ${roBet} bet.`);
         launchConfetti(30);
       } else {
-        roSetMsg(`${RO_EMOJI[outcome]} ${outcome[0].toUpperCase() + outcome.slice(1)} hits! +${profit} 🪙`);
+        roSetMsg(`${outcome[0].toUpperCase() + outcome.slice(1)} hits. +${profit} coins.`);
       }
     } else {
       wrongSound();
       shakeRails();
-      roSetMsg(`${RO_EMOJI[outcome]} ${outcome[0].toUpperCase() + outcome.slice(1)} hits — you picked ${RO_EMOJI[roColor]} ${roColor}. Lost 🪙${roBet}.`);
+      roSetMsg(`${outcome[0].toUpperCase() + outcome.slice(1)} hits. You picked ${roColor}. Lost ${roBet} coins.`);
     }
     updateCoinsUI();
     refreshRO();
@@ -2780,7 +2852,7 @@ if (roFreeBtn) {
     coins += 25;
     saveCoins();
     updateCoinsUI();
-    roSetMsg("Claimed +25 🪙. Good luck!");
+    roSetMsg("Took 25 coins. Good luck.");
     refreshRO();
   });
 }
@@ -2826,6 +2898,8 @@ window.QuizzyApp = {
 initMotion();
 initSound();
 initTheme();
+initSettings();
+initDialogFocusTrap();
 initStudyCountdown();
 initLibrary();
 updateCoinsUI();

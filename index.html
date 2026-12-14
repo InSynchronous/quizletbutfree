@@ -1,182 +1,191 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1018">
-  <meta name="color-scheme" content="dark">
-  <meta name="description" content="Study quizzes with instant feedback, daily goals, and locally saved scores.">
+  <meta name="theme-color" content="#f5f7f5">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Practice sets for Farewell to Manzanar, A Christmas Carol, and Odyssey vocabulary. Scores stay in this browser.">
   <script>
     (function () {
       try {
         var bg = {
-          current: "#0a0e14",
-          catppuccin: "#11111b",
-          "github-dark": "#0d1117",
-          nord: "#2e3440",
-          dracula: "#282a36",
-          "tokyo-night": "#1a1b26"
+          light: "#f5f7f5",
+          dark: "#0f1512"
         };
         var theme = localStorage.getItem("quizzy-theme");
         if (theme && bg[theme]) {
           document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme === "dark" ? "dark" : "light";
           document.querySelector('meta[name="theme-color"]').setAttribute("content", bg[theme]);
         }
       } catch (_) {}
     })();
   </script>
-  <title>Quizzy — Study quizzes</title>
-  <link rel="stylesheet" href="styles.css?v=20261213-2">
+  <title>quizzy · study sets</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a7a4f'/%3E%3Ctext x='32' y='45' font-family='-apple-system,Segoe UI,Arial,sans-serif' font-size='36' font-weight='600' fill='%23ffffff' text-anchor='middle'%3Eq%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=20261213-3">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
-  <header class="site-header">
-    <nav class="nav container" aria-label="Main navigation">
-      <button id="brand-home" class="brand" type="button" aria-label="Quizzy home">
-        <span class="brand-mark" aria-hidden="true">Q</span>
-        <span>quizzy<span class="brand-dot">.</span></span>
-      </button>
+  <svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-arrow-right" viewBox="0 0 16 16"><path d="M2.5 8h10M8.75 3.75 13 8l-4.25 4.25"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 16 16"><path d="M13.5 8h-10M7.25 3.75 3 8l4.25 4.25"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 16 16"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/><circle cx="6" cy="4.5" r="1.6"/><circle cx="10.5" cy="8" r="1.6"/><circle cx="5" cy="11.5" r="1.6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 16 16"><path d="M3 6h2.25L8.5 3.5v9L5.25 10H3z"/><path d="M10.5 6.2a2.6 2.6 0 0 1 0 3.6M12.2 4.6a4.8 4.8 0 0 1 0 6.8"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 16 16"><path d="M8 2.5c.35 2.8 1.7 4.15 4.5 4.5-2.8.35-4.15 1.7-4.5 4.5-.35-2.8-1.7-4.15-4.5-4.5 2.8-.35 4.15-1.7 4.5-4.5Z"/><path d="M12.5 10.5c.12.95.58 1.4 1.5 1.5-.92.12-1.38.58-1.5 1.5-.12-.92-.58-1.38-1.5-1.5.92-.1 1.38-.55 1.5-1.5Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7"/></symbol>
+    <symbol id="i-github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol>
+  </svg>
 
-      <div class="nav-actions">
-        <div class="streak-pill" title="Days in a row you completed your daily goal">
-          <span class="streak-dot" aria-hidden="true"></span>
+  <header class="site-header">
+    <div class="topbar container">
+      <button id="brand-home" class="wordmark" type="button" aria-label="quizzy library">quizzy<span aria-hidden="true">.</span></button>
+
+      <nav class="topnav" aria-label="Main">
+        <button id="shop-open" class="nav-link" type="button">Arcade</button>
+        <button id="duel-open" class="nav-link" type="button">1v1</button>
+      </nav>
+
+      <div class="topbar-status">
+        <span class="streak-chip" title="Days in a row with a completed daily goal">
+          <span class="streak-mark" aria-hidden="true"></span>
           <strong id="streak-count">0</strong>
-          <span class="nav-stat-label">day streak</span>
-        </div>
-        <button id="presence" class="presence-pill" type="button" aria-haspopup="dialog" tabindex="0" title="People with this page open in the last minute">
+          <span class="streak-label">day streak</span>
+        </span>
+        <span id="coins" class="coin-count" title="Arcade coins">0 coins</span>
+        <button id="presence" class="presence-pill" type="button" aria-haspopup="dialog" title="People with this page open">
           <span class="presence-dot" aria-hidden="true"></span>
           <strong id="presence-count">—</strong>
           <span class="presence-label">online</span>
         </button>
-        <span id="coins" title="Your coins">0 coins</span>
-        <button id="duel-open" class="button button-secondary button-small" type="button">1v1</button>
-        <button id="shop-open" class="button button-quiet button-small" type="button">Arcade</button>
-        <label class="theme-picker" for="theme-select">
-          <span class="theme-picker-label">Theme</span>
-          <span class="theme-select-wrap">
-            <select id="theme-select" class="theme-select" aria-label="Theme"></select>
-            <span class="theme-select-arrow" aria-hidden="true">▾</span>
-          </span>
-        </label>
-        <button id="sound-toggle" class="icon-button sound-toggle" type="button" aria-pressed="true" title="Mute sound effects" aria-label="Mute sound effects">♪</button>
-        <button id="motion-toggle" class="icon-button" type="button" aria-pressed="true" title="Toggle animation" aria-label="Toggle animation">✦</button>
+
+        <div class="settings-wrap">
+          <button id="settings-open" class="icon-button" type="button" aria-label="Theme, sound, and motion" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings-panel">
+            <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+          </button>
+          <div id="settings-panel" class="settings-panel" role="dialog" aria-label="Display settings" hidden>
+            <p class="settings-title">Display</p>
+            <label class="theme-row">
+              <span>Theme</span>
+              <span class="select-wrap select-wrap-small">
+                <select id="theme-select" class="select"></select>
+                <svg class="select-arrow icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+              </span>
+            </label>
+            <button id="sound-toggle" class="settings-toggle" type="button" aria-pressed="true" title="Mute sound effects">
+              <svg class="icon" aria-hidden="true"><use href="#i-volume"></use></svg>
+              <span class="settings-toggle-label">Sound effects</span>
+              <span class="toggle-state">On</span>
+              <span class="switch" aria-hidden="true"></span>
+            </button>
+            <button id="motion-toggle" class="settings-toggle" type="button" aria-pressed="true" title="Turn animation off">
+              <svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg>
+              <span class="settings-toggle-label">Animation</span>
+              <span class="toggle-state">On</span>
+              <span class="switch" aria-hidden="true"></span>
+            </button>
+            <p class="settings-note">Scores, streak, and coins stay in this browser.</p>
+          </div>
+        </div>
       </div>
-    </nav>
+    </div>
   </header>
 
-  <main id="main-content" class="container">
+  <main id="main-content" class="container" tabindex="-1">
     <section id="home-view" aria-labelledby="home-title">
-      <section id="study-countdown" class="study-countdown" aria-labelledby="countdown-title">
-        <div class="countdown-heading">
-          <div>
-            <p class="eyebrow">Study deadline</p>
-            <h2 id="countdown-title">Time left to study</h2>
-          </div>
-          <p id="countdown-deadline">Wednesday, December 16 · 9:33 AM PST</p>
+      <div class="page-head">
+        <div>
+          <h1 id="home-title">Library</h1>
+          <p class="lede">Farewell to Manzanar, A Christmas Carol, and Odyssey vocabulary. Pick a set, or stack a few for a longer run.</p>
         </div>
-        <div class="countdown-grid" role="timer" aria-label="Time remaining until Wednesday, December 16 at 9:33 AM Pacific Standard Time">
-          <div class="countdown-unit"><strong id="countdown-days">00</strong><span>days</span></div>
-          <div class="countdown-unit"><strong id="countdown-hours">00</strong><span>hours</span></div>
-          <div class="countdown-unit"><strong id="countdown-minutes">00</strong><span>minutes</span></div>
-          <div class="countdown-unit"><strong id="countdown-seconds">00</strong><span>seconds</span></div>
-        </div>
-      </section>
-
-      <div class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-dot"></span> Study</p>
-          <h1 id="home-title">Choose a quiz.</h1>
-          <p class="hero-subtitle">Pick one quiz, combine several, or start a random set. Scores and the daily goal stay on this device.</p>
-          <div class="hero-actions">
-            <button id="instant-play" class="button button-primary button-large" type="button">
-              <span>Instant play</span><span aria-hidden="true">→</span>
-            </button>
-            <button id="browse-quizzes" class="button button-secondary button-large" type="button">Select quizzes</button>
-          </div>
-          <div class="hero-proof" aria-label="Product details">
-            <span>No account</span>
-            <span>Instant feedback</span>
-            <span>Saved on this device</span>
-          </div>
-        </div>
-
-        <aside class="daily-card" aria-labelledby="daily-title">
-          <div class="card-heading-row">
-            <div>
-              <p class="card-kicker">Today</p>
-              <h2 id="daily-title">Today’s progress</h2>
-            </div>
-            <span class="soft-badge">Daily goal</span>
-          </div>
-
-          <div class="daily-progress-wrap">
-            <div id="daily-progress-ring" class="progress-ring" style="--progress: 0deg" role="img" aria-label="Daily goal progress">
-              <div class="progress-ring-inner">
-                <strong id="daily-progress-count">0</strong>
-                <span>of <span id="daily-progress-goal">10</span></span>
-              </div>
-            </div>
-            <div class="daily-progress-copy">
-              <strong id="daily-goal-heading">Not started</strong>
-              <p id="daily-goal-text">Answer 10 questions to complete today’s goal.</p>
-            </div>
-          </div>
-
-          <div class="goal-track" aria-hidden="true"><div id="daily-goal-bar"></div></div>
-
-          <div class="goal-settings">
-            <label for="daily-goal-select">My daily goal</label>
-            <select id="daily-goal-select">
-              <option value="5">5 answers · Light</option>
-              <option value="10" selected>10 answers · Steady</option>
-              <option value="20">20 answers · Ambitious</option>
-            </select>
-          </div>
-          <p id="streak-note" class="streak-note">Complete the daily goal to start a streak.</p>
-        </aside>
       </div>
 
-      <div class="stats-strip" aria-label="Your study statistics">
-        <div class="stat-item">
-          <span class="stat-icon purple" aria-hidden="true">↗</span>
-          <div><strong id="home-streak">0 days</strong><span>Current streak</span></div>
-        </div>
-        <div class="stat-item">
-          <span class="stat-icon green" aria-hidden="true">✓</span>
-          <div><strong id="home-today">0 answers</strong><span>Answered today</span></div>
-        </div>
-        <div class="stat-item">
-          <span class="stat-icon blue" aria-hidden="true">◎</span>
-          <div><strong id="home-completed">0 quizzes</strong><span>With a saved best</span></div>
-        </div>
+      <div class="today-grid">
+        <section id="study-countdown" class="deadline" aria-labelledby="countdown-title">
+          <div class="deadline-copy">
+            <h2 id="countdown-title">Time left to study</h2>
+            <p id="countdown-deadline">Wed, Dec 16 · 9:33 AM PST</p>
+          </div>
+          <div class="countdown-grid" role="timer" aria-label="Time remaining until Wednesday, December 16 at 9:33 AM Pacific Standard Time">
+            <div class="countdown-unit"><strong id="countdown-days">00</strong><span>days</span></div>
+            <div class="countdown-unit"><strong id="countdown-hours">00</strong><span>hours</span></div>
+            <div class="countdown-unit"><strong id="countdown-minutes">00</strong><span>min</span></div>
+            <div class="countdown-unit"><strong id="countdown-seconds">00</strong><span>sec</span></div>
+          </div>
+        </section>
+
+        <section class="goal-panel" aria-labelledby="daily-title">
+          <div class="goal-head">
+            <h2 id="daily-title">Today’s goal</h2>
+            <label class="goal-select">
+              <span class="sr-only">Daily goal</span>
+              <span class="select-wrap select-wrap-small">
+                <select id="daily-goal-select" class="select">
+                  <option value="5">5 answers</option>
+                  <option value="10" selected>10 answers</option>
+                  <option value="20">20 answers</option>
+                </select>
+                <svg class="select-arrow icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+              </span>
+            </label>
+          </div>
+
+          <p class="goal-figure"><strong id="daily-progress-count">0</strong><span>of <span id="daily-progress-goal">10</span> answers</span></p>
+          <div class="goal-track" role="progressbar" aria-label="Daily goal progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+            <div id="daily-goal-bar"></div>
+          </div>
+
+          <div class="goal-status">
+            <strong id="daily-goal-heading">Not started</strong>
+            <p id="daily-goal-text">Answer 10 questions to complete today’s goal.</p>
+          </div>
+          <p id="streak-note" class="streak-note">Complete the daily goal to start a streak.</p>
+
+        </section>
+
+        <section class="today-totals" aria-label="Study totals">
+          <div><strong id="home-streak">0 days</strong><span>streak</span></div>
+          <div><strong id="home-today">0 answers</strong><span>today</span></div>
+          <div><strong id="home-completed">0 sets</strong><span>with a best</span></div>
+        </section>
       </div>
 
       <section id="library" class="library" aria-labelledby="library-title">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">Library</p>
-            <h2 id="library-title">All quizzes</h2>
-            <p>Play a set immediately, or select several sets and run them together.</p>
+        <div class="library-head">
+          <div class="library-title-wrap">
+            <h2 id="library-title">All sets</h2>
+            <span id="library-count" class="library-count"></span>
           </div>
-          <span id="library-count" class="library-count"></span>
+          <button id="instant-play" class="button button-primary" type="button">
+            <span>Quick play</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+          </button>
         </div>
 
         <div class="library-tools">
-          <label class="search-box" for="quiz-search">
-            <span aria-hidden="true">⌕</span>
-            <input id="quiz-search" type="search" placeholder="Search quizzes…" autocomplete="off">
+          <label class="search-box">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            <input id="quiz-search" type="search" placeholder="Search sets" autocomplete="off" aria-label="Search sets">
             <kbd>/</kbd>
           </label>
-          <div id="quiz-filters" class="filter-chips" role="group" aria-label="Filter quizzes">
-            <button class="filter-chip active" type="button" data-filter="all" aria-pressed="true">All quizzes</button>
+          <div id="quiz-filters" class="filter-chips" role="group" aria-label="Filter sets by book">
+            <button class="filter-chip active" type="button" data-filter="all" aria-pressed="true">All</button>
             <button class="filter-chip" type="button" data-filter="A Christmas Carol" aria-pressed="false">Christmas Carol</button>
             <button class="filter-chip" type="button" data-filter="Farewell to Manzanar" aria-pressed="false">Manzanar</button>
-            <button class="filter-chip" type="button" data-filter="The Odyssey" aria-pressed="false">Vocabulary</button>
+            <button class="filter-chip" type="button" data-filter="The Odyssey" aria-pressed="false">Odyssey</button>
           </div>
         </div>
 
-        <div id="quiz-grid" class="quiz-grid"></div>
+        <p class="library-hint">Check two or more sets to run them together.</p>
+
+        <div id="quiz-grid" class="quiz-list"></div>
+
         <div id="selection-bar" class="selection-bar" hidden>
           <div class="selection-summary">
             <strong id="selection-count">0 sets</strong>
@@ -184,231 +193,262 @@
           </div>
           <div class="selection-actions">
             <button id="clear-selection" class="button button-quiet" type="button">Clear</button>
-            <button id="start-selected" class="button button-primary" type="button">Start selected</button>
+            <button id="start-selected" class="button button-primary" type="button">Start</button>
           </div>
         </div>
+
         <div id="library-empty" class="empty-state" hidden>
-          <span aria-hidden="true">🔎</span>
-          <h3>No quizzes found</h3>
-          <p>Try another search or clear your filters.</p>
+          <h3>No sets match</h3>
+          <p>Clear the search or the filters to see the full library.</p>
           <button id="clear-filters" class="button button-secondary" type="button">Clear filters</button>
         </div>
       </section>
     </section>
 
     <section id="study-view" aria-labelledby="quiz-title" hidden>
-      <div class="study-nav">
-        <button id="back-to-library" class="back-button" type="button"><span aria-hidden="true">←</span> All quizzes</button>
-        <div id="quiz-picker-row">
-          <label for="quiz-select" class="sr-only">Switch quiz</label>
-          <div class="select-wrap">
-            <select id="quiz-select" aria-label="Switch quiz"></select>
+      <div class="study-wrap">
+        <div class="study-topline">
+          <button id="back-to-library" class="back-button" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+            Library
+          </button>
+          <div id="quiz-picker-row" class="quiz-picker">
+            <label for="quiz-select">Switch set</label>
+            <span class="select-wrap">
+              <select id="quiz-select" class="select"></select>
+              <svg class="select-arrow icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+            </span>
           </div>
         </div>
-      </div>
 
-      <div class="study-layout">
-        <div class="study-main">
-          <header class="study-header">
-            <div id="topbar">
-              <div>
-                <p class="card-kicker" id="session-kicker">Study session</p>
-                <h1 id="quiz-title">Quiz</h1>
+        <header class="study-head">
+          <div class="study-title-row">
+            <div class="study-title-copy">
+              <p id="session-kicker" class="study-kicker">Study session</p>
+              <h1 id="quiz-title">Quiz</h1>
+            </div>
+            <span id="session-streak" class="session-streak" hidden>0 correct in a row</span>
+          </div>
+
+          <div class="study-meters">
+            <div class="study-progress-block">
+              <div class="meter-labels">
+                <p id="status">1 / 1 · Score 0</p>
+                <span id="session-score-label">Session progress</span>
               </div>
-              <span id="session-streak" class="session-streak" hidden>🔥 0</span>
-            </div>
-            <div id="duel-bar" class="duel-bar" hidden>
-              <span class="duel-side">You <b id="duel-you">0</b></span>
-              <span class="duel-vs">vs</span>
-              <span class="duel-side">Opponent <b id="duel-them">0</b></span>
-              <span id="duel-opponent-progress">Opponent: 0 answered</span>
-            </div>
-            <div class="session-status-row">
-              <p id="status">1 / 1 · Score 0</p>
-              <span id="session-score-label">Session progress</span>
-            </div>
-            <div id="progress" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bar"></div></div>
-            <div id="modes" role="group" aria-label="Study mode" hidden>
-              <button id="mode-cards" class="mode" type="button">Flashcards</button>
-              <button id="mode-forward" class="mode active" type="button">Word → Definition</button>
-              <button id="mode-reverse" class="mode" type="button">Definition → Word</button>
-            </div>
-          </header>
-
-          <section id="quiz" class="quiz-card" aria-label="Current question">
-            <div id="prompt-meta" hidden>
-              <span id="question-badge" class="badge"></span>
-              <button id="hint-btn" class="hint-btn" type="button" hidden>💡 Hint</button>
-            </div>
-            <div id="hint-box" class="hint-box" hidden></div>
-            <p id="term" tabindex="-1"></p>
-            <p id="feedback" aria-live="polite"></p>
-            <div id="options" role="group" aria-label="Answer choices"></div>
-            <div id="quiz-actions">
-              <span class="keyboard-hint"><kbd>1</kbd>–<kbd>4</kbd> to select · <kbd>Enter</kbd> to continue</span>
-              <button id="submit" class="button button-primary" type="button" disabled>Check answer</button>
-            </div>
-          </section>
-
-          <section id="flashcards" class="quiz-card flashcards-card" aria-labelledby="flashcards-title" hidden>
-            <div class="flashcards-head">
-              <div>
-                <p class="card-kicker">Flashcards</p>
-                <h2 id="flashcards-title">Vocabulary cards</h2>
-              </div>
-              <div class="flashcards-head-badges">
-                <span id="flashcard-known-badge" class="soft-badge flashcard-known-badge" hidden>Known ✓</span>
-                <span id="flashcard-count" class="soft-badge">0 cards</span>
+              <div id="progress" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="bar"></div>
               </div>
             </div>
+            <div class="study-goal">
+              <div class="study-goal-head">
+                <span>Today</span>
+                <strong id="study-goal-text">0 of 10 answers</strong>
+              </div>
+              <div class="goal-track" aria-hidden="true"><div id="study-goal-bar"></div></div>
+              <p id="study-goal-detail">Each submitted answer counts toward the goal.</p>
+            </div>
+          </div>
 
-            <div class="flashcard-stage">
-              <button id="flashcard" class="flashcard" type="button" aria-pressed="false">
-                <span class="flashcard-inner">
-                  <span class="flashcard-face flashcard-front">
-                    <span class="flashcard-kicker">Term</span>
-                    <span id="flashcard-term" class="flashcard-term">—</span>
-                    <span class="flashcard-hint">Tap the card to reveal the definition</span>
-                  </span>
-                  <span class="flashcard-face flashcard-back" aria-hidden="true">
-                    <span class="flashcard-kicker">Definition</span>
-                    <span id="flashcard-definition" class="flashcard-definition">—</span>
-                    <span id="flashcard-back-term" class="flashcard-back-term"></span>
-                  </span>
+          <div id="duel-bar" class="duel-bar" hidden>
+            <span class="duel-side">You <b id="duel-you">0</b></span>
+            <span class="duel-vs">vs</span>
+            <span class="duel-side">Opponent <b id="duel-them">0</b></span>
+            <span id="duel-opponent-progress">First correct answer wins the round.</span>
+          </div>
+
+          <div id="modes" class="segmented" role="group" aria-label="Study mode" hidden>
+            <button id="mode-cards" class="segment" type="button">Flashcards</button>
+            <button id="mode-forward" class="segment active" type="button">Term → definition</button>
+            <button id="mode-reverse" class="segment" type="button">Definition → term</button>
+          </div>
+        </header>
+
+        <section id="quiz" class="quiz-card" aria-label="Current question">
+          <div id="prompt-meta" class="prompt-meta" hidden>
+            <span id="question-badge" class="badge"></span>
+            <button id="hint-btn" class="hint-btn" type="button" hidden>Hint</button>
+          </div>
+          <div id="hint-box" class="hint-box" hidden></div>
+          <p id="term" tabindex="-1"></p>
+          <div id="options" role="group" aria-label="Answer choices"></div>
+          <p id="feedback" aria-live="polite"></p>
+          <div id="quiz-actions">
+            <span class="keyboard-hint"><kbd>1</kbd>–<kbd>4</kbd> select · <kbd>Enter</kbd> check</span>
+            <button id="submit" class="button button-primary" type="button" disabled>Check answer</button>
+          </div>
+        </section>
+
+        <section id="flashcards" class="quiz-card flashcards-card" aria-labelledby="flashcards-title" hidden>
+          <div class="flashcards-head">
+            <div>
+              <h2 id="flashcards-title">Card deck</h2>
+            </div>
+            <div class="flashcards-badges">
+              <span id="flashcard-known-badge" class="soft-badge flashcard-known-badge" hidden>Known</span>
+              <span id="flashcard-count" class="soft-badge">0 cards</span>
+            </div>
+          </div>
+
+          <div class="flashcard-stage">
+            <button id="flashcard" class="flashcard" type="button" aria-pressed="false">
+              <span class="flashcard-inner">
+                <span class="flashcard-face flashcard-front">
+                  <span class="flashcard-kicker">Term</span>
+                  <span id="flashcard-term" class="flashcard-term">—</span>
+                  <span class="flashcard-hint">Tap to reveal the definition</span>
                 </span>
-              </button>
-            </div>
+                <span class="flashcard-face flashcard-back" aria-hidden="true">
+                  <span class="flashcard-kicker">Definition</span>
+                  <span id="flashcard-definition" class="flashcard-definition">—</span>
+                  <span id="flashcard-back-term" class="flashcard-back-term"></span>
+                </span>
+              </span>
+            </button>
+          </div>
 
-            <p id="flashcard-live" class="sr-only" aria-live="polite"></p>
+          <p id="flashcard-live" class="sr-only" aria-live="polite"></p>
 
-            <div class="flashcard-controls">
-              <button id="flashcard-prev" class="button button-secondary" type="button" aria-label="Previous card">←</button>
-              <button id="flashcard-flip" class="button button-secondary flashcard-flip-btn" type="button">Flip card</button>
-              <button id="flashcard-next" class="button button-secondary" type="button" aria-label="Next card">→</button>
-            </div>
+          <div class="flashcard-controls">
+            <button id="flashcard-prev" class="button button-secondary icon-only" type="button" aria-label="Previous card">
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+            </button>
+            <button id="flashcard-flip" class="button button-secondary flashcard-flip-btn" type="button">Flip card</button>
+            <button id="flashcard-next" class="button button-secondary icon-only" type="button" aria-label="Next card">
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+            </button>
+          </div>
 
-            <div class="flashcard-mark-row">
-              <button id="flashcard-again" class="button button-quiet" type="button">Still learning</button>
-              <button id="flashcard-known" class="button button-primary" type="button">Got it</button>
-            </div>
+          <div class="flashcard-mark-row">
+            <button id="flashcard-again" class="button button-quiet" type="button">Still learning</button>
+            <button id="flashcard-known" class="button button-primary" type="button">Got it</button>
+          </div>
 
-            <div class="flashcard-progress">
-              <div class="flashcard-progress-label">
-                <span id="flashcard-known-label">0 of 0 marked known</span>
-                <button id="flashcard-shuffle" class="button button-quiet button-small" type="button">Shuffle</button>
-              </div>
-              <div class="goal-track" aria-hidden="true"><div id="flashcard-known-bar"></div></div>
-              <p id="flashcard-note" class="flashcard-note"></p>
+          <div class="flashcard-progress">
+            <div class="flashcard-progress-label">
+              <span id="flashcard-known-label">0 of 0 marked known</span>
+              <button id="flashcard-shuffle" class="button button-quiet button-small" type="button">Shuffle</button>
             </div>
+            <div class="goal-track" aria-hidden="true"><div id="flashcard-known-bar"></div></div>
+            <p id="flashcard-note" class="flashcard-note"></p>
+          </div>
 
-            <div class="flashcard-footer">
-              <span class="keyboard-hint"><kbd>Space</kbd> flip · <kbd>←</kbd><kbd>→</kbd> move · <kbd>K</kbd> got it · <kbd>R</kbd> review</span>
-              <button id="flashcard-reset" class="button button-quiet button-small" type="button" hidden>Reset known cards</button>
-            </div>
-          </section>
+          <div class="flashcard-footer">
+            <span class="keyboard-hint"><kbd>Space</kbd> flip · <kbd>←</kbd><kbd>→</kbd> move · <kbd>K</kbd> got it · <kbd>R</kbd> review</span>
+            <button id="flashcard-reset" class="button button-quiet button-small" type="button" hidden>Reset known cards</button>
+          </div>
+        </section>
 
-          <section id="game-break" class="quiz-card game-break" aria-labelledby="game-break-title" hidden>
-            <div class="break-heading">
-              <div>
-                <p class="card-kicker">Game break</p>
-                <h2 id="game-break-title">Tic-tac-toe</h2>
-              </div>
-              <span id="break-round" class="soft-badge">Round 1 of 3</span>
+        <section id="game-break" class="quiz-card game-break" aria-labelledby="game-break-title" hidden>
+          <div class="break-heading">
+            <div>
+              <p class="card-kicker">Game break</p>
+              <h2 id="game-break-title">Tic-tac-toe</h2>
             </div>
-            <p id="break-copy" class="break-copy">You are X. Each move has five seconds. Stop whenever you want and continue the quiz.</p>
-            <div class="break-timer-row">
-              <span id="break-turn-label">Your move</span>
-              <strong id="break-timer">5.0s</strong>
-            </div>
-            <div id="break-board" class="break-board" role="grid" aria-label="Tic-tac-toe board">
+            <span id="break-round" class="soft-badge">Round 1 of 3</span>
+          </div>
+          <p id="break-copy" class="break-copy">You’re X, with five seconds per move. Stop whenever you want and go back to the quiz.</p>
+          <div class="break-timer-row">
+            <span id="break-turn-label">Your move</span>
+            <strong id="break-timer">5.0s</strong>
+          </div>
+          <div id="break-board" class="break-board" role="grid" aria-label="Tic-tac-toe board">
+            <div class="break-row" role="row">
               <button class="ttt-cell" type="button" role="gridcell" data-cell="0" aria-label="Top left"></button>
               <button class="ttt-cell" type="button" role="gridcell" data-cell="1" aria-label="Top middle"></button>
               <button class="ttt-cell" type="button" role="gridcell" data-cell="2" aria-label="Top right"></button>
+            </div>
+            <div class="break-row" role="row">
               <button class="ttt-cell" type="button" role="gridcell" data-cell="3" aria-label="Middle left"></button>
               <button class="ttt-cell" type="button" role="gridcell" data-cell="4" aria-label="Center"></button>
               <button class="ttt-cell" type="button" role="gridcell" data-cell="5" aria-label="Middle right"></button>
+            </div>
+            <div class="break-row" role="row">
               <button class="ttt-cell" type="button" role="gridcell" data-cell="6" aria-label="Bottom left"></button>
               <button class="ttt-cell" type="button" role="gridcell" data-cell="7" aria-label="Bottom middle"></button>
               <button class="ttt-cell" type="button" role="gridcell" data-cell="8" aria-label="Bottom right"></button>
             </div>
-            <p id="break-message" class="break-message" aria-live="polite">Make the first move.</p>
-            <div class="break-actions">
-              <button id="skip-break" class="button button-secondary button-large" type="button">Skip game and continue</button>
-              <button id="break-next" class="button button-primary button-large" type="button" hidden>Next round</button>
-            </div>
-          </section>
+          </div>
+          <p id="break-message" class="break-message" aria-live="polite">Make the first move.</p>
+          <div class="break-actions">
+            <button id="skip-break" class="button button-secondary button-large" type="button">Skip game and continue</button>
+            <button id="break-next" class="button button-primary button-large" type="button" hidden>Next round</button>
+          </div>
+        </section>
 
-          <section id="result" class="quiz-card result-card" aria-labelledby="result-heading" hidden>
-            <div class="result-summary">
-              <div id="result-ring" class="result-ring" style="--score: 0deg">
-                <div><strong id="result-percent">0%</strong><span>correct</span></div>
-              </div>
-              <div>
-                <p class="card-kicker">Results</p>
-                <h2 id="result-heading">Quiz complete</h2>
-                <p id="duel-result" class="duel-result" hidden></p>
-                <p id="final"></p>
-                <p id="grade"></p>
-                <p id="best"></p>
-              </div>
+        <section id="result" class="quiz-card result-card" aria-labelledby="result-heading" hidden>
+          <div class="result-summary">
+            <div class="result-figure">
+              <strong id="result-percent">0%</strong>
+              <span>correct</span>
             </div>
-            <div class="review-heading"><h3>Review missed questions</h3><span>Correct answers and explanations are shown below.</span></div>
-            <div id="missed"></div>
-            <div id="result-actions">
-              <button id="retry-missed" class="button button-secondary" type="button">Retry missed</button>
-              <button id="restart" class="button button-primary" type="button">Practice again</button>
-              <button id="result-home" class="button button-quiet" type="button">Back to library</button>
+            <div class="result-copy">
+              <p class="card-kicker">Result</p>
+              <h2 id="result-heading" tabindex="-1">Round complete</h2>
+              <p id="duel-result" class="duel-result" hidden></p>
+              <p id="final"></p>
+              <p id="grade"></p>
+              <p id="best"></p>
             </div>
-          </section>
-        </div>
+          </div>
+          <div class="review-heading">
+            <h3>Missed questions</h3>
+            <span>Correct answers and explanations</span>
+          </div>
+          <div id="missed"></div>
+          <div id="result-actions">
+            <button id="retry-missed" class="button button-secondary" type="button">Retry missed</button>
+            <button id="restart" class="button button-primary" type="button">Practice again</button>
+            <button id="result-home" class="button button-quiet" type="button">Back to library</button>
+          </div>
+        </section>
 
-        <aside class="study-sidebar" aria-label="Session information">
-          <div class="sidebar-card mini-goal-card">
-            <div class="sidebar-card-heading"><span class="sidebar-index" aria-hidden="true">01</span><h2>Today’s goal</h2></div>
-            <strong id="study-goal-text">0 of 10 answers</strong>
-            <div class="goal-track" aria-hidden="true"><div id="study-goal-bar"></div></div>
-            <p id="study-goal-detail">Each submitted answer counts toward the goal.</p>
+        <details class="shortcuts">
+          <summary>Keyboard shortcuts</summary>
+          <div class="shortcut-columns">
+            <div id="quiz-shortcuts" class="shortcut-grid">
+              <div><kbd>1</kbd>–<kbd>4</kbd><span>Select an answer</span></div>
+              <div><kbd>Enter</kbd><span>Check or continue</span></div>
+              <div><kbd>Esc</kbd><span>Close a dialog</span></div>
+            </div>
+            <div id="flashcard-shortcuts" class="shortcut-grid" hidden>
+              <div><kbd>Space</kbd><span>Flip the card</span></div>
+              <div><kbd>←</kbd><kbd>→</kbd><span>Previous or next card</span></div>
+              <div><kbd>K</kbd><span>Mark the card known</span></div>
+              <div><kbd>R</kbd><span>Keep the card in review</span></div>
+            </div>
           </div>
-          <div class="sidebar-card study-tip-card">
-            <div class="sidebar-card-heading"><span class="sidebar-index" aria-hidden="true">02</span><h2>Study tip</h2></div>
-            <p id="study-tip-text">Try to answer before reading the choices. Check the explanation after each answer.</p>
-          </div>
-          <div id="quiz-shortcuts" class="sidebar-card shortcut-card">
-            <div><kbd>1</kbd>–<kbd>4</kbd><span>Select an answer</span></div>
-            <div><kbd>Enter</kbd><span>Check or continue</span></div>
-            <div><kbd>Esc</kbd><span>Close the arcade</span></div>
-          </div>
-          <div id="flashcard-shortcuts" class="sidebar-card shortcut-card" hidden>
-            <div><kbd>Space</kbd><span>Flip the card</span></div>
-            <div><kbd>←</kbd><kbd>→</kbd><span>Previous or next card</span></div>
-            <div><kbd>K</kbd><span>Mark the card known</span></div>
-            <div><kbd>R</kbd><span>Keep the card in review</span></div>
-          </div>
-        </aside>
+        </details>
       </div>
     </section>
 
-    <footer class="watermark">
-      <span>Made by</span>
-      <a href="https://github.com/InSynchronous" target="_blank" rel="noopener noreferrer" aria-label="Follow InSynchronous on GitHub">
-        <svg height="14" width="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-        <span>InSynchronous</span>
-      </a>
-      <span class="footer-divider">·</span>
-      <a href="https://www.linkedin.com/in/ahsan-ahmed-646664371/" target="_blank" rel="noopener noreferrer" aria-label="Connect on LinkedIn">LinkedIn</a>
-      <span class="footer-note">Progress stays on this device.</span>
-    </footer>
   </main>
+
+  <footer class="watermark container">
+    <span>Built by</span>
+    <a href="https://github.com/InSynchronous" target="_blank" rel="noopener noreferrer">
+      <svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg>
+      InSynchronous
+    </a>
+    <span class="footer-divider" aria-hidden="true">·</span>
+    <a href="https://www.linkedin.com/in/ahsan-ahmed-646664371/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    <span class="footer-note">Progress stays in this browser.</span>
+  </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <section id="duel" hidden>
     <div id="duel-card" role="dialog" aria-modal="true" aria-labelledby="duel-title">
-      <div id="duel-head">
-        <div><p class="card-kicker">WebRTC match</p><h2 id="duel-title">1v1</h2></div>
-        <button id="duel-close" class="icon-button" type="button" aria-label="Close 1v1">✕</button>
+      <div class="dialog-head">
+        <div>
+          <p class="card-kicker">Head to head</p>
+          <h2 id="duel-title">1v1</h2>
+        </div>
+        <button id="duel-close" class="icon-button" type="button" aria-label="Close 1v1">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
       </div>
-      <p class="duel-copy">Create a room in this tab, then join from another tab or device with the room code. Both players answer the same quiz.</p>
+      <p class="dialog-copy">Create a room, then join from another tab or device with the room code. Both players get the same set.</p>
 
       <div class="duel-create-row">
         <button id="duel-create" class="button button-primary" type="button">Create room</button>
@@ -416,8 +456,8 @@
 
       <div class="duel-join-row">
         <label for="duel-code">Join a room</label>
-        <div>
-          <input id="duel-code" type="text" maxlength="5" autocomplete="off" spellcheck="false" placeholder="ROOM CODE">
+        <div class="inline-form">
+          <input id="duel-code" class="text-input" type="text" maxlength="5" autocomplete="off" spellcheck="false" placeholder="ROOM CODE">
           <button id="duel-join" class="button button-secondary" type="button">Join</button>
         </div>
       </div>
@@ -429,34 +469,45 @@
           <button id="duel-copy" class="button button-quiet button-small" type="button">Copy</button>
         </div>
         <p id="duel-status" class="duel-status" role="status">Setting up…</p>
-        <div id="duel-host-controls" hidden>
-          <label for="duel-quiz-select">Quiz</label>
-          <select id="duel-quiz-select"></select>
+        <div id="duel-host-controls" class="host-controls" hidden>
+          <label for="duel-quiz-select">Set</label>
+          <span class="select-wrap select-wrap-block">
+            <select id="duel-quiz-select" class="select"></select>
+            <svg class="select-arrow icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+          </span>
           <button id="duel-start" class="button button-primary" type="button" disabled>Start match</button>
         </div>
       </div>
 
-      <p id="duel-error" class="duel-error" role="alert" hidden></p>
-      <p class="duel-note">The room code is used for the WebRTC handshake. Quiz answers travel directly between the two browsers.</p>
+      <p id="duel-error" class="form-error" role="alert" hidden></p>
+      <p class="dialog-note">The room code handles the WebRTC handshake. Answers travel directly between the two browsers.</p>
     </div>
   </section>
 
   <section id="online-panel" hidden>
     <div id="online-card" role="dialog" aria-modal="true" aria-labelledby="online-title">
-      <div id="online-head">
-        <div><p class="card-kicker">Live now</p><h2 id="online-title">Who’s online</h2></div>
-        <button id="online-close" class="icon-button" type="button" aria-label="Close online players">✕</button>
+      <div class="dialog-head">
+        <div>
+          <p class="card-kicker">Live now</p>
+          <h2 id="online-title">Who’s online</h2>
+        </div>
+        <button id="online-close" class="icon-button" type="button" aria-label="Close online players">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
       </div>
 
-      <label class="online-name-label" for="online-name">Screen name</label>
+      <label class="field-label" for="online-name">Screen name</label>
       <div class="online-name-row">
-        <input id="online-name" type="text" maxlength="20" autocomplete="nickname" spellcheck="false">
+        <input id="online-name" class="text-input" type="text" maxlength="20" autocomplete="nickname" spellcheck="false">
         <button id="online-save-name" class="button button-secondary" type="button">Save</button>
       </div>
 
       <div class="online-challenge-settings">
-        <label for="online-quiz-select">Quiz for a challenge</label>
-        <select id="online-quiz-select"></select>
+        <label class="field-label" for="online-quiz-select">Set for a challenge</label>
+        <span class="select-wrap select-wrap-block">
+          <select id="online-quiz-select" class="select"></select>
+          <svg class="select-arrow icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+        </span>
       </div>
 
       <div class="online-join-row">
@@ -486,92 +537,104 @@
       </div>
 
       <p id="online-status" class="online-status" role="status"></p>
-      <p class="duel-note">Challenges are first-correct-answer races. Names and presence IDs are visible to other people with this page open. Quiz answers travel over the duel connection.</p>
+      <p class="dialog-note">Challenges are first-correct-answer races. Names and presence IDs are visible to other people with this page open.</p>
     </div>
   </section>
 
   <section id="shop" hidden>
-    <div id="shop-card" role="dialog" aria-modal="true" aria-label="Arcade">
-      <div id="shop-head">
-        <div><p class="card-kicker">Just for fun</p><h2>🕹️ Arcade</h2></div>
-        <span id="shop-coins">🪙 0</span>
-        <button id="shop-close" class="icon-button" type="button" aria-label="Close arcade">✕</button>
+    <div id="shop-card" role="dialog" aria-modal="true" aria-labelledby="arcade-title" tabindex="-1">
+      <div class="dialog-head">
+        <div>
+          <p class="card-kicker">Break room</p>
+          <h2 id="arcade-title">Arcade</h2>
+        </div>
+        <span id="shop-coins" class="coin-count">0 coins</span>
+        <button id="shop-close" class="icon-button" type="button" aria-label="Close arcade">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
       </div>
 
-      <div class="shop-item">
-        <h3>🃏 Blackjack</h3>
-        <p class="shop-sub">Beat the dealer to win coins · Blackjack pays 3:2</p>
-        <div id="bj-table">
-          <p id="bj-msg" aria-live="polite">Place a bet to start.</p>
-          <div id="bj-hands">
-            <div class="bj-hand">
-              <span class="bj-label">Dealer <b id="bj-dealer-val"></b></span>
-              <div id="bj-dealer" class="bj-cards"></div>
-            </div>
-            <div class="bj-hand">
-              <span class="bj-label">You <b id="bj-player-val"></b></span>
-              <div id="bj-player" class="bj-cards"></div>
-            </div>
+      <div class="arcade-grid">
+        <section class="shop-item" aria-labelledby="bj-title">
+          <div class="shop-item-head">
+            <h3 id="bj-title">Blackjack</h3>
+            <span class="shop-sub">Blackjack pays 3:2</span>
           </div>
-          <div id="bj-bet-row">
-            <span id="bj-bet-label">Bet: 🪙 <b id="bj-bet">10</b></span>
-            <div id="bj-chips" role="group" aria-label="Bet amount">
-              <button type="button" data-bet="10">10</button>
-              <button type="button" data-bet="25">25</button>
-              <button type="button" data-bet="50">50</button>
-              <button type="button" data-bet="100">100</button>
-              <button type="button" id="bj-max">MAX</button>
+          <div id="bj-table">
+            <p id="bj-msg" aria-live="polite">Place a bet to start.</p>
+            <div id="bj-hands">
+              <div class="bj-hand">
+                <span class="bj-label">Dealer <b id="bj-dealer-val"></b></span>
+                <div id="bj-dealer" class="bj-cards"></div>
+              </div>
+              <div class="bj-hand">
+                <span class="bj-label">You <b id="bj-player-val"></b></span>
+                <div id="bj-player" class="bj-cards"></div>
+              </div>
             </div>
+            <div id="bj-bet-row" class="bet-row">
+              <span class="bet-label">Bet <b id="bj-bet">10</b> coins</span>
+              <div id="bj-chips" class="chips" role="group" aria-label="Bet amount">
+                <button type="button" data-bet="10">10</button>
+                <button type="button" data-bet="25">25</button>
+                <button type="button" data-bet="50">50</button>
+                <button type="button" data-bet="100">100</button>
+                <button type="button" id="bj-max">Max</button>
+              </div>
+            </div>
+            <div id="bj-actions" class="game-actions">
+              <button id="bj-deal" class="button button-primary" type="button">Deal</button>
+              <button id="bj-hit" class="button button-secondary" type="button" disabled>Hit</button>
+              <button id="bj-stand" class="button button-secondary" type="button" disabled>Stand</button>
+            </div>
+            <button id="bj-free" class="free-coins" type="button" hidden>Out of coins? Take 25</button>
           </div>
-          <div id="bj-actions">
-            <button id="bj-deal" type="button">Deal</button>
-            <button id="bj-hit" type="button" disabled>Hit</button>
-            <button id="bj-stand" type="button" disabled>Stand</button>
-          </div>
-          <button id="bj-free" type="button" hidden>Out of coins? Claim +25 free</button>
-        </div>
-      </div>
+        </section>
 
-      <div class="shop-item ro">
-        <h3>🎡 Roulette</h3>
-        <p class="shop-sub">Red / Black pays 1:1 · Green pays 14x</p>
-        <div id="ro-table">
-          <p id="ro-msg" aria-live="polite">Pick a color and spin.</p>
-          <div id="ro-stage">
-            <div id="ro-wheel-wrap" aria-hidden="true">
-              <div id="ro-wheel"></div>
-              <div id="ro-pointer"></div>
+        <section class="shop-item" aria-labelledby="ro-title">
+          <div class="shop-item-head">
+            <h3 id="ro-title">Roulette</h3>
+            <span class="shop-sub">Red or black pays 1:1 · green pays 14:1</span>
+          </div>
+          <div id="ro-table">
+            <p id="ro-msg" aria-live="polite">Pick a color and spin.</p>
+            <div id="ro-stage">
+              <div id="ro-wheel-wrap" aria-hidden="true">
+                <div id="ro-wheel"></div>
+                <div id="ro-pointer"></div>
+              </div>
+              <p id="ro-result"><span id="ro-dot"></span><b id="ro-label">—</b></p>
             </div>
-            <p id="ro-result"><span id="ro-dot"></span><b id="ro-label">—</b></p>
-          </div>
-          <div id="ro-colors" role="group" aria-label="Bet color">
-            <button type="button" id="ro-red" class="ro-color red active" aria-pressed="true">🔴 Red <small>1:1</small></button>
-            <button type="button" id="ro-black" class="ro-color black" aria-pressed="false">⚫ Black <small>1:1</small></button>
-            <button type="button" id="ro-green" class="ro-color green" aria-pressed="false">🟢 Green <small>14x</small></button>
-          </div>
-          <div id="ro-bet-row">
-            <span id="ro-bet-label">Bet: 🪙 <b id="ro-bet">10</b></span>
-            <div id="ro-chips" role="group" aria-label="Bet amount">
-              <button type="button" data-bet="10">10</button>
-              <button type="button" data-bet="25">25</button>
-              <button type="button" data-bet="50">50</button>
-              <button type="button" data-bet="100">100</button>
-              <button type="button" id="ro-max">MAX</button>
+            <div id="ro-colors" class="color-bets" role="group" aria-label="Bet color">
+              <button type="button" id="ro-red" class="ro-color red active" aria-pressed="true"><span class="color-dot red" aria-hidden="true"></span>Red <small>1:1</small></button>
+              <button type="button" id="ro-black" class="ro-color black" aria-pressed="false"><span class="color-dot black" aria-hidden="true"></span>Black <small>1:1</small></button>
+              <button type="button" id="ro-green" class="ro-color green" aria-pressed="false"><span class="color-dot green" aria-hidden="true"></span>Green <small>14:1</small></button>
             </div>
+            <div id="ro-bet-row" class="bet-row">
+              <span class="bet-label">Bet <b id="ro-bet">10</b> coins</span>
+              <div id="ro-chips" class="chips" role="group" aria-label="Bet amount">
+                <button type="button" data-bet="10">10</button>
+                <button type="button" data-bet="25">25</button>
+                <button type="button" data-bet="50">50</button>
+                <button type="button" data-bet="100">100</button>
+                <button type="button" id="ro-max">Max</button>
+              </div>
+            </div>
+            <div id="ro-actions" class="game-actions"><button id="ro-spin" class="button button-primary" type="button">Spin</button></div>
+            <button id="ro-free" class="free-coins" type="button" hidden>Out of coins? Take 25</button>
           </div>
-          <div id="ro-actions"><button id="ro-spin" type="button">Spin</button></div>
-          <button id="ro-free" type="button" hidden>Out of coins? Claim +25 free</button>
-        </div>
+        </section>
       </div>
+      <p class="dialog-note">Arcade coins come from correct answers and stay in this browser. Nothing in the quiz depends on them.</p>
     </div>
   </section>
 
-  <script src="cards.js?v=20261213-2"></script>
-  <script src="quizzes.js?v=20261213-2"></script>
-  <script src="christmas-carol.js?v=20261213-2"></script>
-  <script src="quiz.js?v=20261213-2"></script>
+  <script src="cards.js?v=20261213-3"></script>
+  <script src="quizzes.js?v=20261213-3"></script>
+  <script src="christmas-carol.js?v=20261213-3"></script>
+  <script src="quiz.js?v=20261213-3"></script>
   <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
   <script src="https://cdn.pubnub.com/sdk/javascript/pubnub.9.4.0.min.js"></script>
-  <script src="online.js?v=20261213-2"></script>
+  <script src="online.js?v=20261213-3"></script>
 </body>
 </html>

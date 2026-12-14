@@ -43,6 +43,12 @@
     if (presenceCountEl) presenceCountEl.textContent = presenceAvailable ? String(players.size) : "—";
     presenceEl?.classList.toggle("unavailable", !presenceAvailable);
     presenceEl?.setAttribute(
+      "aria-label",
+      presenceAvailable
+        ? `${players.size} online. Open the player list.`
+        : "— online. Player list unavailable. Open for details."
+    );
+    presenceEl?.setAttribute(
       "title",
       presenceAvailable
         ? `${players.size} ${players.size === 1 ? "player" : "players"} online now`
@@ -189,8 +195,26 @@
     duelErrorEl.hidden = !text;
   }
 
+  let dialogReturnFocus = null;
+
+  function rememberDialogFocus() {
+    const active = document.activeElement;
+    if (active && active !== document.body && !active.closest("#duel, #online-panel")) {
+      dialogReturnFocus = active;
+    }
+  }
+
+  function restoreDialogFocus() {
+    const target = dialogReturnFocus;
+    dialogReturnFocus = null;
+    if (target && document.contains(target)) target.focus({ preventScroll: true });
+  }
+
   function openDuel() {
     if (!duelEl) return;
+    rememberDialogFocus();
+    const shop = document.getElementById("shop");
+    if (shop) shop.hidden = true;
     duelEl.hidden = false;
     setError("");
     populateQuizSelect(duelQuizSelect);
@@ -199,10 +223,14 @@
 
   function closeDuel() {
     if (duelEl) duelEl.hidden = true;
+    restoreDialogFocus();
   }
 
   function openOnlinePanel() {
     if (!onlineEl) return;
+    rememberDialogFocus();
+    const shop = document.getElementById("shop");
+    if (shop) shop.hidden = true;
     onlineEl.hidden = false;
     if (onlineNameInput) onlineNameInput.value = myName;
     populateQuizSelect(onlineQuizSelect);
@@ -212,6 +240,7 @@
 
   function closeOnlinePanel() {
     if (onlineEl) onlineEl.hidden = true;
+    restoreDialogFocus();
   }
 
   function updatePartyCode() {

@@ -6,7 +6,7 @@ This redesign treats “addictive” as **easy to start, satisfying to continue,
 
 ### 1. Reduce the effort required to start
 
-- Offer a prominent **Quick 10** action alongside full quiz selection.
+- Offer a prominent **Quick play** action alongside full set selection.
 - Keep each action specific: “Start,” “Practice again,” and “Check answer.”
 - Avoid accounts, setup steps, and modals before the first question.
 - Use clear quiz cards with question count and estimated duration so users can choose a session that fits their available time.
@@ -67,7 +67,7 @@ Sources: [WCAG target size](https://www.w3.org/WAI/WCAG22/Understanding/target-s
 3. **No false progress.** Daily counts increase only after an answer is submitted, not when a page opens.
 4. **No forced continuation.** After a daily goal, the UI says continuing is optional.
 5. **No punitive copy.** Missed answers and missed days receive recovery-oriented language.
-6. **Responsive by default.** Cards collapse from three columns to one; quiz actions remain reachable on mobile.
+6. **Responsive by default.** Lists stay readable from 320px up; quiz actions remain reachable on mobile.
 7. **Static-site compatible.** All progress is local to the browser and all routing uses URL hashes, so GitHub Pages needs no server logic.
 
 ## What to measure later

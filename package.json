@@ -1,0 +1,17 @@
+{
+  "name": "quizletbutfree",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static study sets for Farewell to Manzanar, A Christmas Carol, and Odyssey vocabulary.",
+  "scripts": {
+    "serve": "python3 -m http.server 4173",
+    "test": "node tests/data.test.mjs && node tests/ui.test.mjs",
+    "test:data": "node tests/data.test.mjs",
+    "test:ui": "node tests/ui.test.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright-core": "1.66.0"
+  }
+}
