@@ -131,18 +131,18 @@ try {
   await page.waitForTimeout(700);
 
   assert.equal(await page.locator(".set-group").count(), 4);
-  assert.equal(await page.locator(".set-row").count(), 23);
-  assert.equal(await page.locator("#library-count").textContent(), "23 of 23 sets");
+  assert.equal(await page.locator(".set-row").count(), 25);
+  assert.equal(await page.locator("#library-count").textContent(), "25 of 25 sets");
   assert.equal(await page.locator(".front-hero").isVisible(), true);
   assert.match(await page.locator("#home-title").textContent(), /English IA/);
   assert.equal(await page.locator(".front-preview").isVisible(), true);
   assert.equal(await page.locator("#start-grammar-cta").isVisible(), true);
   assert.equal(await page.locator("#browse-quizzes").isVisible(), true);
-  assert.match(await page.locator(".front-footnote").textContent(), /9 grammar skills/);
+  assert.match(await page.locator(".front-footnote").textContent(), /9 grammar skills and 16 quiz sets/);
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "light");
   assert.equal(await page.evaluate(() => document.documentElement.style.colorScheme), "light");
   await checkA11y("home");
-  pass("library renders 23 sets in 4 groups");
+  pass("library renders 25 sets in 4 groups");
 
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("skip-link")), true);
@@ -266,20 +266,22 @@ try {
   assert.equal(await page.locator(".set-group").count(), 1);
   assert.equal(await page.locator(".set-group-title").textContent(), "Grammar");
   await page.click('[data-filter="A Christmas Carol"]');
-  assert.equal(await page.locator(".set-row").count(), 7);
+  assert.equal(await page.locator(".set-row").count(), 8);
+  assert.equal(await page.locator('.set-row[data-quiz-id="christmas-carol-vocab-blanks"]').count(), 1);
   await page.click('[data-filter="Farewell to Manzanar"]');
   assert.equal(await page.locator(".set-row").count(), 6);
   await page.click('[data-filter="The Odyssey"]');
-  assert.equal(await page.locator(".set-row").count(), 1);
+  assert.equal(await page.locator(".set-row").count(), 2);
+  assert.equal(await page.locator('.set-row[data-quiz-id="odyssey-vocab-blanks"]').count(), 1);
   await page.click('[data-filter="all"]');
-  assert.equal(await page.locator(".set-row").count(), 23);
+  assert.equal(await page.locator(".set-row").count(), 25);
   await page.fill("#quiz-search", "relative");
   assert.equal(await page.locator(".set-row").count(), 1);
   assert.match(await page.locator(".set-group-title").textContent(), /^Grammar$/);
   await page.fill("#quiz-search", "zzzz");
   assert.equal(await page.locator("#library-empty").isVisible(), true);
   await page.click("#clear-filters");
-  assert.equal(await page.locator(".set-row").count(), 23);
+  assert.equal(await page.locator(".set-row").count(), 25);
   await page.locator(".set-row", { hasText: "Stave 1" }).locator(".set-title").click();
   await page.waitForTimeout(250);
   assert.equal(await page.locator("#study-view").isVisible(), true);
@@ -583,7 +585,7 @@ try {
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(250);
   assert.equal(await page.locator("#home-view").isVisible(), true);
-  assert.equal(await page.locator(".set-row").count(), 23);
+  assert.equal(await page.locator(".set-row").count(), 25);
   await page.evaluate(() => localStorage.removeItem("quizzy-activity-v1"));
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForTimeout(300);
@@ -769,7 +771,7 @@ try {
 
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(250);
-  await page.locator(".set-row", { hasText: "Vocabulary" }).first().locator(".set-start").click();
+  await page.locator('.set-row[data-quiz-id="christmas-carol-vocab"] .set-start').click();
   await page.waitForTimeout(250);
   assert.equal(await page.locator("#flashcards").isVisible(), true);
   await checkA11y("flashcards");
@@ -779,7 +781,7 @@ try {
   assert.match(await page.locator("#flashcard-known-label").textContent(), /1 of 30/);
   await page.click("#back-to-library");
   await page.waitForTimeout(200);
-  const vocabRow = page.locator(".set-row", { hasText: "Vocabulary" }).first();
+  const vocabRow = page.locator('.set-row[data-quiz-id="christmas-carol-vocab"]');
   assert.equal(await vocabRow.locator(".set-start").textContent(), "Review");
   assert.match(await vocabRow.locator(".set-start").getAttribute("aria-label"), /^Review cards:/);
   await checkA11y("home with known cards");
@@ -795,6 +797,7 @@ try {
   assert.match(await page.locator("#flashcard-known-label").textContent(), /0 of 30/);
   pass("flashcards flip, mark, navigate, shuffle, reset");
 
+  assert.equal(await page.locator("#mode-blank").count(), 0);
   await page.click("#mode-forward");
   await page.waitForTimeout(200);
   assert.equal(await page.locator("#quiz").isVisible(), true);
@@ -803,50 +806,47 @@ try {
   await page.waitForTimeout(200);
   assert.equal(await page.locator("#quiz").isVisible(), true);
   assert.equal(await page.locator(".option-btn").count(), 4);
-  await page.click("#mode-blank");
-  await page.waitForTimeout(200);
-  assert.equal(await page.locator("#quiz").isVisible(), true);
-  assert.equal(await page.locator("#mode-blank").getAttribute("aria-pressed"), "true");
-  assert.equal(await page.locator(".option-btn").count(), 4);
-  const firstFillPrompt = (await page.locator("#term").textContent()).trim();
-  assert.match(firstFillPrompt, /_____/);
-  const fillQuestion = await page.evaluate(() => {
-    const deck = window.QUIZZES["christmas-carol-vocab"];
-    const prompt = document.getElementById("term").textContent.trim();
-    const card = deck.cards.find((item) => item.sentence === prompt);
-    return card ? { term: card.term, terms: deck.cards.map((item) => item.term.toLowerCase()) } : null;
-  });
-  assert.ok(fillQuestion, "fill-in-the-blank sentence should come from the vocabulary deck");
-  const fillOptions = await page.locator(".option-btn .option-text").allTextContents();
-  const fillCorrectIndex = fillOptions.findIndex((text) => text.trim().toLowerCase() === fillQuestion.term);
-  assert.ok(fillCorrectIndex >= 0, "correct vocabulary word should be an option");
-  fillOptions.forEach((text) => assert.ok(fillQuestion.terms.includes(text.trim().toLowerCase())));
-  await page.locator(".option-btn").nth(fillCorrectIndex).click();
-  await page.click("#submit");
-  await page.waitForTimeout(120);
-  assert.match(await page.locator("#feedback").textContent(), /^Correct/);
-  await page.waitForFunction((previous) => document.getElementById("term").textContent.trim() !== previous, firstFillPrompt, { timeout: 3000 });
-  const fillWrongQuestion = await page.evaluate(() => {
-    const deck = window.QUIZZES["christmas-carol-vocab"];
-    const prompt = document.getElementById("term").textContent.trim();
-    const card = deck.cards.find((item) => item.sentence === prompt);
-    return card ? { term: card.term } : null;
-  });
-  assert.ok(fillWrongQuestion);
-  const nextFillOptions = await page.locator(".option-btn .option-text").allTextContents();
-  const fillWrongIndex = nextFillOptions.findIndex((text) => text.trim().toLowerCase() !== fillWrongQuestion.term);
-  await page.locator(".option-btn").nth(fillWrongIndex).click();
-  await page.click("#submit");
-  await page.waitForTimeout(120);
-  assert.match(await page.locator("#feedback").textContent(), /^Not quite\./);
-  assert.match(await page.locator("#feedback").textContent(), new RegExp(fillWrongQuestion.term, "i"));
-  assert.equal(await page.locator("#submit").textContent(), "Next question");
-  await checkA11y("fill in the blank");
   await page.click("#mode-cards");
   await page.waitForTimeout(200);
   assert.equal(await page.locator("#flashcards").isVisible(), true);
   assert.equal(await page.locator("#mode-cards").getAttribute("aria-pressed"), "true");
-  pass("flashcard deck switches between review, forward, reverse, and fill-in-the-blank modes");
+  pass("flashcard deck switches between review, forward, and reverse modes");
+
+  for (const { quizId, deckId } of [
+    { quizId: "christmas-carol-vocab-blanks", deckId: "christmas-carol-vocab" },
+    { quizId: "odyssey-vocab-blanks", deckId: "odyssey" }
+  ]) {
+    await page.goto(BASE, { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(250);
+    await page.locator(`.set-row[data-quiz-id="${quizId}"] .set-start`).click();
+    await page.waitForTimeout(250);
+    assert.equal(await page.locator("#quiz").isVisible(), true);
+    assert.equal(await page.locator("#flashcards").isVisible(), false);
+    assert.match(await page.locator("#quiz-title").textContent(), /Fill in the Blank/);
+    const fillPrompt = (await page.locator("#term").textContent()).trim();
+    assert.match(fillPrompt, /_____/);
+    const fillData = await page.evaluate(({ quizId: id, deckId: deck }) => {
+      const set = window.QUIZZES[id];
+      const prompt = document.getElementById("term").textContent.trim();
+      const question = set.questions.find((item) => item.question === prompt);
+      const cards = window.QUIZZES[deck].cards;
+      return question ? {
+        correct: question.answerOptions.filter((option) => option.isCorrect).map((option) => option.text),
+        terms: cards.map((card) => card.term.toLowerCase())
+      } : null;
+    }, { quizId, deckId });
+    assert.ok(fillData, `${quizId} sentence should come from the separate fill-in-the-blank set`);
+    const fillOptions = await page.locator(".option-btn .option-text").allTextContents();
+    const fillCorrectIndex = fillOptions.findIndex((text) => fillData.correct.includes(text.trim()));
+    assert.ok(fillCorrectIndex >= 0, "correct vocabulary word should be an option");
+    fillOptions.forEach((text) => assert.ok(fillData.terms.includes(text.trim().toLowerCase())));
+    await page.locator(".option-btn").nth(fillCorrectIndex).click();
+    await page.click("#submit");
+    await page.waitForTimeout(100);
+    assert.match(await page.locator("#feedback").textContent(), /^Correct/);
+  }
+  await checkA11y("fill in the blank set");
+  pass("fill-in-the-blank vocabulary sets run as separate multiple-choice sets");
 
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(250);
@@ -1024,7 +1024,7 @@ try {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(250);
-  await page.locator(".set-row", { hasText: "Vocabulary" }).first().locator(".set-start").click();
+  await page.locator('.set-row[data-quiz-id="christmas-carol-vocab"] .set-start').click();
   await page.waitForTimeout(250);
   assert.equal(await page.locator("#flashcards").isVisible(), true);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0);

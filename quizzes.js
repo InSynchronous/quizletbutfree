@@ -7443,4 +7443,6 @@ const QUIZZES = {
   }
 };
 
+if (typeof ODYSSEY_VOCAB_BLANKS !== "undefined") QUIZZES["odyssey-vocab-blanks"] = ODYSSEY_VOCAB_BLANKS;
+
 if (typeof window !== "undefined") { window.QUIZZES = QUIZZES; }
