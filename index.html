@@ -508,17 +508,34 @@
         </section>
 
         <section id="result" class="quiz-card result-card" aria-labelledby="result-heading" hidden>
-          <div class="result-summary">
-            <div class="result-figure">
-              <strong id="result-percent">0%</strong>
-              <span>correct</span>
+          <div class="result-hero">
+            <div class="result-mastery">
+              <div id="result-ring" class="mastery-ring" role="progressbar" aria-label="Mastery" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="mastery-ring-inner">
+                  <strong id="result-percent">0%</strong>
+                  <span class="mastery-label">Mastery</span>
+                </div>
+              </div>
+              <p id="result-mastery-detail" class="result-mastery-detail">0 of 0 correct</p>
             </div>
             <div class="result-copy">
               <p class="card-kicker">Result</p>
               <h2 id="result-heading" tabindex="-1">Round complete</h2>
               <p id="duel-result" class="duel-result" hidden></p>
-              <p id="final"></p>
               <p id="grade"></p>
+              <div class="result-metrics" aria-label="Score summary">
+                <div class="result-metric is-best">
+                  <span class="result-metric-label">Best score</span>
+                  <strong id="result-best">—</strong>
+                  <span id="result-best-detail" class="result-metric-detail">Saved on this device</span>
+                </div>
+                <div class="result-metric">
+                  <span class="result-metric-label">Last score</span>
+                  <strong id="result-last">0%</strong>
+                  <span id="result-last-detail" class="result-metric-detail">Most recent attempt</span>
+                </div>
+              </div>
+              <p id="final"></p>
               <p id="best"></p>
             </div>
           </div>

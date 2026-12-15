@@ -72,6 +72,13 @@ const resultSection = document.getElementById("result");
 const finalEl = document.getElementById("final");
 const gradeEl = document.getElementById("grade");
 const bestEl = document.getElementById("best");
+const resultRingEl = document.getElementById("result-ring");
+const resultPercentEl = document.getElementById("result-percent");
+const resultMasteryDetailEl = document.getElementById("result-mastery-detail");
+const resultBestEl = document.getElementById("result-best");
+const resultBestDetailEl = document.getElementById("result-best-detail");
+const resultLastEl = document.getElementById("result-last");
+const resultLastDetailEl = document.getElementById("result-last-detail");
 const missedEl = document.getElementById("missed");
 const restartBtn = document.getElementById("restart");
 const retryMissedBtn = document.getElementById("retry-missed");
@@ -2309,29 +2316,57 @@ function showResult() {
   resultSection.hidden = false;
   barEl.style.width = "100%";
   if (progressEl) progressEl.setAttribute("aria-valuenow", "100");
-  const pct = order.length ? Math.round((score / order.length) * 100) : 0;
-  const resultRing = document.getElementById("result-ring");
-  const resultPercent = document.getElementById("result-percent");
+  const total = order.length;
+  const pct = total ? Math.round((score / total) * 100) : 0;
   const resultHeading = document.getElementById("result-heading");
-  if (resultRing) resultRing.style.setProperty("--score", `${pct * 3.6}deg`);
-  if (resultPercent) resultPercent.textContent = `${pct}%`;
+  if (resultRingEl) {
+    resultRingEl.style.setProperty("--score", `${pct * 3.6}deg`);
+    resultRingEl.setAttribute("aria-valuenow", String(pct));
+  }
+  if (resultPercentEl) resultPercentEl.textContent = `${pct}%`;
+  if (resultMasteryDetailEl) {
+    resultMasteryDetailEl.textContent = total
+      ? `${score} of ${total} correct`
+      : "No questions answered";
+  }
+  if (resultLastEl) resultLastEl.textContent = `${pct}%`;
+  if (resultLastDetailEl) resultLastDetailEl.textContent = "Most recent attempt";
   if (resultHeading) resultHeading.textContent = pct === 100 ? "Clean sweep" : "Round complete";
-  finalEl.textContent = `${score} of ${order.length} correct · best streak ${maxStreak} · ${coinsEarnedRun} coins earned`;
+  finalEl.textContent = `${score} of ${total} correct · best streak ${maxStreak} · ${coinsEarnedRun} coins earned`;
   gradeEl.textContent = getGrade(pct);
 
   if (sessionMeta.bestKey) {
     try {
       const key = `quiz-best-${sessionMeta.bestKey}`;
+      const previousBestPct = getBestPercent(sessionMeta.bestKey, total);
+      const hadBest = hasQuizResult(sessionMeta.bestKey);
       const prev = Number(localStorage.getItem(key) || 0);
       const best = Math.max(prev, score);
-      const bestPct = Math.max(getBestPercent(sessionMeta.bestKey, order.length), pct);
+      const bestPct = Math.max(previousBestPct, pct);
+      const isNewBest = !hadBest || pct > previousBestPct;
       localStorage.setItem(key, String(best));
       localStorage.setItem(`quiz-best-pct-${sessionMeta.bestKey}`, String(bestPct));
+      localStorage.setItem(`quiz-last-${sessionMeta.bestKey}`, String(score));
+      localStorage.setItem(`quiz-last-pct-${sessionMeta.bestKey}`, String(pct));
+      if (resultBestEl) resultBestEl.textContent = `${bestPct}%`;
+      if (resultBestDetailEl) {
+        resultBestDetailEl.textContent = isNewBest
+          ? "New best · saved on this device"
+          : pct === bestPct
+            ? "Matched your best"
+            : "Saved on this device";
+      }
       bestEl.textContent = `Personal best ${bestPct}% · saved in this browser`;
     } catch (_) {
+      if (resultBestEl) resultBestEl.textContent = `${pct}%`;
+      if (resultBestDetailEl) resultBestDetailEl.textContent = "This session";
       bestEl.textContent = "";
     }
   } else {
+    if (resultBestEl) resultBestEl.textContent = "—";
+    if (resultBestDetailEl) {
+      resultBestDetailEl.textContent = sessionMeta.duel ? "1v1 match" : "Combined session";
+    }
     bestEl.textContent = sessionMeta.duel ? "" : "Combined session · no individual best changed";
   }
   updateDailyUI();
