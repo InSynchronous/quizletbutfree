@@ -2469,9 +2469,12 @@ const GRAMMAR_SETS = [
   function loadProgress() {
     try {
       const parsed = JSON.parse(localStorage.getItem(GRAMMAR_STORAGE_KEY) || "null");
-      if (parsed && typeof parsed === "object" && parsed.items && typeof parsed.items === "object") return parsed;
+      if (parsed && typeof parsed === "object" && parsed.items && typeof parsed.items === "object") {
+        if (!parsed.sessions || typeof parsed.sessions !== "object") parsed.sessions = {};
+        return parsed;
+      }
     } catch (_) {}
-    return { items: {} };
+    return { items: {}, sessions: {} };
   }
 
   function saveProgress(progress) {
@@ -2497,6 +2500,30 @@ const GRAMMAR_SETS = [
     return set.items.filter((item) => progress.items[item.id]?.mastered).length;
   }
 
+  function setSessionScores(set) {
+    const progress = loadProgress();
+    const saved = progress.sessions?.[set.id];
+    const total = set.items.length;
+    const best = Number.isFinite(Number(saved?.best)) ? Math.max(0, Math.min(total, Number(saved.best))) : null;
+    const last = Number.isFinite(Number(saved?.last)) ? Math.max(0, Math.min(total, Number(saved.last))) : null;
+    return { best, last };
+  }
+
+  function recordSessionScore(set, score) {
+    const progress = loadProgress();
+    if (!progress.sessions || typeof progress.sessions !== "object") progress.sessions = {};
+    const previous = progress.sessions[set.id] || {};
+    const total = set.items.length;
+    const bounded = Math.max(0, Math.min(total, Number(score) || 0));
+    progress.sessions[set.id] = {
+      best: Math.max(Number(previous.best) || 0, bounded),
+      last: bounded,
+      total,
+      lastSeen: new Date().toISOString()
+    };
+    saveProgress(progress);
+  }
+
   function modelAnswer(item) {
     if (item.kind === "choice") {
       return item.options.find((option) => option.correct)?.text || "";
@@ -2518,7 +2545,74 @@ const GRAMMAR_SETS = [
     return el;
   }
 
+  function ensureRowStyles() {
+    if (typeof document === "undefined" || document.getElementById("grammar-row-style")) return;
+    const style = document.createElement("style");
+    style.id = "grammar-row-style";
+    style.textContent = `
+      .grammar-row {
+        grid-template-columns: 26px minmax(0, 1fr) minmax(170px, 220px) 92px;
+        grid-template-areas: "gap main progress action";
+      }
+      .grammar-row .set-row-gap { grid-area: gap; }
+      .grammar-row .set-main { grid-area: main; }
+      .grammar-row .set-progress { grid-area: progress; }
+      .grammar-row .set-start { grid-area: action; }
+      .set-progress {
+        display: grid;
+        min-width: 0;
+        gap: 5px;
+      }
+      .set-progress-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .set-progress-label {
+        color: var(--muted);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+      }
+      .set-progress-value {
+        color: var(--text);
+        font-size: 18px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+        letter-spacing: -.02em;
+      }
+      .set-progress .set-track { height: 7px; }
+      .set-scores {
+        margin: 0;
+        color: var(--text-soft);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.35;
+      }
+      .set-score-chip b {
+        color: var(--text);
+        font-weight: 700;
+      }
+      @media (max-width: 760px) {
+        .grammar-row {
+          grid-template-columns: 26px minmax(0, 1fr) auto;
+          grid-template-areas:
+            "gap main action"
+            "gap progress progress";
+          gap: 8px 10px;
+          align-items: start;
+        }
+        .grammar-row .set-start { align-self: start; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
   function createRow(set) {
+    ensureRowStyles();
     const row = makeEl("article", "set-row grammar-row");
     row.dataset.grammarId = set.id;
     row.append(makeEl("span", "set-row-gap"));
@@ -2527,9 +2621,34 @@ const GRAMMAR_SETS = [
     titleLine.append(makeEl("h3", "set-title", set.title));
     titleLine.append(makeEl("span", "set-tag", "Grammar"));
     main.append(titleLine);
+    const total = set.items.length;
     const mastered = masteredCount(set);
+    const masteryPct = total ? Math.round((mastered / total) * 100) : 0;
     const itemLabel = isChoiceSet(set) ? "questions" : "prompts";
-    main.append(makeEl("p", "set-meta", `${set.items.length} ${itemLabel} · ${mastered} of ${set.items.length} mastered`));
+    main.append(makeEl("p", "set-meta", `${total} ${itemLabel}`));
+
+    const progress = makeEl("div", "set-progress");
+    const progressTop = makeEl("div", "set-progress-top");
+    progressTop.append(makeEl("span", "set-progress-label", "Mastery"));
+    progressTop.append(makeEl("strong", "set-progress-value", `${masteryPct}%`));
+    const track = makeEl("div", "set-track");
+    track.setAttribute("role", "progressbar");
+    track.setAttribute("aria-label", `${set.title} mastery`);
+    track.setAttribute("aria-valuemin", "0");
+    track.setAttribute("aria-valuemax", "100");
+    track.setAttribute("aria-valuenow", String(masteryPct));
+    const fill = document.createElement("div");
+    fill.style.width = `${masteryPct}%`;
+    track.append(fill);
+    const scores = setSessionScores(set);
+    const scoreLine = makeEl("p", "set-scores");
+    const bestChip = makeEl("span", "set-score-chip");
+    bestChip.append(document.createTextNode("Best "), makeEl("b", null, scores.best === null ? "—" : `${scores.best}/${total}`));
+    const lastChip = makeEl("span", "set-score-chip");
+    lastChip.append(document.createTextNode("Last "), makeEl("b", null, scores.last === null ? "—" : `${scores.last}/${total}`));
+    scoreLine.append(bestChip, document.createTextNode(" · "), lastChip);
+    progress.append(progressTop, track, scoreLine);
+
     const action = makeEl("button", "button set-start grammar-start", "Practice");
     action.type = "button";
     action.setAttribute("aria-label", `Practice grammar: ${set.title}`);
@@ -2537,7 +2656,7 @@ const GRAMMAR_SETS = [
       event.stopPropagation();
       navigate(set.id);
     });
-    row.append(main, action);
+    row.append(main, progress, action);
     row.addEventListener("click", (event) => {
       if (event.target.closest("button, a, input, label")) return;
       navigate(set.id);
@@ -2933,6 +3052,7 @@ const GRAMMAR_SETS = [
     const total = currentSet.items.length;
     const mastered = results.filter((entry) => entry.mastered).length;
     const firstTry = results.filter((entry) => entry.firstTry).length;
+    recordSessionScore(currentSet, mastered);
     elements.card.hidden = true;
     elements.result.hidden = false;
     elements.resultScore.textContent = `${mastered}/${total}`;

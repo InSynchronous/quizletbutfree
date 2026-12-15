@@ -133,6 +133,10 @@ try {
   assert.equal(await page.locator(".set-group").count(), 4);
   assert.equal(await page.locator(".set-row").count(), 25);
   assert.equal(await page.locator("#library-count").textContent(), "25 of 25 sets");
+  const initialGrammarRow = page.locator('.grammar-row[data-grammar-id="grammar-joining-ideas"]');
+  assert.equal(await initialGrammarRow.locator(".set-progress-value").textContent(), "0%");
+  assert.equal(await initialGrammarRow.locator(".set-progress .set-track").getAttribute("aria-valuenow"), "0");
+  assert.equal((await initialGrammarRow.locator(".set-scores").textContent()).trim(), "Best — · Last —");
   const carolListIds = await page.locator('.set-row[data-quiz-id^="christmas-carol-"]').evaluateAll((rows) => rows.map((row) => row.dataset.quizId));
   assert.equal(carolListIds.indexOf("christmas-carol-vocab-blanks"), carolListIds.indexOf("christmas-carol-vocab") + 1);
   const pickerIds = await page.locator("#quiz-select option").evaluateAll((options) => options.map((option) => option.value));
@@ -419,8 +423,22 @@ try {
   assert.equal(await page.locator("#home-view").isVisible(), true);
   assert.equal(await page.locator("#grammar-view").isVisible(), false);
   assert.equal(await page.evaluate(() => window.location.hash), "");
-  const joiningRow = page.locator(".set-row", { hasText: "Joining ideas" });
-  assert.match(await joiningRow.locator(".set-meta").textContent(), /7 prompts · 6 of 7 mastered/);
+  assert.equal(savedGrammar.sessions["grammar-joining-ideas"].best, 6);
+  assert.equal(savedGrammar.sessions["grammar-joining-ideas"].last, 6);
+  assert.equal(savedGrammar.sessions["grammar-joining-ideas"].total, 7);
+  const joiningRow = page.locator('.grammar-row[data-grammar-id="grammar-joining-ideas"]');
+  assert.equal(await joiningRow.locator(".set-progress-value").textContent(), "86%");
+  assert.equal(await joiningRow.locator(".set-progress .set-track").getAttribute("aria-valuenow"), "86");
+  assert.equal((await joiningRow.locator(".set-scores").textContent()).trim(), "Best 6/7 · Last 6/7");
+  await page.evaluate(() => {
+    const progress = JSON.parse(localStorage.getItem("quizzy-grammar-v1"));
+    progress.sessions["grammar-joining-ideas"].best = 7;
+    localStorage.setItem("quizzy-grammar-v1", JSON.stringify(progress));
+    window.showHome();
+  });
+  await page.waitForTimeout(100);
+  assert.equal((await joiningRow.locator(".set-scores").textContent()).trim(), "Best 7/7 · Last 6/7");
+  await checkA11y("home with grammar mastery");
   pass("grammar typed prompts accept variants, give relevant hints, and save mastery");
 
   const dailyAfterGrammar = await page.evaluate(() => {
