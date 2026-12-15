@@ -4124,3 +4124,44 @@ body.no-motion .confetti {
     display: none;
   }
 }
+
+/* ---------- fill in the blank ---------- */
+
+#term.fill-prompt {
+  font-size: clamp(20px, 2.2vw, 23px);
+  line-height: 1.65;
+}
+
+.fill-blank {
+  display: inline-block;
+  min-width: 4.4em;
+  margin: 0 4px;
+  padding: 0 6px;
+  border-bottom: 2px solid var(--primary);
+  color: var(--primary-bright);
+  font-weight: 700;
+  letter-spacing: .08em;
+  line-height: 1.35;
+  text-align: center;
+}
+
+@media (max-width: 680px) {
+  .segmented {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .segment {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .segment:nth-child(odd) {
+    border-right: 1px solid var(--border);
+  }
+
+  .segment:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+}

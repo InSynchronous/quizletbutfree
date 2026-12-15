@@ -27,7 +27,7 @@ let index = 0;
 let score = 0;
 let missed = [];
 let currentOptions = [];
-let mode = "forward"; // "forward" = term -> definition, "reverse" = definition -> term
+let mode = "forward"; // "forward" = term -> definition, "reverse" = definition -> term, "fill" = sentence -> term
 let streak = 0;
 let maxStreak = 0;
 let selectedIndices = new Set();
@@ -78,6 +78,7 @@ const retryMissedBtn = document.getElementById("retry-missed");
 const modesEl = document.getElementById("modes");
 const modeForwardBtn = document.getElementById("mode-forward");
 const modeReverseBtn = document.getElementById("mode-reverse");
+const modeBlankBtn = document.getElementById("mode-blank");
 const motionToggle = document.getElementById("motion-toggle");
 const soundToggle = document.getElementById("sound-toggle");
 const themeSelect = document.getElementById("theme-select");
@@ -229,9 +230,17 @@ function setMode(newMode) {
 }
 
 function syncModeButtons() {
-  if (modeCardsBtn) modeCardsBtn.classList.toggle("active", cardModeActive);
-  if (modeForwardBtn) modeForwardBtn.classList.toggle("active", !cardModeActive && mode === "forward");
-  if (modeReverseBtn) modeReverseBtn.classList.toggle("active", !cardModeActive && mode === "reverse");
+  const states = [
+    [modeCardsBtn, cardModeActive],
+    [modeForwardBtn, !cardModeActive && mode === "forward"],
+    [modeReverseBtn, !cardModeActive && mode === "reverse"],
+    [modeBlankBtn, !cardModeActive && mode === "fill"]
+  ];
+  states.forEach(([button, active]) => {
+    if (!button) return;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
 }
 
 function pick(arr) {
@@ -1326,6 +1335,36 @@ function getCardList(quiz) {
   return quiz?.cards || (typeof CARDS !== "undefined" ? CARDS : []);
 }
 
+const FILL_BLANK_PATTERN = /_{3,}/;
+
+function getFillSentence(card) {
+  const saved = typeof card?.sentence === "string" ? card.sentence.trim() : "";
+  if (FILL_BLANK_PATTERN.test(saved)) return saved;
+  return `A word meaning "${card?.definition || ""}" is _____.`;
+}
+
+function getFillWord(card) {
+  const term = String(card?.term || "").trim();
+  if (!term) return term;
+  return term.charAt(0).toLowerCase() + term.slice(1);
+}
+
+function renderFillPrompt(sentence) {
+  termEl.className = "fill-prompt";
+  termEl.replaceChildren();
+  const pieces = sentence.split(FILL_BLANK_PATTERN);
+  pieces.forEach((piece, index) => {
+    if (piece) termEl.append(document.createTextNode(piece));
+    if (index < pieces.length - 1) {
+      const blank = document.createElement("span");
+      blank.className = "fill-blank";
+      blank.setAttribute("aria-label", "blank");
+      blank.textContent = "_____";
+      termEl.append(blank);
+    }
+  });
+}
+
 function cardKnownStorageKey(quizId) {
   return `quizzy-cards-known-${quizId}`;
 }
@@ -1611,16 +1650,25 @@ function render() {
   if (isFlashcard) {
     const cards = quiz.cards || (typeof CARDS !== "undefined" ? CARDS : []);
     const card = cards[itemIndex];
+    const isFill = mode === "fill";
     const isReverse = mode === "reverse";
 
-    termEl.textContent = isReverse ? card.definition : card.term;
-    termEl.className = isReverse ? "definition-prompt" : "";
+    if (isFill) {
+      renderFillPrompt(getFillSentence(card));
+    } else {
+      termEl.textContent = isReverse ? card.definition : card.term;
+      termEl.className = isReverse ? "definition-prompt" : "";
+    }
 
     const others = cards.filter((_, i) => i !== itemIndex);
     currentOptions = shuffle([
-      { text: isReverse ? card.term : card.definition, isCorrect: true, card },
+      {
+        text: isFill ? getFillWord(card) : isReverse ? card.term : card.definition,
+        isCorrect: true,
+        card
+      },
       ...shuffle(others).slice(0, 3).map((c) => ({
-        text: isReverse ? c.term : c.definition,
+        text: isFill ? getFillWord(c) : isReverse ? c.term : c.definition,
         isCorrect: false,
         card: c
       }))
@@ -2417,6 +2465,7 @@ document.addEventListener("keydown", (e) => {
 if (modeCardsBtn) modeCardsBtn.addEventListener("click", () => setMode("cards"));
 if (modeForwardBtn) modeForwardBtn.addEventListener("click", () => setMode("forward"));
 if (modeReverseBtn) modeReverseBtn.addEventListener("click", () => setMode("reverse"));
+if (modeBlankBtn) modeBlankBtn.addEventListener("click", () => setMode("fill"));
 
 if (flashcardEl) flashcardEl.addEventListener("click", toggleFlashcard);
 if (flashcardFlipBtn) flashcardFlipBtn.addEventListener("click", toggleFlashcard);
