@@ -133,6 +133,10 @@ try {
   assert.equal(await page.locator(".set-group").count(), 4);
   assert.equal(await page.locator(".set-row").count(), 25);
   assert.equal(await page.locator("#library-count").textContent(), "25 of 25 sets");
+  const carolListIds = await page.locator('.set-row[data-quiz-id^="christmas-carol-"]').evaluateAll((rows) => rows.map((row) => row.dataset.quizId));
+  assert.equal(carolListIds.indexOf("christmas-carol-vocab-blanks"), carolListIds.indexOf("christmas-carol-vocab") + 1);
+  const pickerIds = await page.locator("#quiz-select option").evaluateAll((options) => options.map((option) => option.value));
+  assert.equal(pickerIds.indexOf("christmas-carol-vocab-blanks"), pickerIds.indexOf("christmas-carol-vocab") + 1);
   assert.equal(await page.locator(".front-hero").isVisible(), true);
   assert.match(await page.locator("#home-title").textContent(), /English IA/);
   assert.equal(await page.locator(".front-preview").isVisible(), true);
