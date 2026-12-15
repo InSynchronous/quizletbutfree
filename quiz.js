@@ -744,9 +744,10 @@ function getSortedQuizzes() {
   const insertionOrder = new Map(Object.keys(QUIZZES).map((id, index) => [id, index]));
   const rank = (id) => {
     if (id === "christmas-carol-vocab") return 0;
-    if (id === "christmas-carol-all") return 1;
-    if (id.startsWith("christmas-carol-")) return 2;
-    return 3;
+    if (id === "christmas-carol-vocab-blanks") return 1;
+    if (id === "christmas-carol-all") return 2;
+    if (id.startsWith("christmas-carol-")) return 3;
+    return 4;
   };
   return Object.values(QUIZZES).sort((a, b) => {
     const rankDiff = rank(a.id) - rank(b.id);
