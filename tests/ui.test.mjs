@@ -726,10 +726,34 @@ try {
   const answered = await completeSet();
   assert.equal(answered, 26);
   assert.equal(await page.locator("#result").isVisible(), true);
-  assert.match(await page.locator("#result-percent").textContent(), /^\d+%$/);
+  const resultPct = await page.locator("#result-percent").textContent();
+  assert.match(resultPct, /^\d+%$/);
+  const resultStats = await page.evaluate(() => {
+    const pct = document.getElementById("result-percent").textContent;
+    return {
+      mastery: document.querySelector(".mastery-label")?.textContent,
+      ringValue: document.getElementById("result-ring")?.getAttribute("aria-valuenow"),
+      best: document.getElementById("result-best")?.textContent,
+      bestDetail: document.getElementById("result-best-detail")?.textContent,
+      last: document.getElementById("result-last")?.textContent,
+      labels: [...document.querySelectorAll("#result .result-metric-label")].map((el) => el.textContent),
+      savedBest: localStorage.getItem("quiz-best-pct-christmas-carol-1"),
+      savedLast: localStorage.getItem("quiz-last-pct-christmas-carol-1"),
+      savedLastRaw: localStorage.getItem("quiz-last-christmas-carol-1"),
+      pct
+    };
+  });
+  assert.equal(resultStats.mastery, "Mastery");
+  assert.equal(resultStats.ringValue, resultPct.replace("%", ""));
+  assert.equal(resultStats.best, resultPct);
+  assert.equal(resultStats.last, resultPct);
+  assert.deepEqual(resultStats.labels, ["Best score", "Last score"]);
+  assert.equal(resultStats.savedBest, resultStats.pct.replace("%", ""));
+  assert.equal(resultStats.savedLast, resultStats.pct.replace("%", ""));
+  assert.match(resultStats.savedLastRaw, /^\d+$/);
   assert.ok((await page.locator(".missed-item").count()) > 0);
   assert.notEqual(await page.evaluate(() => localStorage.getItem("quiz-best-pct-christmas-carol-1")), null);
-  pass("complete a 26-question set and review missed questions");
+  pass("complete a 26-question set, show mastery, best, and last score, and review missed questions");
 
   await checkA11y("result");
   await page.click("#retry-missed");
