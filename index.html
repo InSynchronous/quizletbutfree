@@ -102,7 +102,7 @@
       <div class="front-hero">
         <div class="front-copy">
           <h1 id="home-title">English IA,<br><span class="front-title-accent">without the clutter.</span></h1>
-          <p class="lede">Chapter sets for Farewell to Manzanar, A Christmas Carol, and The Odyssey, plus grammar practice with typed answers and hints that explain the miss.</p>
+          <p class="lede">Chapter sets for Farewell to Manzanar, A Christmas Carol, and The Odyssey, plus grammar practice with sentence combining, multiple-choice checks, and hints that explain the miss.</p>
           <div class="front-actions">
             <button id="start-grammar-cta" class="button button-primary button-large" type="button">
               <span>Practice grammar</span>
@@ -291,6 +291,9 @@
             <div id="grammar-write-area">
               <label class="field-label" for="grammar-answer">Your sentence</label>
               <input id="grammar-answer" class="text-input grammar-input" type="text" autocomplete="off" spellcheck="false" placeholder="Combine the two sentences here">
+            </div>
+            <div id="grammar-choice-area" hidden>
+              <div id="grammar-choices" class="grammar-choices" role="group" aria-label="Answer choices"></div>
             </div>
             <p id="grammar-feedback" class="grammar-feedback" aria-live="polite"></p>
             <div id="grammar-hint-box" class="hint-box grammar-hint-box" hidden></div>
@@ -759,7 +762,7 @@
   <script src="cards.js?v=20261214-1"></script>
   <script src="quizzes.js?v=20261214-1"></script>
   <script src="christmas-carol.js?v=20261214-1"></script>
-  <script src="grammar.js?v=20261214-2"></script>
+  <script src="grammar.js?v=20261214-3"></script>
   <script src="quiz.js?v=20261214-1"></script>
   <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
   <script src="https://cdn.pubnub.com/sdk/javascript/pubnub.9.4.0.min.js"></script>

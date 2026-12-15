@@ -295,6 +295,7 @@ try {
   assert.equal(await page.locator("#home-view").isVisible(), false);
   assert.equal(await page.locator("#grammar-kind-badge").textContent(), "Write one");
   assert.equal(await page.locator(".grammar-choice").count(), 0);
+  assert.equal(await page.locator("#grammar-choice-area").isVisible(), false);
   assert.equal(await page.locator("#grammar-write-area").isVisible(), true);
   assert.equal(await page.locator("#grammar-progress-label").textContent(), "Prompt 1 of 7");
   assert.equal(await page.locator("#grammar-progress").getAttribute("aria-valuenow"), "0");
@@ -464,20 +465,6 @@ try {
   ];
   const classroomCases = [
     {
-      hash: "#grammar/grammar-passive-voice",
-      title: "Active and passive voice",
-      wrong: "The ball was kicked to Felix.",
-      hint: /still uses passive voice/,
-      valid: "Megan kicked the ball over to Felix."
-    },
-    {
-      hash: "#grammar/grammar-fragments",
-      title: "Fragments",
-      wrong: "Going to the mall.",
-      hint: /still a fragment/,
-      valid: "My sister was going to the mall."
-    },
-    {
       hash: "#grammar/grammar-capitalization",
       title: "Capitalization",
       wrong: "She said, “dogs are not the only creatures that bite.”",
@@ -515,6 +502,65 @@ try {
     assert.match(await page.locator("#grammar-feedback").textContent(), /^Strong sentence\./);
   }
   pass("each grammar skill gives targeted feedback and accepts alternate answers");
+
+  await page.goto(`${BASE}#grammar/grammar-passive-voice`, { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator("#grammar-view-title").textContent(), "Active and passive voice");
+  assert.equal(await page.locator("#grammar-kind-badge").textContent(), "Multiple choice");
+  assert.equal(await page.locator("#grammar-write-area").isVisible(), false);
+  assert.equal(await page.locator("#grammar-choice-area").isVisible(), true);
+  assert.equal(await page.locator(".grammar-choice").count(), 4);
+  assert.equal(await page.locator("#grammar-progress-label").textContent(), "Question 1 of 7");
+  assert.match(await page.locator("#grammar-instruction").textContent(), /Which sentence is written in passive voice/);
+  await checkA11y("grammar choice");
+  const passiveAnswer = await page.evaluate(() => {
+    const set = window.QuizzyGrammar.sets.find((entry) => entry.id === "grammar-passive-voice");
+    const item = set.items[0];
+    return {
+      wrong: item.options.findIndex((option) => !option.correct),
+      correct: item.options.findIndex((option) => option.correct)
+    };
+  });
+  await page.locator(".grammar-choice").nth(passiveAnswer.wrong).click();
+  assert.equal(await page.locator("#grammar-choices .option-btn.selected").count(), 1);
+  await page.click("#grammar-check");
+  await page.waitForTimeout(100);
+  assert.match(await page.locator("#grammar-feedback").textContent(), /^Not quite\./);
+  assert.equal(await page.locator(".grammar-choice.wrong").count(), 1);
+  assert.equal(await page.locator(".grammar-choice").nth(passiveAnswer.wrong).isDisabled(), true);
+  assert.equal(await page.locator("#grammar-check").isDisabled(), true);
+  await page.locator(".grammar-choice").nth(passiveAnswer.correct).click();
+  await page.click("#grammar-check");
+  await page.waitForTimeout(100);
+  assert.match(await page.locator("#grammar-feedback").textContent(), /^Strong choice\./);
+  assert.equal(await page.locator(".grammar-choice.correct").count(), 1);
+  assert.equal(await page.locator(".grammar-choice.correct .option-rationale").isVisible(), true);
+  assert.equal(await page.locator("#grammar-next").isVisible(), true);
+  assert.equal(await page.locator("#grammar-progress").getAttribute("aria-valuenow"), "1");
+  await checkA11y("grammar choice graded");
+  await page.click("#grammar-next");
+  await page.waitForTimeout(100);
+  assert.equal(await page.locator("#grammar-progress-label").textContent(), "Question 2 of 7");
+  await page.click("#grammar-back");
+  await page.waitForTimeout(250);
+
+  await page.goto(`${BASE}#grammar/grammar-fragments`, { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator("#grammar-view-title").textContent(), "Fragments");
+  assert.equal(await page.locator("#grammar-kind-badge").textContent(), "Multiple choice");
+  assert.equal(await page.locator(".grammar-choice").count(), 4);
+  const fragmentCorrect = await page.evaluate(() => {
+    const set = window.QuizzyGrammar.sets.find((entry) => entry.id === "grammar-fragments");
+    return set.items[0].options.findIndex((option) => option.correct);
+  });
+  await page.keyboard.press(String(fragmentCorrect + 1));
+  assert.equal(await page.locator(".grammar-choice").nth(fragmentCorrect).getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator("#grammar-check").isDisabled(), false);
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(100);
+  assert.match(await page.locator("#grammar-feedback").textContent(), /^Strong choice\./);
+  assert.equal(await page.locator("#grammar-next").textContent(), "Next question");
+  pass("active/passive and fragments are multiple-choice with keyboard support and rationales");
 
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto(`${BASE}?mobile#grammar/grammar-relative-clauses`, { waitUntil: "domcontentloaded" });

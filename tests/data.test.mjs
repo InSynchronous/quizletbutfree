@@ -15,6 +15,7 @@ for (const file of ["cards.js", "quizzes.js", "christmas-carol.js", "grammar.js"
 const QUIZZES = vm.runInContext("QUIZZES", sandbox);
 const CARDS = vm.runInContext("CARDS", sandbox);
 const GRAMMAR_SETS = vm.runInContext("GRAMMAR_SETS", sandbox);
+const GRAMMAR = vm.runInContext("window.QuizzyGrammar", sandbox);
 const QUIZ_IDS = Object.keys(QUIZZES);
 
 const expectedCounts = {
@@ -155,12 +156,13 @@ function normalizeGrammar(text, caseSensitive = false) {
   return caseSensitive ? value : value.toLowerCase();
 }
 
-test("the grammar sets carry seven typed prompts with multiple accepted answers", () => {
+test("the grammar sets mix Quill-style writing with multiple-choice checks", () => {
   assert.equal(GRAMMAR_SETS.length, 9);
   const titles = GRAMMAR_SETS.map((set) => set.title);
   for (const expected of ["Active and passive voice", "Fragments", "Capitalization", "Commas"]) {
     assert.ok(titles.includes(expected), `missing grammar set ${expected}`);
   }
+  const choiceIds = new Set(["grammar-passive-voice", "grammar-fragments"]);
   const setIds = new Set();
   const itemIds = new Set();
   for (const set of GRAMMAR_SETS) {
@@ -171,10 +173,12 @@ test("the grammar sets carry seven typed prompts with multiple accepted answers"
     assert.ok(set.instruction.trim().length > 0, `${set.id} has no instruction`);
     assert.ok(set.rule.trim().length > 0, `${set.id} has no rule`);
     assert.ok(Array.isArray(set.cues), `${set.id} cues are missing`);
-    assert.equal(set.items.length, 7, `${set.id} should have 7 prompts`);
-
-    const kinds = set.items.map((item) => item.kind);
-    assert.equal(kinds.filter((kind) => kind === "write").length, 7, `${set.id} should have 7 typed prompts`);
+    assert.equal(set.items.length, 7, `${set.id} should have 7 items`);
+    const isChoice = choiceIds.has(set.id);
+    assert.equal(set.format, isChoice ? "choice" : "write", `${set.id} has the wrong format`);
+    for (const item of set.items) {
+      assert.equal(item.kind, isChoice ? "choice" : "write", `${set.id}/${item.id} has the wrong kind`);
+    }
 
     const prompts = new Set();
     for (const item of set.items) {
@@ -183,15 +187,50 @@ test("the grammar sets carry seven typed prompts with multiple accepted answers"
       itemIds.add(item.id);
       assert.ok(item.hint.trim().length > 20, `${item.id} needs a specific hint`);
       assert.ok(item.relation.trim().length > 0, `${item.id} has no relation`);
-      const singleSentenceSet = ["grammar-passive-voice", "grammar-fragments", "grammar-capitalization", "grammar-commas"].includes(set.id);
-      assert.ok(Array.isArray(item.sentences) && item.sentences.length === (singleSentenceSet ? 1 : 2), `${item.id} has the wrong number of sentences`);
+      assert.ok(Array.isArray(item.sentences), `${item.id} sentences is missing`);
       for (const sentence of item.sentences) assert.ok(sentence.trim().length > 0, `${item.id} has an empty sentence`);
+
+      if (isChoice) {
+        assert.ok(item.prompt.trim().length > 0, `${item.id} has no question prompt`);
+        assert.ok(item.sentences.length <= 1, `${item.id} has too many prompt sentences`);
+        assert.ok(Array.isArray(item.options) && item.options.length === 4, `${item.id} should have 4 options`);
+        const optionTexts = new Set();
+        let correct = 0;
+        for (const option of item.options) {
+          assert.ok(option.text.trim().length > 0, `${item.id} has an empty option`);
+          assert.ok(option.rationale.trim().length > 0, `${item.id} has an option without a rationale`);
+          assert.equal(typeof option.correct, "boolean");
+          assert.ok(!optionTexts.has(normalizeGrammar(option.text)), `${item.id} repeats an option`);
+          optionTexts.add(normalizeGrammar(option.text));
+          if (option.correct) correct += 1;
+        }
+        assert.equal(correct, 1, `${item.id} should have exactly one correct option`);
+        const promptKey = normalizeGrammar(`${item.prompt} | ${item.sentences.join(" ")} | ${[...optionTexts].sort().join(" | ")}`);
+        assert.ok(!prompts.has(promptKey), `${set.id} repeats the item in ${item.id}`);
+        prompts.add(promptKey);
+        const correctIndex = item.options.findIndex((option) => option.correct);
+        assert.equal(GRAMMAR.evaluate(item.id, correctIndex).correct, true, `${item.id} correct option should grade as correct`);
+        item.options.forEach((option, index) => {
+          if (index !== correctIndex) {
+            assert.equal(GRAMMAR.evaluate(item.id, index).correct, false, `${item.id} wrong option ${index} should grade as wrong`);
+          }
+        });
+        continue;
+      }
+
+      const singleSentenceSet = ["grammar-capitalization", "grammar-commas"].includes(set.id);
+      assert.equal(item.sentences.length, singleSentenceSet ? 1 : 2, `${item.id} has the wrong number of sentences`);
       const promptKey = normalizeGrammar(item.sentences.join(" | "));
       assert.ok(!prompts.has(promptKey), `${set.id} repeats the prompt in ${item.id}`);
       prompts.add(promptKey);
-
       assert.ok(Array.isArray(item.answers) && item.answers.length >= 2, `${item.id} needs multiple accepted answers`);
       assert.ok(Array.isArray(item.acceptedCues), `${item.id} acceptedCues is missing`);
+      if (set.punctuation === "dependent") {
+        assert.ok(Number.isInteger(item.dependentIndex), `${item.id} needs dependentIndex`);
+      }
+      if (set.punctuation === "relative") {
+        assert.ok(typeof item.antecedent === "string" && item.antecedent.length > 0, `${item.id} needs an antecedent`);
+      }
       const answers = new Set();
       for (const answer of item.answers) {
         assert.ok(answer.trim().length > 0, `${item.id} has an empty answer`);
@@ -204,9 +243,8 @@ test("the grammar sets carry seven typed prompts with multiple accepted answers"
         if (set.punctuation === "relative") {
           assert.ok(!key.includes(","), `${item.id} relative answer should not use commas`);
         }
-        for (const marker of item.passiveMarkers || []) {
-          assert.ok(!key.toLowerCase().includes(marker), `${item.id} active answer still uses ${marker}`);
-        }
+        const graded = GRAMMAR.evaluate(item.id, answer);
+        assert.equal(graded.correct, true, `${item.id} rejects its own accepted answer: ${answer} -> ${graded.feedback}`);
       }
       if (set.punctuation === "capitalization") {
         assert.equal(set.caseSensitive, true);

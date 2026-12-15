@@ -3963,6 +3963,23 @@ body.no-motion .confetti {
   margin-top: 16px;
 }
 
+.grammar-choices {
+  display: grid;
+  gap: 8px;
+}
+
+.grammar-choice {
+  width: 100%;
+}
+
+.grammar-choice .option-text {
+  font-size: 14px;
+}
+
+.grammar-choice:disabled {
+  cursor: default;
+}
+
 .grammar-input {
   min-height: 48px;
   padding: 0 14px;

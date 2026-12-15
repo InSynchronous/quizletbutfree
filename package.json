@@ -6,8 +6,9 @@
   "description": "Static study sets for Farewell to Manzanar, A Christmas Carol, and Odyssey vocabulary.",
   "scripts": {
     "serve": "python3 -m http.server 4173",
-    "test": "node tests/data.test.mjs && node tests/ui.test.mjs",
+    "test": "node tests/data.test.mjs && node tests/grammar.test.mjs && node tests/ui.test.mjs",
     "test:data": "node tests/data.test.mjs",
+    "test:grammar": "node tests/grammar.test.mjs",
     "test:ui": "node tests/ui.test.mjs"
   },
   "devDependencies": {

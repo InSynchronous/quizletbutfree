@@ -1,9 +1,11 @@
 /*
   Grammar practice for quizzy.
-  The exercise format is inspired by Quill Connect; the prompts below are
-  written for this app. The passive voice, fragments, capitalization, and
-  comma sets draw on MX Barr's 2 English IA class slides and Pear Deck.
-  Raw classroom and Quill exports stay local and ignored.
+  Typed sentence-combining and editing prompts use a rule-based grammar
+  checker that accepts paraphrases and gives targeted feedback. Active and
+  passive voice and fragments are multiple-choice. The prompts below are
+  written for this app; the classroom sets draw on MX Barr's 2 English IA
+  class slides and Pear Deck. Raw classroom and Quill exports stay local and
+  ignored.
 */
 
 const GRAMMAR_STORAGE_KEY = "quizzy-grammar-v1";
@@ -155,7 +157,8 @@ const GRAMMAR_SETS = [
         ],
         "hint": "The second sentence adds another fact. Put a comma before and."
       }
-    ]
+    ],
+    "format": "write"
   },
   {
     "id": "grammar-conjunctive-adverbs",
@@ -299,7 +302,8 @@ const GRAMMAR_SETS = [
         ],
         "hint": "The second sentence gives an example. Use for example, with a semicolon before it and a comma after it."
       }
-    ]
+    ],
+    "format": "write"
   },
   {
     "id": "grammar-complex-sentences",
@@ -334,7 +338,8 @@ const GRAMMAR_SETS = [
           "Because it was cold in the room, we kept our coats on.",
           "We kept our coats on because it was cold in the room."
         ],
-        "hint": "The room being cold caused the coats to stay on. Use because; add a comma if the because clause comes first."
+        "hint": "The room being cold caused the coats to stay on. Use because; add a comma if the because clause comes first.",
+        "dependentIndex": 0
       },
       {
         "id": "complex-choice-2",
@@ -353,7 +358,8 @@ const GRAMMAR_SETS = [
           "Although she'd read the play twice, she still found the ending confusing.",
           "She still found the ending confusing although she'd read the play twice."
         ],
-        "hint": "Reading the play twice contrasts with still finding the ending confusing. Use although; add a comma if the although clause comes first."
+        "hint": "Reading the play twice contrasts with still finding the ending confusing. Use although; add a comma if the although clause comes first.",
+        "dependentIndex": 0
       },
       {
         "id": "complex-1",
@@ -372,7 +378,8 @@ const GRAMMAR_SETS = [
           "When the lights in the auditorium dimmed, the audience stopped talking.",
           "The audience stopped talking when the lights in the auditorium dimmed."
         ],
-        "hint": "The second sentence tells when the audience went quiet. Use when; add a comma if the when clause comes first."
+        "hint": "The second sentence tells when the audience went quiet. Use when; add a comma if the when clause comes first.",
+        "dependentIndex": 0
       },
       {
         "id": "complex-2",
@@ -392,7 +399,8 @@ const GRAMMAR_SETS = [
           "The team still lost their first match although they practiced every afternoon.",
           "The team still lost the first match although they'd practiced every afternoon."
         ],
-        "hint": "The loss contrasts with all that practice. Use although; add a comma if the although clause comes first."
+        "hint": "The loss contrasts with all that practice. Use although; add a comma if the although clause comes first.",
+        "dependentIndex": 0
       },
       {
         "id": "complex-3",
@@ -411,7 +419,8 @@ const GRAMMAR_SETS = [
           "When the teacher asked for a volunteer, the class went silent.",
           "The class went silent when the teacher asked for a volunteer."
         ],
-        "hint": "The second sentence tells when it happened. Use when; add a comma if the when clause comes first."
+        "hint": "The second sentence tells when it happened. Use when; add a comma if the when clause comes first.",
+        "dependentIndex": 0
       },
       {
         "id": "complex-4",
@@ -430,7 +439,8 @@ const GRAMMAR_SETS = [
           "You may leave early if you finish the exit ticket first.",
           "If you finish the exit ticket first, you may leave early."
         ],
-        "hint": "The second sentence sets a condition. Use if; add a comma if the if clause comes first."
+        "hint": "The second sentence sets a condition. Use if; add a comma if the if clause comes first.",
+        "dependentIndex": 1
       },
       {
         "id": "complex-5",
@@ -449,9 +459,11 @@ const GRAMMAR_SETS = [
           "The event will be outdoors unless it's raining.",
           "Unless it's raining, the event will be outdoors."
         ],
-        "hint": "The rain is the exception. Use unless; add a comma if the unless clause comes first."
+        "hint": "The rain is the exception. Use unless; add a comma if the unless clause comes first.",
+        "dependentIndex": 1
       }
-    ]
+    ],
+    "format": "write"
   },
   {
     "id": "grammar-appositives",
@@ -575,7 +587,8 @@ const GRAMMAR_SETS = [
         ],
         "hint": "The description renames the mural. Put commas around a bright blue whale."
       }
-    ]
+    ],
+    "format": "write"
   },
   {
     "id": "grammar-relative-clauses",
@@ -609,7 +622,8 @@ const GRAMMAR_SETS = [
           "The student who is in my history class wrote the winning essay.",
           "The student that is in my history class wrote the winning essay."
         ],
-        "hint": "Use who for a person. Put the clause right after student, with no commas."
+        "hint": "Use who for a person. Put the clause right after student, with no commas.",
+        "antecedent": "student"
       },
       {
         "id": "relative-choice-2",
@@ -629,7 +643,8 @@ const GRAMMAR_SETS = [
           "The book that is on the top shelf has a green cover.",
           "The book which is on the top shelf has a green cover."
         ],
-        "hint": "Use which or that for a thing. The clause goes right after book, with no commas."
+        "hint": "Use which or that for a thing. The clause goes right after book, with no commas.",
+        "antecedent": "book"
       },
       {
         "id": "relative-1",
@@ -649,7 +664,8 @@ const GRAMMAR_SETS = [
           "The chef who used to work at the café opened a bakery on Main Street.",
           "The chef that used to work at the café opened a bakery on Main Street."
         ],
-        "hint": "The clause describes the chef. Use who or that right after chef."
+        "hint": "The clause describes the chef. Use who or that right after chef.",
+        "antecedent": "chef"
       },
       {
         "id": "relative-2",
@@ -669,7 +685,8 @@ const GRAMMAR_SETS = [
           "The bike that is parked outside the gym has a bent rear wheel.",
           "The bike which is parked outside the gym has a bent rear wheel."
         ],
-        "hint": "The clause describes the bike. Use which or that right after bike."
+        "hint": "The clause describes the bike. Use which or that right after bike.",
+        "antecedent": "bike"
       },
       {
         "id": "relative-3",
@@ -689,7 +706,8 @@ const GRAMMAR_SETS = [
           "The café that is near the station stays open until midnight.",
           "The café which is near the station stays open until midnight."
         ],
-        "hint": "The clause describes the café. Use which or that right after café."
+        "hint": "The clause describes the café. Use which or that right after café.",
+        "antecedent": "café"
       },
       {
         "id": "relative-4",
@@ -709,7 +727,8 @@ const GRAMMAR_SETS = [
           "The teacher who gave us extra time teaches the morning section.",
           "The teacher that gave us extra time teaches the morning section."
         ],
-        "hint": "The clause describes the teacher. Use who or that right after teacher."
+        "hint": "The clause describes the teacher. Use who or that right after teacher.",
+        "antecedent": "teacher"
       },
       {
         "id": "relative-5",
@@ -729,281 +748,471 @@ const GRAMMAR_SETS = [
           "The notes that are in the shared folder cover the first two chapters.",
           "The notes which are in the shared folder cover the first two chapters."
         ],
-        "hint": "The clause describes the notes. Use which or that right after notes."
+        "hint": "The clause describes the notes. Use which or that right after notes.",
+        "antecedent": "notes"
       }
-    ]
+    ],
+    "format": "write"
   },
   {
     "id": "grammar-passive-voice",
     "title": "Active and passive voice",
     "skill": "Active vs passive",
-    "description": "Rewrite passive sentences in active voice and name who does the action.",
-    "instruction": "Rewrite the sentence in active voice. Put the person or thing doing the action first and use an active verb.",
+    "description": "Tell active voice from passive voice and pick the clearest active rewrite.",
+    "instruction": "Choose the answer that fits the question.",
     "cues": [],
     "punctuation": "passive",
     "rule": "Active voice puts the doer first: someone does something. Passive voice uses a form of be plus a past participle.",
     "items": [
       {
         "id": "passive-1",
-        "kind": "write",
-        "sentences": [
-          "The ball was kicked to Felix."
+        "kind": "choice",
+        "prompt": "Which sentence is written in passive voice?",
+        "sentences": [],
+        "relation": "identify",
+        "options": [
+          {
+            "text": "Billy dumped Sarah because she was a real witch.",
+            "correct": false,
+            "rationale": "Billy is the subject and does the dumping, so this sentence is active voice."
+          },
+          {
+            "text": "Sarah was dumped by Billy because she was a real witch.",
+            "correct": true,
+            "rationale": "Was dumped is a form of be plus a past participle, and Sarah receives the action. That makes it passive."
+          },
+          {
+            "text": "Billy and Sarah argued after the dance.",
+            "correct": false,
+            "rationale": "Argued is a simple active verb, with no form of be plus a past participle."
+          },
+          {
+            "text": "Sarah's friends heard the whole story.",
+            "correct": false,
+            "rationale": "Sarah's friends do the hearing, so the sentence is active voice."
+          }
         ],
-        "acceptedCues": [],
-        "relation": "rewrite",
-        "answers": [
-          "Megan kicked the ball to Felix.",
-          "Megan kicked the ball over to Felix.",
-          "Megan kicked the ball straight to Felix."
-        ],
-        "hint": "The ball is not doing the kicking. Start with Megan and use the active verb kicked.",
-        "passiveMarkers": [
-          "was kicked"
-        ]
+        "hint": "Passive voice uses a form of be plus a past participle, such as was dumped or were roped."
       },
       {
         "id": "passive-2",
-        "kind": "write",
-        "sentences": [
-          "The Halloween candy was stolen from the porch by rude children."
+        "kind": "choice",
+        "prompt": "Which sentence is written in passive voice?",
+        "sentences": [],
+        "relation": "identify",
+        "options": [
+          {
+            "text": "I will post grades by the time school is over.",
+            "correct": false,
+            "rationale": "I does the posting, so the sentence is active voice."
+          },
+          {
+            "text": "By the time school is over, grades will have been posted for everyone.",
+            "correct": true,
+            "rationale": "Will have been posted is a form of be plus a past participle, and grades receive the action."
+          },
+          {
+            "text": "By the time school is over, I will post the grades.",
+            "correct": false,
+            "rationale": "I is the doer and will post is an active verb."
+          },
+          {
+            "text": "School ends and grades go online.",
+            "correct": false,
+            "rationale": "Both verbs are active; there is no form of be plus a past participle."
+          }
         ],
-        "acceptedCues": [],
-        "relation": "rewrite",
-        "answers": [
-          "Rude children stole the Halloween candy from the porch.",
-          "Rude children stole the candy from the porch.",
-          "Some rude children stole the Halloween candy from the porch.",
-          "Rude children took the Halloween candy from the porch."
-        ],
-        "hint": "Start with the people who did it: rude children. Change was stolen to stole.",
-        "passiveMarkers": [
-          "was stolen"
-        ]
+        "hint": "Look for a form of be (is, was, were, been, being) followed by a past participle."
       },
       {
         "id": "passive-3",
-        "kind": "write",
-        "sentences": [
-          "Sarah was dumped by Billy because she was a real witch."
+        "kind": "choice",
+        "prompt": "Which sentence is written in passive voice?",
+        "sentences": [],
+        "relation": "identify",
+        "options": [
+          {
+            "text": "At the rodeo, cowboys roped cattle in a variety of flashy moves.",
+            "correct": false,
+            "rationale": "Cowboys do the roping, so the sentence is active."
+          },
+          {
+            "text": "There will be a dance after the rodeo.",
+            "correct": false,
+            "rationale": "There will be introduces a dance. It is not be plus a past participle receiving an action."
+          },
+          {
+            "text": "At the rodeo, cattle were roped in a variety of flashy moves.",
+            "correct": true,
+            "rationale": "Were roped is a form of be plus a past participle, and cattle receive the action."
+          },
+          {
+            "text": "The crowd cheered loudly during the rodeo.",
+            "correct": false,
+            "rationale": "The crowd does the cheering, so the sentence is active."
+          }
         ],
-        "acceptedCues": [],
-        "relation": "rewrite",
-        "answers": [
-          "Billy dumped Sarah because she was a real witch.",
-          "Billy dumped Sarah because she was a witch.",
-          "Billy dumped Sarah since she was a real witch."
-        ],
-        "hint": "Billy did the dumping. Start with Billy and change was dumped to dumped.",
-        "passiveMarkers": [
-          "was dumped"
-        ]
+        "hint": "There will be a dance is not passive. Look for be plus a past participle like were roped."
       },
       {
         "id": "passive-4",
-        "kind": "write",
-        "sentences": [
-          "By the time school is over, grades will have been posted for everyone."
+        "kind": "choice",
+        "prompt": "Which sentence is written in active voice?",
+        "sentences": [],
+        "relation": "identify",
+        "options": [
+          {
+            "text": "The little children saw their candy was taken from them.",
+            "correct": false,
+            "rationale": "The main verb saw is active, but the embedded clause their candy was taken is passive."
+          },
+          {
+            "text": "The candy was taken from the children.",
+            "correct": false,
+            "rationale": "Was taken is passive voice: the candy receives the action and no one is named as the doer."
+          },
+          {
+            "text": "The children will be dressing as safari animals for Halloween.",
+            "correct": true,
+            "rationale": "Will be dressing is future progressive, not passive. The children do the dressing, so the sentence is active."
+          },
+          {
+            "text": "Safari animals will be seen at Halloween.",
+            "correct": false,
+            "rationale": "Will be seen is passive voice; the animals receive the seeing."
+          }
         ],
-        "acceptedCues": [],
-        "relation": "rewrite",
-        "answers": [
-          "I will post grades by the time school is over.",
-          "I will post the grades by the time school is over.",
-          "By the time school is over, I will post grades.",
-          "By the time school is over, I will post the grades."
-        ],
-        "hint": "Start with I. Change will have been posted to will post and move grades after the verb.",
-        "passiveMarkers": [
-          "will have been posted",
-          "will be posted",
-          "been posted"
-        ]
+        "hint": "A form of be followed by an -ing verb is often progressive, not passive. Passive needs a past participle."
       },
       {
         "id": "passive-5",
-        "kind": "write",
+        "kind": "choice",
+        "prompt": "Which sentence rewrites the passive sentence in active voice?",
         "sentences": [
-          "At the rodeo, cattle were roped in a variety of flashy moves."
+          "The ball was kicked to Felix."
         ],
-        "acceptedCues": [],
         "relation": "rewrite",
-        "answers": [
-          "Cowboys roped cattle in a variety of flashy moves at the rodeo.",
-          "At the rodeo, cowboys roped cattle in a variety of flashy moves.",
-          "Cowboys roped the cattle in a variety of flashy moves at the rodeo.",
-          "At the rodeo, cowboys roped the cattle in a variety of flashy moves."
+        "options": [
+          {
+            "text": "The ball was kicked to Felix by Megan.",
+            "correct": false,
+            "rationale": "That only adds the doer to a passive sentence. It still uses was kicked."
+          },
+          {
+            "text": "Felix kicked the ball to Megan.",
+            "correct": false,
+            "rationale": "This is active, but it switches who kicked the ball and who received it."
+          },
+          {
+            "text": "The ball kicked Megan to Felix.",
+            "correct": false,
+            "rationale": "The ball cannot do the kicking, and the meaning is scrambled."
+          },
+          {
+            "text": "Megan kicked the ball to Felix.",
+            "correct": true,
+            "rationale": "Megan does the action and comes first, and kicked is an active verb."
+          }
         ],
-        "hint": "Use cowboys as the subject. Change were roped to roped and put the rodeo phrase where it reads smoothly.",
-        "passiveMarkers": [
-          "were roped"
-        ]
+        "hint": "Put the person doing the action first: Megan kicked the ball to Felix."
       },
       {
         "id": "passive-6",
-        "kind": "write",
+        "kind": "choice",
+        "prompt": "Which sentence rewrites the passive sentence in active voice?",
         "sentences": [
-          "The musicians were told to only play polka and ragtime until the stroke of midnight."
+          "The Halloween candy was stolen from the porch by rude children."
         ],
-        "acceptedCues": [],
         "relation": "rewrite",
-        "answers": [
-          "The host told the musicians to play only polka and ragtime until the stroke of midnight.",
-          "The host told the musicians to only play polka and ragtime until the stroke of midnight.",
-          "The host told the musicians to play only polka and ragtime until midnight."
+        "options": [
+          {
+            "text": "The Halloween candy was taken from the porch by rude children.",
+            "correct": false,
+            "rationale": "Was taken is still passive voice, even though one word changed."
+          },
+          {
+            "text": "Rude children stole the Halloween candy from the porch.",
+            "correct": true,
+            "rationale": "Rude children do the stealing and come first, followed by the active verb stole."
+          },
+          {
+            "text": "Rude children were stealing on the porch.",
+            "correct": false,
+            "rationale": "This is active, but it drops the candy and the key detail about what was stolen."
+          },
+          {
+            "text": "The porch had its Halloween candy stolen.",
+            "correct": false,
+            "rationale": "This hides the doer and still uses passive phrasing with stolen."
+          }
         ],
-        "hint": "Use the host as the subject. Change were told to told and put the musicians after told.",
-        "passiveMarkers": [
-          "were told"
-        ]
+        "hint": "Start with the people who did it, rude children, and change was stolen to stole."
       },
       {
         "id": "passive-7",
-        "kind": "write",
+        "kind": "choice",
+        "prompt": "Which sentence rewrites the passive sentence in active voice?",
         "sentences": [
           "Kat’s car was robbed in the parking lot."
         ],
-        "acceptedCues": [],
         "relation": "rewrite",
-        "answers": [
-          "Someone robbed Kat's car in the parking lot.",
-          "Somebody robbed Kat's car in the parking lot.",
-          "A thief robbed Kat's car in the parking lot.",
-          "Thieves robbed Kat's car in the parking lot."
+        "options": [
+          {
+            "text": "Kat's car was robbed in the parking lot by someone.",
+            "correct": false,
+            "rationale": "Adding by someone does not make it active; was robbed is still passive voice."
+          },
+          {
+            "text": "Kat's car was in the parking lot.",
+            "correct": false,
+            "rationale": "This removes the action and does not say who did it."
+          },
+          {
+            "text": "Someone robbed Kat's car in the parking lot.",
+            "correct": true,
+            "rationale": "Someone takes responsibility as the subject, and robbed is an active verb."
+          },
+          {
+            "text": "Someone's car robbed Kat in the parking lot.",
+            "correct": false,
+            "rationale": "The roles are reversed: a car cannot rob someone, and the meaning is nonsense."
+          }
         ],
-        "hint": "Passive voice hides who did it. Pick a subject like someone or a thief and start with that person.",
-        "passiveMarkers": [
-          "was robbed"
-        ]
+        "hint": "Passive voice can hide who acted. Choose the sentence that starts with a doer like someone or a thief."
       }
-    ]
+    ],
+    "format": "choice"
   },
   {
     "id": "grammar-fragments",
     "title": "Fragments",
     "skill": "Complete sentences",
-    "description": "Fix phrase fragments and dependent-clause fragments.",
-    "instruction": "Rewrite the fragment as a complete sentence. Add the missing subject, verb, or independent clause.",
+    "description": "Recognize fragments and choose the best way to make them complete.",
+    "instruction": "Choose the answer that fits the question.",
     "cues": [],
     "punctuation": "fragment",
     "rule": "A complete sentence has a subject and a verb and expresses a complete thought. A dependent clause needs an independent clause to finish it.",
     "items": [
       {
         "id": "fragment-1",
-        "kind": "write",
-        "sentences": [
-          "Going to the mall."
+        "kind": "choice",
+        "prompt": "Which of these is a fragment?",
+        "sentences": [],
+        "relation": "identify",
+        "options": [
+          {
+            "text": "Going to the mall.",
+            "correct": true,
+            "rationale": "This phrase has no subject. It does not say who is going."
+          },
+          {
+            "text": "She was going to the mall.",
+            "correct": false,
+            "rationale": "This is a complete sentence: it has a subject (She) and a verb (was going)."
+          },
+          {
+            "text": "They studied for the test.",
+            "correct": false,
+            "rationale": "This is complete: They is the subject and studied is the verb."
+          },
+          {
+            "text": "The bell rang.",
+            "correct": false,
+            "rationale": "This is complete: The bell is the subject and rang is the verb."
+          }
         ],
-        "acceptedCues": [],
-        "relation": "complete",
-        "answers": [
-          "She was going to the mall.",
-          "He was going to the mall.",
-          "They were going to the mall.",
-          "We were going to the mall.",
-          "I was going to the mall.",
-          "She is going to the mall.",
-          "They are going to the mall."
-        ],
-        "hint": "This phrase has no subject. Add who is going to the mall, such as she or they, and a verb like was or were."
+        "hint": "A fragment is missing a subject, a verb, or a complete thought. Ask who is going."
       },
       {
         "id": "fragment-2",
-        "kind": "write",
-        "sentences": [
-          "While Vishnu walked to the classroom"
+        "kind": "choice",
+        "prompt": "Which of these is a complete sentence?",
+        "sentences": [],
+        "relation": "identify",
+        "options": [
+          {
+            "text": "The kind lady.",
+            "correct": false,
+            "rationale": "This phrase has no verb. It does not say what the kind lady did or is."
+          },
+          {
+            "text": "Shows no improvement or efficiency.",
+            "correct": false,
+            "rationale": "This verb needs a subject. Who or what shows no improvement?"
+          },
+          {
+            "text": "The kind lady helped me find my book.",
+            "correct": true,
+            "rationale": "It has a subject (The kind lady), a verb (helped), and a complete thought."
+          },
+          {
+            "text": "Because it was raining.",
+            "correct": false,
+            "rationale": "This dependent clause needs an independent clause to finish the thought."
+          }
         ],
-        "acceptedCues": [],
-        "relation": "complete",
-        "answers": [
-          "While Vishnu walked to the classroom, he ate a scone.",
-          "While Vishnu walked to the classroom, he ate his lunch.",
-          "While Vishnu walked to the classroom, the bell rang.",
-          "Vishnu walked to the classroom."
-        ],
-        "hint": "This dependent clause needs an independent clause. Add what happened while Vishnu walked, or remove while to make it its own sentence."
+        "hint": "A complete sentence needs a subject, a verb, and a complete thought."
       },
       {
         "id": "fragment-3",
-        "kind": "write",
+        "kind": "choice",
+        "prompt": "Which sentence correctly fixes the fragment?",
         "sentences": [
-          "The kind lady"
+          "While Vishnu walked to the classroom"
         ],
-        "acceptedCues": [],
         "relation": "complete",
-        "answers": [
-          "The kind lady helped me find my book.",
-          "The kind lady is my neighbor.",
-          "The kind lady lives next door.",
-          "The kind lady smiled at me."
+        "options": [
+          {
+            "text": "While Vishnu walked to the classroom.",
+            "correct": false,
+            "rationale": "This is the same dependent clause. It still needs an independent clause."
+          },
+          {
+            "text": "While Vishnu walked to the classroom, he ate a scone.",
+            "correct": true,
+            "rationale": "Adding the independent clause he ate a scone completes the thought."
+          },
+          {
+            "text": "Vishnu walked to the classroom while.",
+            "correct": false,
+            "rationale": "While at the end leaves the thought hanging and is not a proper connector here."
+          },
+          {
+            "text": "While walking to the classroom Vishnu.",
+            "correct": false,
+            "rationale": "This has no verb for the main clause and is still a fragment."
+          }
         ],
-        "hint": "This phrase has no verb. Add what the kind lady did or is."
+        "hint": "A dependent clause starting with while needs an independent clause, such as he ate a scone."
       },
       {
         "id": "fragment-4",
-        "kind": "write",
+        "kind": "choice",
+        "prompt": "Which sentence correctly fixes the fragment?",
         "sentences": [
           "Before Alexa found her lost dog"
         ],
-        "acceptedCues": [],
         "relation": "complete",
-        "answers": [
-          "Before Alexa found her lost dog, she made posters.",
-          "Before Alexa found her lost dog, she searched the park.",
-          "Before Alexa found her lost dog, she asked her neighbors for help.",
-          "Alexa found her lost dog."
+        "options": [
+          {
+            "text": "Alexa before found her dog.",
+            "correct": false,
+            "rationale": "The word order is scrambled and the sentence is not grammatical."
+          },
+          {
+            "text": "Before Alexa found her lost dog.",
+            "correct": false,
+            "rationale": "This is still a dependent clause with no independent clause."
+          },
+          {
+            "text": "Before her lost dog found Alexa.",
+            "correct": false,
+            "rationale": "This reverses the roles: the dog did not find Alexa, and the thought is still incomplete."
+          },
+          {
+            "text": "Before Alexa found her lost dog, she made posters.",
+            "correct": true,
+            "rationale": "Adding she made posters gives the dependent clause a complete sentence to attach to."
+          }
         ],
-        "hint": "This dependent clause needs an independent clause. Add what happened before Alexa found the dog, or remove before to make it its own sentence."
+        "hint": "Add an independent clause that says what happened before Alexa found her dog."
       },
       {
         "id": "fragment-5",
-        "kind": "write",
+        "kind": "choice",
+        "prompt": "Which sentence correctly fixes the fragment?",
         "sentences": [
-          "Shows no improvement or efficiency."
+          "The kind lady"
         ],
-        "acceptedCues": [],
         "relation": "complete",
-        "answers": [
-          "Margaret's work shows no improvement or efficiency.",
-          "Her work shows no improvement or efficiency.",
-          "The new plan shows no improvement or efficiency.",
-          "The student's work shows no improvement or efficiency."
+        "options": [
+          {
+            "text": "The kind lady.",
+            "correct": false,
+            "rationale": "This is still only a noun phrase with no verb."
+          },
+          {
+            "text": "The kind lady in the garden.",
+            "correct": false,
+            "rationale": "Adding a prepositional phrase still leaves the sentence without a verb."
+          },
+          {
+            "text": "The kind lady very kind.",
+            "correct": false,
+            "rationale": "Very kind is not a verb; the sentence still lacks a complete predicate."
+          },
+          {
+            "text": "The kind lady helped me find my book.",
+            "correct": true,
+            "rationale": "Adding the verb helped completes the thought."
+          }
         ],
-        "hint": "This verb needs a subject. Add who or what shows no improvement or efficiency, such as Margaret's work."
+        "hint": "Add a verb that tells what the kind lady did or is."
       },
       {
         "id": "fragment-6",
-        "kind": "write",
-        "sentences": [
-          "Because it was raining."
+        "kind": "choice",
+        "prompt": "Which of these is a fragment?",
+        "sentences": [],
+        "relation": "identify",
+        "options": [
+          {
+            "text": "Because it was raining.",
+            "correct": true,
+            "rationale": "This dependent clause cannot stand alone. It needs an independent clause."
+          },
+          {
+            "text": "We cancelled the party because it was raining.",
+            "correct": false,
+            "rationale": "This is complete: We cancelled the party is an independent clause, and because it was raining attaches to it."
+          },
+          {
+            "text": "It was raining.",
+            "correct": false,
+            "rationale": "This is a complete sentence with a subject and a verb."
+          },
+          {
+            "text": "We stayed inside.",
+            "correct": false,
+            "rationale": "This is complete: We is the subject and stayed is the verb."
+          }
         ],
-        "acceptedCues": [],
-        "relation": "complete",
-        "answers": [
-          "Because it was raining, we stayed inside.",
-          "Because it was raining, we cancelled the party.",
-          "We cancelled the party because it was raining.",
-          "We stayed inside because it was raining.",
-          "We stayed home because it was raining."
-        ],
-        "hint": "This dependent clause needs an independent clause. Add what happened because it was raining, or remove because to make it its own sentence."
+        "hint": "A dependent clause like because it was raining is a fragment when it stands alone."
       },
       {
         "id": "fragment-7",
-        "kind": "write",
+        "kind": "choice",
+        "prompt": "Which sentence correctly fixes the fragment?",
         "sentences": [
-          "A time of wonder and amazement."
+          "Shows no improvement or efficiency."
         ],
-        "acceptedCues": [],
         "relation": "complete",
-        "answers": [
-          "A time of wonder and amazement filled my mind.",
-          "A time of wonder and amazement ran through my mind.",
-          "The 80s were a time of wonder and amazement.",
-          "It was a time of wonder and amazement."
+        "options": [
+          {
+            "text": "Shows no improvement or efficiency in class.",
+            "correct": false,
+            "rationale": "Adding a phrase at the end does not add the missing subject."
+          },
+          {
+            "text": "Margaret's work shows no improvement or efficiency.",
+            "correct": true,
+            "rationale": "Margaret's work is the subject that shows no improvement or efficiency."
+          },
+          {
+            "text": "Margaret's work.",
+            "correct": false,
+            "rationale": "This is still only a noun phrase with no verb."
+          },
+          {
+            "text": "Improvement or efficiency.",
+            "correct": false,
+            "rationale": "This is a phrase, not a complete sentence."
+          }
         ],
-        "hint": "This phrase has no subject or verb. Add who or what it was, or what it did."
+        "hint": "Add a subject that shows no improvement or efficiency, such as Margaret's work."
       }
-    ]
+    ],
+    "format": "choice"
   },
   {
     "id": "grammar-capitalization",
@@ -1154,7 +1363,8 @@ const GRAMMAR_SETS = [
           "Spanish"
         ]
       }
-    ]
+    ],
+    "format": "write"
   },
   {
     "id": "grammar-commas",
@@ -1270,7 +1480,8 @@ const GRAMMAR_SETS = [
         ],
         "hint": "A comma alone cannot join two complete sentences. Use a period, a semicolon, or a connecting word."
       }
-    ]
+    ],
+    "format": "write"
   }
 ];
 
@@ -1286,7 +1497,14 @@ const GRAMMAR_SETS = [
   let completed = 0;
   let results = [];
   let locked = false;
+  let selectedChoiceIndex = null;
   let elements = {};
+
+  const escapeRegExp = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const capitalize = (value) => {
+    const text = String(value || "");
+    return text ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+  };
 
   const STOP_WORDS = new Set([
     "a", "an", "the", "and", "or", "but", "so", "to", "of", "in", "on", "at", "for", "with",
@@ -1297,10 +1515,132 @@ const GRAMMAR_SETS = [
     "no", "still", "one", "some", "very", "much", "more", "most", "than", "then", "there",
     "here", "into", "about", "if", "unless", "when", "because", "although", "who", "which",
     "what", "while", "also", "just", "only", "didn't", "doesn't", "isn't", "wasn't", "weren't",
-    "can't", "couldn't", "wouldn't", "shouldn't", "haven't", "hasn't", "hadn't"
+    "can't", "couldn't", "wouldn't", "shouldn't", "haven't", "hasn't", "hadn't", "any", "each",
+    "every", "called", "over", "up", "mr", "mrs", "ms", "mx", "dr", "st"
   ]);
 
-  const escapeRegExp = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const IRREGULAR = {
+    am: "be", is: "be", are: "be", was: "be", were: "be", be: "be", been: "be", being: "be",
+    has: "have", have: "have", had: "have", having: "have",
+    does: "do", do: "do", did: "do", done: "do", doing: "do",
+    went: "go", goes: "go", gone: "go", going: "go", go: "go",
+    wrote: "write", written: "write", writes: "write", writing: "write", write: "write",
+    gave: "give", given: "give", gives: "give", giving: "give", give: "give",
+    took: "take", taken: "take", takes: "take", taking: "take", take: "take",
+    came: "come", comes: "come", coming: "come", come: "come",
+    made: "make", makes: "make", making: "make", make: "make",
+    said: "say", says: "say", saying: "say", say: "say",
+    told: "tell", tells: "tell", telling: "tell", tell: "tell",
+    found: "find", finds: "find", finding: "find", find: "find",
+    built: "build", builds: "build", building: "build", build: "build",
+    kept: "keep", keeps: "keep", keeping: "keep", keep: "keep",
+    felt: "feel", feels: "feel", feeling: "feel", feel: "feel",
+    lost: "lose", loses: "lose", losing: "lose", lose: "lose",
+    left: "leave", leaves: "leave", leaving: "leave", leave: "leave",
+    held: "hold", holds: "hold", holding: "hold", hold: "hold",
+    threw: "throw", thrown: "throw", throws: "throw", throwing: "throw", throw: "throw",
+    knew: "know", known: "know", knows: "know", knowing: "know", know: "know",
+    ran: "run", runs: "run", running: "run", run: "run",
+    ate: "eat", eaten: "eat", eats: "eat", eating: "eat", eat: "eat",
+    saw: "see", seen: "see", sees: "see", seeing: "see", see: "see",
+    got: "get", gotten: "get", gets: "get", getting: "get", get: "get",
+    bought: "buy", buys: "buy", buying: "buy", buy: "buy",
+    brought: "bring", brings: "bring", bringing: "bring", bring: "bring",
+    thought: "think", thinks: "think", thinking: "think", think: "think",
+    taught: "teach", teaches: "teach", teaching: "teach", teach: "teach",
+    caught: "catch", catches: "catch", catching: "catch", catch: "catch",
+    stole: "steal", stolen: "steal", steals: "steal", stealing: "steal", steal: "steal",
+    drove: "drive", driven: "drive", drives: "drive", driving: "drive", drive: "drive",
+    read: "read", reads: "read", reading: "read",
+    sits: "sit", sat: "sit", sitting: "sit", sit: "sit",
+    sings: "sing", sang: "sing", sung: "sing", singing: "sing", sing: "sing",
+    falls: "fall", fell: "fall", fallen: "fall", falling: "fall", fall: "fall",
+    began: "begin", begun: "begin", begins: "begin", beginning: "begin", begin: "begin",
+    drank: "drink", drunk: "drink", drinks: "drink", drinking: "drink", drink: "drink",
+    swam: "swim", swum: "swim", swims: "swim", swimming: "swim", swim: "swim",
+    rose: "rise", risen: "rise", rises: "rise", rising: "rise", rise: "rise",
+    spoke: "speak", spoken: "speak", speaks: "speak", speaking: "speak", speak: "speak",
+    broke: "break", broken: "break", breaks: "break", breaking: "break", break: "break",
+    chose: "choose", chosen: "choose", chooses: "choose", choosing: "choose", choose: "choose",
+    froze: "freeze", frozen: "freeze", freezes: "freeze", freezing: "freeze", freeze: "freeze",
+    drove2: "drive",
+    understood: "understand", understands: "understand", understanding: "understand", understand: "understand"
+  };
+
+  const NON_ING = new Set([
+    "bring", "thing", "nothing", "something", "anything", "everything", "during", "spring",
+    "string", "cling", "fling", "swing", "wring", "morning", "ceiling", "darling", "evening",
+    "king", "ring", "wing", "sing", "ping", "sting", "sling"
+  ]);
+
+  function basicStem(raw) {
+    let w = raw;
+    if (w.length > 3 && w.endsWith("'s")) w = w.slice(0, -2);
+    if (w.length > 4 && w.endsWith("ies")) {
+      w = `${w.slice(0, -3)}y`;
+    } else if (w.length > 4 && w.endsWith("ied")) {
+      w = `${w.slice(0, -3)}y`;
+    } else if (w.length > 4 && w.endsWith("ing") && !NON_ING.has(w)) {
+      w = w.slice(0, -3);
+      if (/([b-df-hj-np-tv-z])\1$/.test(w)) w = w.slice(0, -1);
+    } else if (w.length > 4 && w.endsWith("ed")) {
+      w = w.slice(0, -2);
+      if (/([b-df-hj-np-tv-z])\1$/.test(w)) w = w.slice(0, -1);
+    } else if (w.length > 4 && w.endsWith("es")) {
+      const base = w.slice(0, -2);
+      if (/(?:s|x|z|ch|sh)$/.test(base) || /^(?:go|do)$/.test(base)) w = base;
+      else w = w.slice(0, -1);
+    } else if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) {
+      w = w.slice(0, -1);
+    }
+    if (w.length > 3 && w.endsWith("e")) w = w.slice(0, -1);
+    return w;
+  }
+
+  function stem(word) {
+    let w = String(word || "")
+      .toLowerCase()
+      .replace(/[‘’]/g, "'")
+      .replace(/[^a-z0-9']/g, "");
+    if (!w) return "";
+    if (w.length > 3 && w.endsWith("'s")) w = w.slice(0, -2);
+    if (Object.prototype.hasOwnProperty.call(IRREGULAR, w)) w = IRREGULAR[w];
+    return basicStem(w);
+  }
+
+  const SYNONYM_GROUPS = [
+    ["move", "go", "head", "walk", "relocate", "shift", "travel", "drive", "come", "rush", "hurry", "visit", "arrive"],
+    ["keep", "hold", "have", "own"],
+    ["grab", "get", "take", "snag"],
+    ["stay", "remain", "linger"],
+    ["quiet", "silent", "calm"],
+    ["packed", "crowded", "full", "busy", "jammed"],
+    ["house", "home", "residence"],
+    ["cancel", "scrap"],
+    ["start", "begin"],
+    ["end", "finish", "complete"],
+    ["big", "large", "huge"],
+    ["small", "little", "tiny"],
+    ["look", "see", "watch", "stare", "glance"],
+    ["buy", "purchase"],
+    ["answer", "respond", "reply"],
+    ["choose", "pick", "select"],
+    ["show", "display", "demonstrate"],
+    ["help", "assist", "aid"]
+  ];
+  const SYNONYM_MAP = new Map();
+  SYNONYM_GROUPS.forEach((group, index) => {
+    for (const word of group) {
+      const key = stem(word);
+      if (key && !SYNONYM_MAP.has(key)) SYNONYM_MAP.set(key, index);
+    }
+  });
+
+  function conceptOf(word) {
+    const value = stem(word);
+    if (!value) return "";
+    return SYNONYM_MAP.has(value) ? `group-${SYNONYM_MAP.get(value)}` : value;
+  }
 
   function normalizeCase(value) {
     return String(value || "")
@@ -1319,8 +1659,320 @@ const GRAMMAR_SETS = [
     return normalizeCase(value).toLowerCase();
   }
 
+  function matchText(value) {
+    return normalize(value)
+      .replace(/\bgoing\s+over\b/g, "reviewing")
+      .replace(/\bgone\s+over\b/g, "reviewed")
+      .replace(/\bgoes\s+over\b/g, "reviews")
+      .replace(/\bgo\s+over\b/g, "review")
+      .replace(/\bwent\s+over\b/g, "reviewed")
+      .replace(/\b(?:in|into|at)\s+(?:(?:the|his|her|their|our|my|a|an)\s+)?backyard\b/g, "behind house")
+      .replace(/\bnext\s+to\s+the\s+window\b/g, "by the window");
+  }
+
+  function tokensOf(value) {
+    return matchText(value).match(/[a-z0-9]+(?:'[a-z]+)?/g) || [];
+  }
+
+  function simpleWordSeq(value) {
+    return (normalize(value).match(/[a-z0-9]+(?:'[a-z]+)?/g) || []).join(" ");
+  }
+
+  function contentEntries(sentence) {
+    const words = tokensOf(sentence);
+    const entries = [];
+    const seen = new Set();
+    for (const word of words) {
+      if (word.length <= 1 || STOP_WORDS.has(word)) continue;
+      const key = `${word}|${conceptOf(word)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      entries.push({ display: word, concept: conceptOf(word) });
+    }
+    return entries;
+  }
+
+  function levenshtein(a, b) {
+    const first = String(a || "");
+    const second = String(b || "");
+    if (first === second) return 0;
+    if (!first.length) return second.length;
+    if (!second.length) return first.length;
+    const previous = new Array(second.length + 1);
+    const current = new Array(second.length + 1);
+    for (let j = 0; j <= second.length; j++) previous[j] = j;
+    for (let i = 1; i <= first.length; i++) {
+      current[0] = i;
+      for (let j = 1; j <= second.length; j++) {
+        const cost = first[i - 1] === second[j - 1] ? 0 : 1;
+        current[j] = Math.min(current[j - 1] + 1, previous[j] + 1, previous[j - 1] + cost);
+      }
+      for (let j = 0; j <= second.length; j++) previous[j] = current[j];
+    }
+    return previous[second.length];
+  }
+
+  function typoSuggestion(value, missingEntry, sourceConcepts) {
+    const expected = normalize(missingEntry.display).replace(/[^a-z0-9]/g, "");
+    if (expected.length < 4) return null;
+    const maxDistance = expected.length >= 7 ? 2 : expected.length >= 5 ? 2 : 1;
+    const missingConcept = missingEntry.concept;
+    let best = null;
+    for (const token of tokensOf(value)) {
+      if (token.length < 4 || STOP_WORDS.has(token)) continue;
+      const concept = conceptOf(token);
+      if (concept && concept !== missingConcept && sourceConcepts.has(concept)) continue;
+      const candidate = normalize(token).replace(/[^a-z0-9]/g, "");
+      if (!candidate || candidate === expected) continue;
+      if (Math.abs(candidate.length - expected.length) > maxDistance) continue;
+      const distance = levenshtein(candidate, expected);
+      if (distance > 0 && distance <= maxDistance && (!best || distance < best.distance)) {
+        best = { distance, suggestion: missingEntry.display };
+      }
+    }
+    return best ? best.suggestion : null;
+  }
+
+  function contentCheck(item, value) {
+    const responseTokens = tokensOf(value);
+    const matchedConcepts = new Set(responseTokens.map(conceptOf).filter(Boolean));
+    const sourceConcepts = new Set();
+    for (const sentence of item.sentences) {
+      for (const entry of contentEntries(sentence)) sourceConcepts.add(entry.concept);
+    }
+    let spelling = null;
+    let missingIndex = -1;
+    for (let index = 0; index < item.sentences.length; index++) {
+      const entries = contentEntries(item.sentences[index]);
+      if (!entries.length) continue;
+      const missing = entries.filter((entry) => !matchedConcepts.has(entry.concept));
+      const present = entries.length - missing.length;
+      for (const entry of missing) {
+        if (spelling) break;
+        spelling = typoSuggestion(value, entry, sourceConcepts);
+      }
+      const allowedMissing = Math.max(1, Math.floor(entries.length / 3));
+      if (present === 0 || missing.length > allowedMissing) {
+        missingIndex = index;
+        break;
+      }
+    }
+    return { spelling, missingIndex };
+  }
+
+  function matchedSentenceCounts(item, text) {
+    const concepts = new Set(tokensOf(text).map(conceptOf).filter(Boolean));
+    return item.sentences.map((sentence) =>
+      contentEntries(sentence).filter((entry) => concepts.has(entry.concept)).length
+    );
+  }
+
+  const ABBREVIATIONS = new Set(["mr", "mrs", "ms", "mx", "dr", "st", "vs", "jr", "sr", "etc"]);
+
+  function analyzeCaseTokens(text) {
+    const source = String(text || "").replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+    const regex = /[A-Za-zÀ-ÖØ-öø-ÿ]+(?:['-][A-Za-zÀ-ÖØ-öø-ÿ]+)*/g;
+    const tokens = [];
+    let match;
+    let prevEnd = 0;
+    let prevRaw = "";
+    let sentenceStart = true;
+    let quoteOpen = false;
+    let pendingQuoteStart = false;
+    while ((match = regex.exec(source))) {
+      const gap = source.slice(prevEnd, match.index);
+      if (prevEnd > 0) {
+        let boundary = false;
+        if (gap.includes("!") || gap.includes("?")) boundary = true;
+        else if (gap.includes(".")) {
+          const dots = (gap.match(/\./g) || []).length;
+          const abbreviationPeriod = ABBREVIATIONS.has(prevRaw.toLowerCase()) && dots === 1;
+          if (!abbreviationPeriod) boundary = true;
+        }
+        sentenceStart = boundary;
+      } else {
+        sentenceStart = true;
+      }
+      for (const char of gap) {
+        if (char === '"') {
+          quoteOpen = !quoteOpen;
+          pendingQuoteStart = quoteOpen;
+        }
+      }
+      const raw = match[0];
+      tokens.push({
+        raw,
+        lower: raw.toLowerCase(),
+        index: match.index,
+        sentenceStart,
+        quoteStart: pendingQuoteStart
+      });
+      pendingQuoteStart = false;
+      prevEnd = regex.lastIndex;
+      prevRaw = raw;
+    }
+    return { tokens, source };
+  }
+
+  function boundaryPositions(text) {
+    const source = String(text || "").replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+    const positions = [];
+    for (let i = 0; i < source.length; i++) {
+      const char = source[i];
+      if (char !== "." && char !== "!" && char !== "?") continue;
+      if (char === ".") {
+        if (i > 0 && i + 1 < source.length && /\d/.test(source[i - 1]) && /\d/.test(source[i + 1])) continue;
+        if (source[i - 1] === "." || source[i + 1] === ".") continue;
+        let j = i - 1;
+        while (j >= 0 && /[A-Za-z]/.test(source[j])) j--;
+        const beforeWord = source.slice(j + 1, i).toLowerCase();
+        if (ABBREVIATIONS.has(beforeWord)) continue;
+      }
+      positions.push(i);
+    }
+    return positions;
+  }
+
+  function countSentenceEnds(text) {
+    return boundaryPositions(text).length;
+  }
+
+  function hasMultipleSentences(text) {
+    const source = String(text || "").replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+    for (const position of boundaryPositions(source)) {
+      const remainder = source.slice(position + 1).replace(/^[\s"'”’)\]]+/, "");
+      if (/[A-Za-z0-9]/.test(remainder)) return true;
+    }
+    return false;
+  }
+
+  function finalPunctuationOk(text) {
+    return /[.!?]["'”’)\]]*$/.test(String(text || "").trim());
+  }
+
+  function extractProperNouns(sentences) {
+    const found = new Map();
+    for (const sentence of sentences || []) {
+      const { tokens } = analyzeCaseTokens(sentence);
+      for (const token of tokens) {
+        if (token.sentenceStart || token.quoteStart) continue;
+        if (token.lower === "i" || /^i'/.test(token.lower)) continue;
+        if (["the", "a", "an"].includes(token.lower)) continue;
+        if (!/^[A-ZÀ-ÖØ-Þ]/.test(token.raw)) continue;
+        if (!found.has(token.lower)) found.set(token.lower, token.raw);
+      }
+    }
+    return Array.from(found.values());
+  }
+
+  function expectedProperWords(set, item) {
+    if (set.punctuation === "capitalization") return item.requiredCaps || [];
+    return extractProperNouns(item.sentences || []);
+  }
+
+  function allowedCapWords(item) {
+    const allowed = new Set();
+    for (const answer of item.answers || []) {
+      const { tokens } = analyzeCaseTokens(answer);
+      for (const token of tokens) {
+        if (token.sentenceStart || token.quoteStart) continue;
+        if (token.lower === "i" || /^i'/.test(token.lower)) continue;
+        if (/^[A-ZÀ-ÖØ-Þ]/.test(token.raw)) allowed.add(token.lower);
+      }
+    }
+    return allowed;
+  }
+
+  function checkCapitalizationRules(set, item, value) {
+    const { tokens } = analyzeCaseTokens(value);
+    if (!tokens.length) return null;
+    const expected = expectedProperWords(set, item);
+    const expectedMap = new Map();
+    for (const word of expected) expectedMap.set(word.toLowerCase(), word);
+    const allowed = allowedCapWords(item);
+    for (const word of expected) allowed.add(word.toLowerCase());
+
+    for (const token of tokens) {
+      if (token.sentenceStart && /^[a-zà-öø-ÿ]/.test(token.raw)) {
+        return "Start the sentence with a capital letter.";
+      }
+    }
+    for (const token of tokens) {
+      if ((token.lower === "i" || /^i'/.test(token.lower)) && !/^I($|')/.test(token.raw)) {
+        return "Capitalize the pronoun I.";
+      }
+    }
+    for (const token of tokens) {
+      if (expectedMap.has(token.lower) && token.raw !== expectedMap.get(token.lower)) {
+        return `Check the capitalization of "${expectedMap.get(token.lower)}".`;
+      }
+    }
+    for (const token of tokens) {
+      if (token.quoteStart && !token.sentenceStart && /^[a-zà-öø-ÿ]/.test(token.raw)) {
+        return "Capitalize the first word inside the quotation marks.";
+      }
+    }
+    for (const token of tokens) {
+      if (token.sentenceStart || token.quoteStart) {
+        if (token.raw.length > 1 && /[A-ZÀ-Þ]/.test(token.raw.slice(1)) && token.raw !== token.raw.toUpperCase()) {
+          return `Check the capitalization of "${capitalize(token.lower)}".`;
+        }
+        continue;
+      }
+      if (token.lower === "i" || /^i'/.test(token.lower)) continue;
+      if (!/[A-ZÀ-Þ]/.test(token.raw)) continue;
+      if (expectedMap.has(token.lower)) continue;
+      const rest = token.raw.slice(1);
+      const normalCap = /^[A-ZÀ-Þ]/.test(token.raw) && rest === rest.toLowerCase();
+      if (normalCap) {
+        if (allowed.has(token.lower)) continue;
+        return `Don't capitalize "${token.raw}".`;
+      }
+      return `Check the capitalization of "${capitalize(token.lower)}".`;
+    }
+    return null;
+  }
+
+  function baselineHint(set, item, value) {
+    if (!finalPunctuationOk(value)) return "End the sentence with a period.";
+    return checkCapitalizationRules(set, item, value);
+  }
+
+  function cueRegex(cue) {
+    const pattern = escapeRegExp(cue).replace(/\s+/g, "\\s+");
+    return new RegExp(`\\b${pattern}\\b`, "gi");
+  }
+
+  function findAllCues(text, cue) {
+    const regex = cueRegex(cue);
+    const matches = [];
+    let match;
+    while ((match = regex.exec(text))) {
+      matches.push({ start: match.index, end: match.index + match[0].length, text: match[0] });
+      if (match[0].length === 0) regex.lastIndex += 1;
+    }
+    return matches;
+  }
+
+  function fuzzyCueSuggestion(text, cues) {
+    const tokens = text.match(/[a-z0-9]+(?:'[a-z]+)?/g) || [];
+    for (const cue of cues) {
+      if (cue.includes(" ")) continue;
+      const expected = cue.toLowerCase();
+      if (expected.length < 4) continue;
+      const maxDistance = expected.length >= 7 ? 2 : expected.length >= 5 ? 2 : 1;
+      for (const token of tokens) {
+        if (token === expected || token.length < 4) continue;
+        if (Math.abs(token.length - expected.length) > maxDistance) continue;
+        const distance = levenshtein(token, expected);
+        if (distance > 0 && distance <= maxDistance) return cue;
+      }
+    }
+    return null;
+  }
+
   function containsCue(text, cue) {
-    return new RegExp(`(^|[^a-z])${escapeRegExp(cue.toLowerCase())}(?=[^a-z]|$)`).test(text);
+    return findAllCues(text, cue).length > 0;
   }
 
   function cueList(cues) {
@@ -1346,191 +1998,472 @@ const GRAMMAR_SETS = [
     }[relation] || "The two ideas need a different connection.";
   }
 
-  const FINITE_WORDS = new Set([
-    "am", "is", "are", "was", "were", "be", "been", "being", "has", "have", "had", "do", "does",
-    "did", "will", "would", "can", "could", "should", "may", "might", "must"
-  ]);
-  const SUBJECT_WORDS = new Set([
-    "i", "you", "he", "she", "it", "we", "they", "this", "that", "there", "someone", "somebody", "everyone", "nobody"
-  ]);
-
-  function tokenList(value) {
-    return String(value || "").toLowerCase().match(/[a-z0-9']+/g) || [];
+  function result(correct, feedback) {
+    return { correct, feedback };
   }
 
-  function isFragmentFix(item, normalized) {
-    if (currentSet?.punctuation !== "fragment") return false;
-    const source = normalize(item.sentences[0]);
-    if (!source || normalized === source || !normalized.includes(source)) return false;
-    const addedTokens = tokenList(normalized.replace(source, " "));
-    if (addedTokens.length < 2) return false;
-    const addedContent = addedTokens.filter((word) => !STOP_WORDS.has(word) && !(word.length > 4 && word.endsWith("ly")));
-    const hasFinite = addedTokens.some((word) => FINITE_WORDS.has(word));
-    const hasSubject = addedTokens.some((word) => SUBJECT_WORDS.has(word));
-    if (!addedContent.length && !hasFinite) return false;
-    return hasFinite || addedContent.length >= 2 || (hasSubject && addedContent.length >= 1);
+  function goodWrite(set) {
+    return result(true, `Strong sentence. ${set.rule}`);
   }
 
-  function capitalizationHint(item, value) {
-    const original = String(value || "")
-      .replace(/[‘’]/g, "'")
-      .replace(/[“”]/g, '"')
-      .replace(/\s+/g, " ")
-      .trim();
-    if (!original) return "";
-    if (/^["']*[a-z]/.test(original)) return "Start the sentence with a capital letter.";
-    const boundary = /([.!?])\s+([a-z][a-z'’-]*)/g;
-    let match;
-    while ((match = boundary.exec(original))) {
-      const before = original.slice(0, match.index);
-      if (/\b(?:mr|mrs|ms|mx|dr|st)$/i.test(before)) continue;
-      return `Capitalize "${match[2]}" after the sentence ending.`;
-    }
-    if (/(^|[^A-Za-z])i([^A-Za-z]|$)/.test(original)) return "Capitalize the pronoun I.";
-    for (const word of item.requiredCaps || []) {
-      const re = new RegExp(`\\b${escapeRegExp(word)}\\b`, "gi");
-      const found = original.match(re) || [];
-      if (found.length && found.some((entry) => entry !== word)) return `Check the capitalization of "${word}".`;
-    }
-    return item.hint;
-  }
-
-  function stemWord(word) {
-    let value = String(word || "").replace(/'s$/, "");
-    if (value.length > 5 && value.endsWith("ing")) return value.slice(0, -3);
-    if (value.length > 4 && value.endsWith("ies")) return `${value.slice(0, -3)}y`;
-    if (value.length > 3 && value.endsWith("s") && !value.endsWith("ss")) return value.slice(0, -1);
-    return value;
-  }
-
-  function contentWords(text) {
-    const words = normalize(text).match(/[a-z0-9']+/g) || [];
-    return words.filter((word) => word.length > 1 && !STOP_WORDS.has(word));
-  }
-
-  function missingIdeaHint(item, normalized) {
-    const responseStems = new Set((normalized.match(/[a-z0-9']+/g) || []).map(stemWord));
-    let best = null;
-    item.sentences.forEach((sentence, index) => {
-      const words = contentWords(sentence);
-      if (!words.length) return;
-      const missing = words.filter((word) => !responseStems.has(stemWord(word)));
-      if (!missing.length) return;
-      const ratio = missing.length / words.length;
-      if (!best || missing.length > best.missing.length || (missing.length === best.missing.length && ratio > best.ratio)) {
-        best = { index, sentence, words, missing, ratio };
-      }
-    });
-    if (!best) return null;
-    const total = best.words.length;
-    const fullyMissing = best.missing.length === total;
-    const meaningfulGap = fullyMissing || best.missing.length >= 2 || (total <= 2 && best.missing.length >= 1);
-    if (!meaningfulGap) return null;
-    return `Keep the idea from sentence ${best.index + 1}: "${best.sentence}"`;
-  }
-
-  function separateSentencesHint(item, normalized) {
-    if (item.sentences.length < 2) return null;
-    const first = normalize(item.sentences[0]);
-    const second = normalize(item.sentences[1]);
-    if (normalized.includes(`${first}.`) || normalized.includes(`${second}.`) || normalized === `${first} ${second}`) {
-      return "This is still two sentences. Join them into one sentence with the right connecting word.";
+  function contentHint(set, item, value) {
+    const content = contentCheck(item, value);
+    if (content.spelling) return `Proofread your work. Check the spelling of "${content.spelling}".`;
+    if (content.missingIndex >= 0) {
+      const label = set.punctuation === "comma"
+        ? "Keep the idea from the prompt"
+        : `Keep the idea from sentence ${content.missingIndex + 1}`;
+      return `${label}: "${item.sentences[content.missingIndex]}"`;
     }
     return null;
   }
 
-  function analyze(item, value) {
-    const normalized = normalize(value);
-    if (!normalized) return "";
+  function multipleSentenceHint(set) {
+    if (set.punctuation === "appositive") return "This is still two sentences. Combine them into one sentence with an appositive.";
+    if (set.punctuation === "relative") return "This is still two sentences. Join them into one sentence with a relative clause.";
+    return "This is still two sentences. Join them into one sentence with the right connecting word.";
+  }
 
-    if (currentSet.punctuation === "capitalization") {
-      return capitalizationHint(item, value);
-    }
-
-    const separate = separateSentencesHint(item, normalized);
-    if (separate) return separate;
-
-    if (currentSet.punctuation === "passive") {
-      const marker = (item.passiveMarkers || []).find((phrase) => normalized.includes(phrase));
-      if (marker) return "That still uses passive voice. Put the person doing the action first and use an active verb.";
-    }
-
-    const relationHint = missingIdeaHint(item, normalized);
-    if (relationHint) return relationHint;
-
-    if (currentSet.punctuation === "passive") return item.hint;
-
-    if (currentSet.punctuation === "fragment") {
-      const source = normalize(item.sentences[0]);
-      if (normalized === source) return `This is still a fragment. ${item.hint}`;
-      if (normalized.includes(source)) return `This is still a fragment. Add a subject, a verb, or an independent clause.`;
-      return `Keep the fragment's words and turn it into a complete sentence. ${item.hint}`;
-    }
-
-    if (currentSet.punctuation === "comma") {
-      return item.hint;
-    }
-
+  function resolveCue(set, item, normalized) {
     const accepted = item.acceptedCues || [];
-    const allCues = currentSet.cues || [];
-    const usedCues = allCues.filter((cue) => containsCue(normalized, cue));
+    const allCues = set.cues || [];
+    const acceptedUsed = accepted.filter((cue) => containsCue(normalized, cue));
+    if (acceptedUsed.length) return { cue: acceptedUsed[0] };
+    const used = allCues.filter((cue) => containsCue(normalized, cue));
+    if (used.length) {
+      return { hint: `${relationText(item.relation)} Use ${cueList(accepted)} to join the ideas instead.` };
+    }
+    const typo = fuzzyCueSuggestion(normalized, accepted.length ? accepted : allCues);
+    if (typo) return { hint: `Proofread your work. Check the spelling of "${typo}".` };
+    return { hint: `Use ${cueList(accepted)} to connect the two ideas.` };
+  }
 
-    if (accepted.length) {
-      const cue = accepted.find((candidate) => usedCues.includes(candidate));
-      if (!cue) {
-        if (usedCues.length) return `${relationText(item.relation)} Use ${cueList(accepted)} to join the ideas instead.`;
-        return `Use ${cueList(accepted)} to connect the two ideas.`;
+  function swappedOrderHint(item, normalized, splitIndex) {
+    const before = normalized.slice(0, splitIndex);
+    const after = normalized.slice(splitIndex);
+    const beforeCounts = matchedSentenceCounts(item, before);
+    const afterCounts = matchedSentenceCounts(item, after);
+    if (beforeCounts[1] > beforeCounts[0] && afterCounts[0] > afterCounts[1]) {
+      return "Keep the ideas in the same order as the prompt: sentence 1 comes before sentence 2.";
+    }
+    return null;
+  }
+
+  function gradeCompound(set, item, value) {
+    const content = contentHint(set, item, value);
+    if (content) return result(false, content);
+    const normalized = normalize(value);
+    const cueInfo = resolveCue(set, item, normalized);
+    if (cueInfo.hint) return result(false, cueInfo.hint);
+    const cue = cueInfo.cue;
+    const matches = findAllCues(normalized, cue);
+    const match = matches.find((entry) => normalized.slice(0, entry.start).trimEnd().endsWith(",")) || matches[0];
+    const before = normalized.slice(0, match.start);
+    const after = normalized.slice(match.end);
+    if (!before.trim()) {
+      return result(false, `Start with the first idea, then join the second idea with ", ${cue}".`);
+    }
+    const trimmedBefore = before.trimEnd();
+    if (trimmedBefore.endsWith(";")) {
+      return result(false, `Use a comma before ${cue}, not a semicolon.`);
+    }
+    if (!trimmedBefore.endsWith(",")) {
+      return result(false, `Put a comma before ${cue} when it joins two complete ideas.`);
+    }
+    if (/^\s*,/.test(after)) {
+      return result(false, `Don't put a comma after ${cue}.`);
+    }
+    if (!["contrast", "addition", "choice"].includes(item.relation)) {
+      const swapped = swappedOrderHint(item, normalized, match.start);
+      if (swapped) return result(false, swapped);
+    }
+    const base = baselineHint(set, item, value);
+    if (base) return result(false, base);
+    return goodWrite(set);
+  }
+
+  function gradeSemicolon(set, item, value) {
+    const content = contentHint(set, item, value);
+    if (content) return result(false, content);
+    const normalized = normalize(value);
+    const cueInfo = resolveCue(set, item, normalized);
+    if (cueInfo.hint) return result(false, cueInfo.hint);
+    const cue = cueInfo.cue;
+    const cueMatch = findAllCues(normalized, cue)[0];
+    const before = normalized.slice(0, cueMatch.start);
+    const after = normalized.slice(cueMatch.end);
+    const trimmedBefore = before.trimEnd();
+    const semicolonIndex = normalized.indexOf(";");
+    if (semicolonIndex === -1) {
+      if (/[.!?]\s*$/.test(trimmedBefore)) {
+        return result(false, `Use a semicolon before ${cue} and keep the two ideas in one sentence.`);
       }
-
-      if (currentSet.punctuation === "semicolon") {
-        const index = normalized.indexOf(cue);
-        const before = normalized.slice(0, index);
-        const after = normalized.slice(index + cue.length);
-        if (!before.includes(";")) return `Put a semicolon before ${cue}.`;
-        if (!/^\s*,/.test(after)) return `Add a comma after ${cue}.`;
+      return result(false, `Put a semicolon before ${cue}.`);
+    }
+    if (semicolonIndex > cueMatch.start) {
+      return result(false, `Put the semicolon before ${cue}, between the two complete ideas.`);
+    }
+    const clauseStart = /;\s*$/.test(trimmedBefore);
+    if (clauseStart) {
+      if (!/^\s*,/.test(after)) return result(false, `Add a comma after ${cue}.`);
+    } else {
+      if (!trimmedBefore.endsWith(",")) {
+        return result(false, `Set ${cue} off with commas: add a comma before ${cue}.`);
       }
+      if (!/^\s*,/.test(after)) {
+        return result(false, `Set ${cue} off with commas: add a comma after ${cue}.`);
+      }
+    }
+    if (item.relation !== "contrast") {
+      const swapped = swappedOrderHint(item, normalized, semicolonIndex + 1);
+      if (swapped) return result(false, swapped);
+    }
+    const base = baselineHint(set, item, value);
+    if (base) return result(false, base);
+    return goodWrite(set);
+  }
 
-      if (currentSet.punctuation === "compound") {
-        const index = normalized.indexOf(cue);
-        if (!normalized.slice(0, index).trimEnd().endsWith(",")) {
-          return `Put a comma before ${cue} when it joins two complete ideas.`;
+  function gradeDependent(set, item, value) {
+    const content = contentHint(set, item, value);
+    if (content) return result(false, content);
+    const normalized = normalize(value);
+    const cueInfo = resolveCue(set, item, normalized);
+    if (cueInfo.hint) return result(false, cueInfo.hint);
+    const cue = cueInfo.cue;
+    const cueMatch = findAllCues(normalized, cue)[0];
+    const before = normalized.slice(0, cueMatch.start);
+    const opening = !before.trim();
+    const dependentIndex = Number.isInteger(item.dependentIndex) ? item.dependentIndex : 0;
+    const dependentSentence = item.sentences[dependentIndex];
+    const independentSentence = item.sentences[dependentIndex === 0 ? 1 : 0];
+
+    const checkDependentSpan = (span) => {
+      const spanConcepts = new Set(tokensOf(span).map(conceptOf).filter(Boolean));
+      const depEntries = contentEntries(dependentSentence);
+      const indepEntries = contentEntries(independentSentence);
+      const depPresent = depEntries.filter((entry) => spanConcepts.has(entry.concept)).length;
+      const indepPresent = indepEntries.filter((entry) => spanConcepts.has(entry.concept)).length;
+      if (depPresent === 0 && indepPresent > 0) {
+        return `Keep the ${cue} clause about the idea from sentence ${dependentIndex + 1}: "${dependentSentence}"`;
+      }
+      return null;
+    };
+
+    if (opening) {
+      const commaIndex = normalized.indexOf(",", cueMatch.end);
+      if (commaIndex === -1) {
+        return result(false, `Add a comma after the opening ${cue} clause.`);
+      }
+      const span = normalized.slice(cueMatch.end, commaIndex);
+      if (!span.trim()) {
+        return result(false, `Put the comma after the opening ${cue} clause, not right after ${cue}.`);
+      }
+      const afterComma = normalized.slice(commaIndex + 1).trimStart();
+      const doubleWord = afterComma.match(/^(so|but|and)\b/);
+      if (doubleWord) {
+        return result(false, `Use either ${cue} or ${doubleWord[1]}, not both. Drop the extra joining word.`);
+      }
+      const spanHint = checkDependentSpan(span);
+      if (spanHint) return result(false, spanHint);
+      const spanConcepts = new Set(tokensOf(span).map(conceptOf).filter(Boolean));
+      const indepEntries = contentEntries(independentSentence);
+      const indepInsideSpan = indepEntries.filter((entry) => spanConcepts.has(entry.concept)).length;
+      if (indepInsideSpan > 0) {
+        return result(false, `Add the comma after the opening ${cue} clause, before the second idea.`);
+      }
+    } else {
+      const commaBefore = new RegExp(`,\\s*${escapeRegExp(cue).replace(/\s+/g, "\\s+")}\\b`, "i");
+      if (commaBefore.test(normalized)) {
+        return result(false, `No comma is needed before ${cue} when the dependent clause comes second.`);
+      }
+      const spanHint = checkDependentSpan(normalized.slice(cueMatch.end));
+      if (spanHint) return result(false, spanHint);
+    }
+    const base = baselineHint(set, item, value);
+    if (base) return result(false, base);
+    return goodWrite(set);
+  }
+
+  function appositiveSegmentHint(item, normalized) {
+    const first = normalize(item.sentences[0]);
+    const second = normalize(item.sentences[1]);
+    const firstConcepts = new Set(contentEntries(item.sentences[0]).map((entry) => entry.concept));
+    const secondConcepts = new Set(contentEntries(item.sentences[1]).map((entry) => entry.concept));
+    const overlap = (text) => {
+      const concepts = tokensOf(text).map(conceptOf);
+      const firstHits = concepts.filter((concept) => firstConcepts.has(concept)).length;
+      const secondHits = concepts.filter((concept) => secondConcepts.has(concept)).length;
+      return { firstHits, secondHits };
+    };
+    const firstMatch = first.match(/^(.+?)\s+is\s+(.+?)\.?$/);
+    const subjectPhrase = firstMatch ? firstMatch[1].trim() : "";
+    const parts = normalized.split(",");
+    if (parts.length === 2) {
+      const before = parts[0].trim();
+      if (subjectPhrase && (before === subjectPhrase || before.includes(subjectPhrase))) {
+        return "Check the commas around the appositive. In the middle of a sentence it needs one on each side.";
+      }
+      const beforeOverlap = overlap(before);
+      if (beforeOverlap.secondHits > 0 || beforeOverlap.firstHits === 0) {
+        return "Put the commas around the appositive, the phrase that renames the subject.";
+      }
+      const afterOverlap = overlap(parts[1]);
+      if (afterOverlap.secondHits === 0) {
+        return "Add the rest of the sentence after the appositive.";
+      }
+      return null;
+    }
+    if (parts.length === 3) {
+      const middle = parts[1].trim();
+      const middleOverlap = overlap(middle);
+      if (middleOverlap.firstHits === 0 || middleOverlap.secondHits > 0) {
+        return "Put the commas around the appositive, the phrase that renames the subject.";
+      }
+      const beforeOverlap = overlap(parts[0]);
+      const afterOverlap = overlap(parts[2]);
+      if (beforeOverlap.firstHits === 0 || beforeOverlap.secondHits > 0 || afterOverlap.secondHits === 0) {
+        return "Put the commas around the appositive and keep the subject before it.";
+      }
+      return null;
+    }
+    return null;
+  }
+
+  function gradeAppositive(set, item, value) {
+    const content = contentHint(set, item, value);
+    if (content) return result(false, content);
+    const normalized = normalize(value);
+    const relativeWord = normalized.match(/\b(who|which|that)\b/);
+    if (relativeWord) {
+      return result(false, `Turn the description into an appositive instead of a relative clause. Drop "${relativeWord[1]}" and set the description off with commas.`);
+    }
+    const commas = (normalized.match(/,/g) || []).length;
+    if (commas === 0) {
+      return result(false, "An appositive needs commas around it. When it starts the sentence, use one comma after it.");
+    }
+    if (commas > 2) {
+      return result(false, "Check the commas around the appositive. Use one comma after a leading appositive or two commas around one in the middle.");
+    }
+    const segmentHint = appositiveSegmentHint(item, normalized);
+    if (segmentHint) return result(false, segmentHint);
+    const duplicatedPronoun = normalized.match(/,\s*(he|she|it|they)\s+/);
+    if (duplicatedPronoun) {
+      return result(false, `Drop the extra pronoun "${duplicatedPronoun[1]}" after the appositive. The noun before the comma is already the subject.`);
+    }
+    const appositivePart = normalized.split(",")[1]?.trim() || "";
+    const linkingVerb = appositivePart.match(/^(is|are|was|were)\b/);
+    if (linkingVerb) {
+      return result(false, `Drop the linking verb "${linkingVerb[1]}" when the description becomes an appositive.`);
+    }
+    const base = baselineHint(set, item, value);
+    if (base) return result(false, base);
+    return goodWrite(set);
+  }
+
+  function gradeRelative(set, item, value) {
+    const content = contentHint(set, item, value);
+    if (content) return result(false, content);
+    const normalized = normalize(value);
+    const antecedent = normalize(item.antecedent || "");
+    const accepted = item.acceptedCues || ["who", "that"];
+    if (normalized.includes(",")) {
+      return result(false, "Leave out the commas. The relative clause is needed to identify the noun.");
+    }
+    const relativeAfterNoun = antecedent
+      ? normalized.match(new RegExp(`\\b${escapeRegExp(antecedent)}\\s+(who|which|that|whose|whom)\\b`))
+      : null;
+    const anyPronoun = normalized.match(/\b(who|which|that|whose|whom)\b/);
+    if (!relativeAfterNoun && !anyPronoun) {
+      return result(false, `Use ${cueList(accepted)} to join the ideas as a relative clause.`);
+    }
+    const pronoun = relativeAfterNoun ? relativeAfterNoun[1] : anyPronoun[1];
+    const placedAfterNoun = Boolean(relativeAfterNoun);
+    if (!placedAfterNoun) {
+      return result(false, `Put the relative clause right after "${item.antecedent}": ${item.antecedent} ${pronoun} ...`);
+    }
+    const person = accepted.includes("who");
+    if (person && (pronoun === "which" || pronoun === "whose" || pronoun === "whom")) {
+      if (pronoun === "which") {
+        return result(false, `Use who or that to join the ideas instead. "Which" is for things, and "${item.antecedent}" is a person.`);
+      }
+      return result(false, `Use who or that to join the ideas instead. "${capitalize(pronoun)}" does not fit "${item.antecedent}" here.`);
+    }
+    if (!person && pronoun === "who") {
+      return result(false, `Use which or that to join the ideas instead. "Who" is for people, and "${item.antecedent}" is a thing.`);
+    }
+    if (!["who", "which", "that"].includes(pronoun)) {
+      return result(false, `Use ${cueList(accepted)} to join the ideas as a relative clause.`);
+    }
+    const extraPronoun = normalized.match(new RegExp(`\\b${pronoun}\\s+(he|she|it|they)\\b`));
+    if (extraPronoun) {
+      return result(false, `Drop the extra pronoun "${extraPronoun[1]}" after "${pronoun}". The relative pronoun already stands for it.`);
+    }
+    const base = baselineHint(set, item, value);
+    if (base) return result(false, base);
+    return goodWrite(set);
+  }
+
+  function gradeCapitalization(set, item, value) {
+    const responseWords = simpleWordSeq(value);
+    const references = [item.sentences.join(" "), ...(item.answers || [])].map(simpleWordSeq);
+    if (!references.includes(responseWords)) {
+      return result(false, "Keep the rest of the wording the same as the prompt. Check for missing or extra words.");
+    }
+    if (!finalPunctuationOk(value)) {
+      return result(false, "End each sentence with a period.");
+    }
+    const expectedEnds = countSentenceEnds(item.sentences.join(" "));
+    if (countSentenceEnds(value) < expectedEnds) {
+      return result(false, "Keep each sentence separate and end each one with a period.");
+    }
+    const capHint = checkCapitalizationRules(set, item, value);
+    if (capHint) return result(false, capHint);
+    return goodWrite(set);
+  }
+
+  function gradeComma(set, item, value) {
+    const content = contentHint(set, item, value);
+    if (content) return result(false, content);
+    const s = normalize(value);
+    const commaCount = (s.match(/,/g) || []).length;
+    let hint = null;
+
+    if (item.id === "comma-1") {
+      if (/^i\s+went\s+to\s+the\s+zoo/.test(s) && !/zoo\s*,/.test(s)) {
+        hint = item.hint;
+      } else if (!/zoo\s*,/.test(s)) {
+        hint = item.hint;
+      } else if (!/market\s*,/.test(s)) {
+        hint = "Add a comma after fish market, before and, to complete the list.";
+      } else if (!/,\s*and\s+(?:the\s+)?bank\b/.test(s)) {
+        hint = "Add a comma before and in the list, after fish market.";
+      } else if (commaCount > 2) {
+        hint = "Check for an extra comma. The list only needs commas after zoo and fish market.";
+      }
+    } else if (item.id === "comma-2") {
+      const introIndex = s.indexOf("as i was buying the fish");
+      if (introIndex > 0) {
+        if (/,\s*as\s+i\s+was\s+buying\s+the\s+fish\b/.test(s)) {
+          hint = "No comma is needed before the trailing As I was buying the fish clause.";
+        } else if (!/as\s+i\s+was\s+buying\s+the\s+fish\b/.test(s)) {
+          hint = item.hint;
         }
+      } else if (!/fish\s*,\s*i\b/.test(s)) {
+        hint = item.hint;
+      } else if (commaCount > 1) {
+        hint = "Check for an extra comma. Only the opening phrase needs a comma after it.";
       }
-
-      if (currentSet.punctuation === "dependent") {
-        const opening = new RegExp(`^${escapeRegExp(cue)}\\b`).test(normalized);
-        if (opening && !normalized.includes(",")) {
-          return `Add a comma after the opening ${cue} clause.`;
-        }
-        if (!opening && normalized.includes(`, ${cue}`)) {
-          return `No comma is needed before ${cue} when the dependent clause comes second.`;
-        }
+    } else if (item.id === "comma-3") {
+      if (/;\s*so\b/.test(s)) {
+        hint = "Use a comma before so when it joins two complete ideas, not a semicolon.";
+      } else if (!/,\s*so\b/.test(s)) {
+        hint = item.hint;
+      } else if (commaCount > 1) {
+        hint = "Check for an extra comma. Only put a comma before so.";
       }
-
-      if (currentSet.punctuation === "relative") {
-        if (normalized.includes(",")) {
-          return "Leave out the commas. The relative clause is needed to identify the noun.";
+    } else if (item.id === "comma-4") {
+      if (/new\s*,\s*penguin\b/.test(s)) {
+        hint = "Don't put a comma between the last adjective and the noun.";
+      } else if (!/beautiful\s*,\s*brave\s*,\s*new\b/.test(s)) {
+        hint = item.hint;
+      } else if (commaCount > 2) {
+        hint = "Check for an extra comma. Only the three adjectives need commas between them.";
+      }
+    } else if (item.id === "comma-5") {
+      const hasWeekday = /wednesday\s*,\s*october\b/.test(s);
+      const hasDay = /13\s*,\s*2020\b/.test(s);
+      const hasYear = /2020\s*,/.test(s);
+      if (/^on\s*,/.test(s)) {
+        hint = "Don't put a comma after On.";
+      } else if (!hasWeekday || !hasDay || !hasYear) {
+        if (!hasWeekday && !hasDay && !hasYear) hint = item.hint;
+        else if (!hasWeekday) hint = "Put a comma between the weekday and the month.";
+        else if (!hasDay) hint = "Put a comma between the day and the year.";
+        else hint = "Put a comma after the year to close the date.";
+      } else if (commaCount > 3) {
+        hint = "Check for an extra comma in the date.";
+      }
+    } else if (item.id === "comma-6") {
+      if (!/welcome\s+home\s*,\s*"\s*i\s+said\b/.test(s)) {
+        if (/welcome\s+home\s*"\s*,\s*i\s+said\b/.test(s)) {
+          hint = "Put the comma inside the quotation marks, before the closing quote.";
+        } else if (/welcome\s+home\s*\.\s*"\s*i\s+said\b/.test(s)) {
+          hint = "Use a comma, not a period, after the quoted words before I said.";
+        } else {
+          hint = item.hint;
         }
-        return "The joining word is close. Put the relative clause right after the noun it describes.";
+      } else if (commaCount > 1) {
+        hint = "Check for an extra comma. Only the dialogue tag needs a comma.";
+      }
+    } else if (item.id === "comma-7") {
+      const splice = /igloo\s*,\s*(?!and\b|but\b|so\b|yet\b|nor\b|for\b|as\b|because\b|since\b|while\b|when\b|where\b|which\b|who\b|although\b|though\b|singing\b)\w+/.test(s);
+      if (splice) {
+        hint = item.hint;
+      } else if (/igloo\s+he\s+sings\b/.test(s)) {
+        hint = "Separate the two complete ideas with a period, a semicolon, or a comma plus a connecting word.";
+      } else {
+        const fixed = /igloo\s*[;.]\s*(?:he\s+)?sings\b/.test(s)
+          || /igloo\s*,\s*(?:and|but|so|yet|nor|for|as|because|since|while|when|where|which|who|although|though)\b/.test(s)
+          || /igloo\s+and\s+sings\b/.test(s)
+          || /igloo\s*,\s*singing\b/.test(s);
+        if (!fixed) hint = item.hint;
       }
     }
 
-    if (currentSet.punctuation === "appositive") {
-      const commas = (normalized.match(/,/g) || []).length;
-      if (commas === 0) return "An appositive needs commas around it. When it starts the sentence, use one comma after it.";
-      if (commas === 1) return "Check the commas around the appositive. In the middle of a sentence it needs one on each side.";
-    }
+    if (hint) return result(false, hint);
+    const base = baselineHint(set, item, value);
+    if (base) return result(false, base);
+    return goodWrite(set);
+  }
 
-    if (currentSet.punctuation === "compound") {
-      return "That's close. Check the word order and keep both ideas in one sentence.";
+  function gradeWrite(set, item, value) {
+    const original = String(value || "").trim();
+    if (!original) return result(false, "Write a sentence first.");
+    if (set.punctuation === "capitalization") return gradeCapitalization(set, item, original);
+    if (set.punctuation === "comma") return gradeComma(set, item, original);
+    if (hasMultipleSentences(original)) return result(false, multipleSentenceHint(set));
+    if (set.punctuation === "compound") return gradeCompound(set, item, original);
+    if (set.punctuation === "semicolon") return gradeSemicolon(set, item, original);
+    if (set.punctuation === "dependent") return gradeDependent(set, item, original);
+    if (set.punctuation === "appositive") return gradeAppositive(set, item, original);
+    if (set.punctuation === "relative") return gradeRelative(set, item, original);
+    return result(false, "Check the sentence against the prompt and try again.");
+  }
+
+  function gradeChoice(set, item, optionIndex) {
+    const option = item.options?.[optionIndex];
+    if (!option) return result(false, "Choose an answer first.");
+    if (option.correct) {
+      return result(true, `Strong choice. ${option.rationale} ${set.rule}`);
     }
-    if (currentSet.punctuation === "semicolon") {
-      return "That's close. Check the words around the transition and keep both ideas in one sentence.";
+    return result(false, `Not quite. ${option.rationale}`);
+  }
+
+  function findSetItem(itemId) {
+    for (const set of GRAMMAR_SETS) {
+      for (const item of set.items) {
+        if (item.id === itemId) return { set, item };
+      }
     }
-    if (currentSet.punctuation === "dependent") {
-      return "That's close. Check the word order and whether the dependent clause needs a comma.";
+    return null;
+  }
+
+  function evaluate(itemId, response) {
+    const found = findSetItem(itemId);
+    if (!found) return result(false, "Unknown prompt.");
+    if (found.item.kind === "choice") {
+      let index = typeof response === "number" ? response : -1;
+      if (index < 0 && typeof response === "string") {
+        const target = normalize(response);
+        index = found.item.options.findIndex((option) => normalize(option.text) === target);
+      }
+      return gradeChoice(found.set, found.item, index);
     }
-    return "That's close. Check the word order and compare it with the hint.";
+    return gradeWrite(found.set, found.item, String(response ?? ""));
+  }
+
+  function isChoiceSet(set) {
+    return set?.format === "choice" || Boolean(set?.items?.length && set.items.every((item) => item.kind === "choice"));
   }
 
   function loadProgress() {
@@ -1565,10 +2498,16 @@ const GRAMMAR_SETS = [
   }
 
   function modelAnswer(item) {
+    if (item.kind === "choice") {
+      return item.options.find((option) => option.correct)?.text || "";
+    }
     return item.answers?.[0] || "";
   }
 
   function promptText(item) {
+    if (item.kind === "choice") {
+      return item.sentences.length ? `${item.prompt} ${item.sentences.join(" ")}` : item.prompt;
+    }
     return item.sentences.join(" ");
   }
 
@@ -1589,7 +2528,8 @@ const GRAMMAR_SETS = [
     titleLine.append(makeEl("span", "set-tag", "Grammar"));
     main.append(titleLine);
     const mastered = masteredCount(set);
-    main.append(makeEl("p", "set-meta", `${set.items.length} prompts · ${mastered} of ${set.items.length} mastered`));
+    const itemLabel = isChoiceSet(set) ? "questions" : "prompts";
+    main.append(makeEl("p", "set-meta", `${set.items.length} ${itemLabel} · ${mastered} of ${set.items.length} mastered`));
     const action = makeEl("button", "button set-start grammar-start", "Practice");
     action.type = "button";
     action.setAttribute("aria-label", `Practice grammar: ${set.title}`);
@@ -1690,6 +2630,7 @@ const GRAMMAR_SETS = [
     completed = 0;
     results = [];
     locked = false;
+    selectedChoiceIndex = null;
     elements.title.textContent = set.title;
     elements.skill.textContent = set.skill;
     elements.skillNote.textContent = set.description;
@@ -1701,7 +2642,8 @@ const GRAMMAR_SETS = [
   function updateProgress() {
     const total = currentSet ? currentSet.items.length : 0;
     const pct = total ? Math.round((completed / total) * 100) : 0;
-    elements.progressLabel.textContent = `Prompt ${Math.min(currentIndex + 1, total)} of ${total}`;
+    const unit = isChoiceSet(currentSet) ? "Question" : "Prompt";
+    elements.progressLabel.textContent = `${unit} ${Math.min(currentIndex + 1, total)} of ${total}`;
     elements.masteryLabel.textContent = `${masteredCount(currentSet)} of ${total} mastered`;
     elements.bar.style.width = `${pct}%`;
     elements.progress.setAttribute("aria-valuenow", String(completed));
@@ -1711,6 +2653,7 @@ const GRAMMAR_SETS = [
   function renderSentences(item) {
     const single = item.sentences.length === 1;
     elements.sentences.replaceChildren();
+    elements.sentences.hidden = item.sentences.length === 0;
     elements.sentences.classList.toggle("single", single);
     item.sentences.forEach((sentence, index) => {
       const line = makeEl("p", "grammar-sentence");
@@ -1722,11 +2665,48 @@ const GRAMMAR_SETS = [
 
   function renderCues() {
     elements.cues.replaceChildren();
+    elements.cues.hidden = !currentSet.cues.length;
     if (!currentSet.cues.length) return;
     elements.cues.append(makeEl("span", "grammar-cue-label", "Join with"));
     currentSet.cues.forEach((cue) => {
       elements.cues.append(makeEl("span", "grammar-cue", cue));
     });
+  }
+
+  function renderChoices(item) {
+    elements.choices.replaceChildren();
+    item.options.forEach((option, index) => {
+      const btn = makeEl("button", "option-btn grammar-choice");
+      btn.type = "button";
+      btn.setAttribute("aria-pressed", "false");
+      btn.dataset.choiceIndex = String(index);
+      const row = makeEl("div", "option-row");
+      row.append(makeEl("kbd", null, String(index + 1)));
+      row.append(makeEl("span", "option-text", option.text));
+      btn.append(row);
+      const rationale = makeEl("div", "option-rationale", option.rationale);
+      rationale.hidden = true;
+      btn.append(rationale);
+      btn.addEventListener("click", () => selectChoice(index));
+      elements.choices.append(btn);
+    });
+  }
+
+  function selectChoice(index) {
+    if (locked || !currentItem() || currentItem().kind !== "choice") return;
+    const buttons = [...elements.choices.querySelectorAll(".grammar-choice")];
+    const button = buttons[index];
+    if (!button || button.disabled) return;
+    selectedChoiceIndex = index;
+    buttons.forEach((entry, entryIndex) => {
+      const selected = entryIndex === index;
+      entry.classList.toggle("selected", selected);
+      entry.setAttribute("aria-pressed", String(selected));
+    });
+    elements.check.disabled = false;
+    elements.check.textContent = currentAttempts ? "Check again" : "Check answer";
+    window.QuizzySound?.select?.();
+    elements.check.focus({ preventScroll: true });
   }
 
   function renderQuestion() {
@@ -1735,13 +2715,16 @@ const GRAMMAR_SETS = [
       showResult();
       return;
     }
+    const choice = item.kind === "choice";
     currentAttempts = 0;
     currentRevealed = false;
     locked = false;
-    elements.kindBadge.textContent = "Write one";
+    selectedChoiceIndex = null;
+    elements.kindBadge.textContent = choice ? "Multiple choice" : "Write one";
     elements.skillBadge.textContent = currentSet.skill;
     elements.attemptLabel.textContent = "Attempt 1";
-    elements.instruction.textContent = currentSet.instruction;
+    elements.instruction.textContent = choice ? item.prompt : currentSet.instruction;
+    elements.questionTitle.textContent = choice ? item.prompt : "Practice prompt";
     elements.feedback.textContent = "";
     elements.feedback.className = "grammar-feedback";
     elements.hintBox.hidden = true;
@@ -1752,15 +2735,22 @@ const GRAMMAR_SETS = [
     elements.modelBox.hidden = true;
     elements.check.hidden = false;
     elements.check.disabled = true;
-    elements.check.textContent = "Check sentence";
+    elements.check.textContent = choice ? "Check answer" : "Check sentence";
     elements.next.hidden = true;
-    elements.writeArea.hidden = false;
+    elements.writeArea.hidden = choice;
+    elements.choiceArea.hidden = !choice;
+    elements.choices.replaceChildren();
     elements.input.value = "";
     elements.input.readOnly = false;
-    elements.keys.textContent = "Enter checks";
+    elements.keys.textContent = choice ? "1–4 select · Enter checks" : "Enter checks";
     renderSentences(item);
     renderCues();
-    elements.input.focus({ preventScroll: true });
+    if (choice) {
+      renderChoices(item);
+      elements.choices.querySelector(".grammar-choice")?.focus({ preventScroll: true });
+    } else {
+      elements.input.focus({ preventScroll: true });
+    }
     updateProgress();
   }
 
@@ -1789,9 +2779,24 @@ const GRAMMAR_SETS = [
     elements.model.hidden = true;
     elements.modelBox.hidden = true;
     elements.next.hidden = false;
-    elements.next.textContent = currentIndex + 1 >= currentSet.items.length ? "See results" : "Next prompt";
+    const unit = item.kind === "choice" ? "question" : "prompt";
+    elements.next.textContent = currentIndex + 1 >= currentSet.items.length ? "See results" : `Next ${unit}`;
     elements.next.focus();
     window.recordDailyAnswer?.(mastered);
+  }
+
+  function markChoiceLocked(correctIndex) {
+    const buttons = [...elements.choices.querySelectorAll(".grammar-choice")];
+    buttons.forEach((button, index) => {
+      button.disabled = true;
+      button.setAttribute("aria-disabled", "true");
+      if (index === correctIndex) {
+        button.classList.add("correct");
+        button.classList.remove("wrong");
+        const rationale = button.querySelector(".option-rationale");
+        if (rationale) rationale.hidden = false;
+      }
+    });
   }
 
   function checkAnswer(event) {
@@ -1800,20 +2805,63 @@ const GRAMMAR_SETS = [
     const item = currentItem();
     if (!item) return;
 
+    if (item.kind === "choice") {
+      if (selectedChoiceIndex === null) return;
+      const option = item.options[selectedChoiceIndex];
+      if (!option) return;
+      const button = elements.choices.querySelector(`[data-choice-index="${selectedChoiceIndex}"]`);
+      if (option.correct) {
+        const firstTry = currentAttempts === 0 && !currentRevealed;
+        const mastered = !currentRevealed;
+        markChoiceLocked(selectedChoiceIndex);
+        const outcome = gradeChoice(currentSet, item, selectedChoiceIndex);
+        elements.feedback.className = "grammar-feedback good";
+        elements.feedback.textContent = outcome.feedback;
+        window.QuizzySound?.correct(1);
+        finishItem(item, mastered, firstTry);
+        return;
+      }
+      const wrongIndex = selectedChoiceIndex;
+      currentAttempts += 1;
+      currentRevealed = false;
+      if (button) {
+        button.classList.remove("selected");
+        button.classList.add("wrong");
+        button.setAttribute("aria-pressed", "false");
+        button.disabled = true;
+        button.setAttribute("aria-disabled", "true");
+        const rationale = button.querySelector(".option-rationale");
+        if (rationale) rationale.hidden = false;
+      }
+      selectedChoiceIndex = null;
+      elements.attemptLabel.textContent = `Attempt ${currentAttempts + 1}`;
+      elements.check.disabled = true;
+      elements.check.textContent = "Check answer";
+      elements.feedback.className = "grammar-feedback bad";
+      elements.feedback.textContent = gradeChoice(currentSet, item, wrongIndex).feedback;
+      window.recordDailyAnswer?.(false);
+      window.QuizzySound?.wrong();
+      if (currentAttempts >= 2) {
+        elements.hintBox.hidden = false;
+        elements.hintBox.textContent = item.hint;
+        elements.hint.textContent = "Hide hint";
+      }
+      if (currentAttempts >= 3) elements.model.hidden = false;
+      elements.choices.querySelector(".grammar-choice:not(:disabled)")?.focus({ preventScroll: true });
+      return;
+    }
+
     const value = elements.input.value.trim();
     if (!value) {
       elements.input.focus();
       return;
     }
-    const normalized = normalize(value);
-    const normalizedCase = normalizeCase(value);
-    const accepted = (item.answers || []).map((answer) => currentSet.caseSensitive ? normalizeCase(answer) : normalize(answer));
-    const matchesAnswer = currentSet.caseSensitive ? accepted.includes(normalizedCase) : accepted.includes(normalized);
-    if (matchesAnswer || isFragmentFix(item, normalized)) {
+    const outcome = gradeWrite(currentSet, item, value);
+    if (outcome.correct) {
       const firstTry = currentAttempts === 0 && !currentRevealed;
       const mastered = !currentRevealed;
       elements.feedback.className = "grammar-feedback good";
-      elements.feedback.textContent = `Strong sentence. ${currentSet.rule}`;
+      elements.feedback.textContent = outcome.feedback;
       elements.input.readOnly = true;
       window.QuizzySound?.correct(1);
       finishItem(item, mastered, firstTry);
@@ -1824,7 +2872,7 @@ const GRAMMAR_SETS = [
     elements.attemptLabel.textContent = `Attempt ${currentAttempts + 1}`;
     elements.check.textContent = "Check again";
     elements.feedback.className = "grammar-feedback bad";
-    elements.feedback.textContent = analyze(item, value);
+    elements.feedback.textContent = outcome.feedback;
     window.recordDailyAnswer?.(false);
     window.QuizzySound?.wrong();
     if (currentAttempts >= 2) {
@@ -1843,8 +2891,9 @@ const GRAMMAR_SETS = [
     locked = true;
     saveItemProgress(item.id, currentAttempts, false, false);
     recordResult(item, currentAttempts, false, false, true);
+    const label = item.kind === "choice" ? "Correct answer" : "Model sentence";
     elements.modelBox.replaceChildren(
-      makeEl("span", "grammar-model-label", "Model sentence"),
+      makeEl("span", "grammar-model-label", label),
       makeEl("span", "grammar-model-text", modelAnswer(item))
     );
     elements.modelBox.hidden = false;
@@ -1852,11 +2901,21 @@ const GRAMMAR_SETS = [
     elements.check.hidden = true;
     elements.hint.hidden = true;
     elements.hintBox.hidden = true;
-    elements.input.readOnly = true;
+    if (item.kind === "choice") {
+      const correctIndex = item.options.findIndex((option) => option.correct);
+      markChoiceLocked(correctIndex);
+      elements.choices.querySelectorAll(".grammar-choice").forEach((button) => button.classList.remove("selected"));
+      selectedChoiceIndex = null;
+    } else {
+      elements.input.readOnly = true;
+    }
     elements.feedback.className = "grammar-feedback";
-    elements.feedback.textContent = "Read the model sentence, then carry the pattern into the next prompt.";
+    elements.feedback.textContent = item.kind === "choice"
+      ? "Read why the answer is right, then carry the pattern into the next question."
+      : "Read the model sentence, then carry the pattern into the next prompt.";
     elements.next.hidden = false;
-    elements.next.textContent = currentIndex + 1 >= currentSet.items.length ? "See results" : "Next prompt";
+    const unit = item.kind === "choice" ? "question" : "prompt";
+    elements.next.textContent = currentIndex + 1 >= currentSet.items.length ? "See results" : `Next ${unit}`;
     elements.next.focus();
   }
 
@@ -1872,8 +2931,8 @@ const GRAMMAR_SETS = [
 
   function showResult() {
     const total = currentSet.items.length;
-    const mastered = results.filter((result) => result.mastered).length;
-    const firstTry = results.filter((result) => result.firstTry).length;
+    const mastered = results.filter((entry) => entry.mastered).length;
+    const firstTry = results.filter((entry) => entry.firstTry).length;
     elements.card.hidden = true;
     elements.result.hidden = false;
     elements.resultScore.textContent = `${mastered}/${total}`;
@@ -1882,18 +2941,18 @@ const GRAMMAR_SETS = [
       ? "Review the prompts below, then run the set again."
       : "Every prompt is strong. Run the set again whenever you want a warm-up.";
     elements.resultMastery.textContent = `${masteredCount(currentSet)} of ${total} mastered on this device.`;
-    const review = results.filter((result) => !result.mastered || !result.firstTry);
+    const review = results.filter((entry) => !entry.mastered || !entry.firstTry);
     elements.missed.replaceChildren();
     if (!review.length) {
       elements.missed.append(makeEl("p", "grammar-empty-review", "No review items. Every prompt was strong on the first try."));
     } else {
-      review.forEach((result) => {
+      review.forEach((entry) => {
         const card = makeEl("div", "missed-item");
-        card.append(makeEl("p", "missed-q", promptText(result.item)));
+        card.append(makeEl("p", "missed-q", promptText(entry.item)));
         const answer = makeEl("p", "missed-a");
-        answer.append(makeEl("b", null, "Model"), document.createTextNode(` ${modelAnswer(result.item)}`));
+        answer.append(makeEl("b", null, "Model"), document.createTextNode(` ${modelAnswer(entry.item)}`));
         card.append(answer);
-        card.append(makeEl("p", "missed-r", result.revealed ? "Model shown" : `${result.attempts} attempt${result.attempts === 1 ? "" : "s"}`));
+        card.append(makeEl("p", "missed-r", entry.revealed ? "Model shown" : `${entry.attempts} attempt${entry.attempts === 1 ? "" : "s"}`));
         elements.missed.append(card);
       });
     }
@@ -1904,8 +2963,16 @@ const GRAMMAR_SETS = [
   function restart() {
     if (!currentSet) return;
     startSession(currentSet);
-    elements.input.focus({ preventScroll: true });
+    if (isChoiceSet(currentSet)) elements.choices.querySelector(".grammar-choice")?.focus({ preventScroll: true });
+    else elements.input.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: document.body.classList.contains("no-motion") ? "auto" : "smooth" });
+  }
+
+  function modalOpen() {
+    return ["shop", "duel", "online-panel", "settings-panel"].some((id) => {
+      const el = document.getElementById(id);
+      return el && !el.hidden;
+    });
   }
 
   function init() {
@@ -1921,6 +2988,7 @@ const GRAMMAR_SETS = [
       progress: document.getElementById("grammar-progress"),
       bar: document.getElementById("grammar-bar"),
       card: document.getElementById("grammar-card"),
+      questionTitle: document.getElementById("grammar-question-title"),
       kindBadge: document.getElementById("grammar-kind-badge"),
       skillBadge: document.getElementById("grammar-skill-badge"),
       attemptLabel: document.getElementById("grammar-attempt-label"),
@@ -1929,6 +2997,8 @@ const GRAMMAR_SETS = [
       cues: document.getElementById("grammar-cues"),
       form: document.getElementById("grammar-form"),
       writeArea: document.getElementById("grammar-write-area"),
+      choiceArea: document.getElementById("grammar-choice-area"),
+      choices: document.getElementById("grammar-choices"),
       input: document.getElementById("grammar-answer"),
       feedback: document.getElementById("grammar-feedback"),
       hint: document.getElementById("grammar-hint"),
@@ -1961,6 +3031,24 @@ const GRAMMAR_SETS = [
     elements.restart.addEventListener("click", restart);
     elements.resultBack.addEventListener("click", close);
     elements.back.addEventListener("click", close);
+    document.addEventListener("keydown", (event) => {
+      if (!view || view.hidden || modalOpen()) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const item = currentItem();
+      if (!item || item.kind !== "choice") return;
+      if (event.target.matches("input, textarea, select, [contenteditable='true']")) return;
+      const number = parseInt(event.key, 10);
+      if (number >= 1 && number <= item.options.length) {
+        event.preventDefault();
+        selectChoice(number - 1);
+      } else if (event.key === "Enter") {
+        if (event.target.closest("button")) return;
+        if (!elements.check.disabled) {
+          event.preventDefault();
+          checkAnswer(event);
+        }
+      }
+    });
     window.addEventListener("hashchange", () => {
       if (!window.location.hash.startsWith("#grammar/")) hide();
     });
@@ -1976,6 +3064,7 @@ const GRAMMAR_SETS = [
     hide,
     filterSets,
     createGroup,
-    masteredCount
+    masteredCount,
+    evaluate
   };
 })();
