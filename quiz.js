@@ -855,9 +855,16 @@ function renderQuizLibrary() {
     sections.push(section);
   });
 
-  quizGridEl.replaceChildren(...sections);
-  if (libraryEmptyEl) libraryEmptyEl.hidden = filtered.length > 0;
-  if (libraryCountEl) libraryCountEl.textContent = `${filtered.length} of ${quizzes.length} sets`;
+  const grammar = window.QuizzyGrammar;
+  const grammarSets = grammar ? grammar.filterSets(activeFilter, query) : [];
+  const grammarSection = grammarSets.length ? grammar.createGroup(grammarSets) : null;
+  const allSections = grammarSection ? [grammarSection, ...sections] : sections;
+  const filteredCount = filtered.length + grammarSets.length;
+  const totalCount = quizzes.length + (grammar?.sets?.length || 0);
+
+  quizGridEl.replaceChildren(...allSections);
+  if (libraryEmptyEl) libraryEmptyEl.hidden = filteredCount > 0;
+  if (libraryCountEl) libraryCountEl.textContent = `${filteredCount} of ${totalCount} sets`;
   syncSelectionUI();
 }
 
@@ -907,6 +914,7 @@ function activateQuiz(id) {
 function showHome() {
   clearAuto();
   cardModeActive = false;
+  window.QuizzyGrammar?.hide();
   if (studyViewEl) studyViewEl.hidden = true;
   if (homeViewEl) homeViewEl.hidden = false;
   document.title = "quizzy · study sets";
@@ -917,7 +925,7 @@ function showHome() {
 
 function goHome() {
   window.QuizzyOnline?.leaveDuel();
-  if (window.location.hash.startsWith("#quiz/") || window.location.hash.startsWith("#set/")) window.location.hash = "";
+  if (window.location.hash.startsWith("#quiz/") || window.location.hash.startsWith("#set/") || window.location.hash.startsWith("#grammar")) window.location.hash = "";
   else showHome();
 }
 
@@ -926,8 +934,19 @@ function startCombinedFromHash(ids) {
 }
 
 function routeFromHash() {
+  const grammarMatch = window.location.hash.match(/^#grammar\/(.+)$/);
   const singleMatch = window.location.hash.match(/^#quiz\/(.+)$/);
   const setMatch = window.location.hash.match(/^#set\/(.+)$/);
+  if (grammarMatch) {
+    let id = "";
+    try {
+      id = decodeURIComponent(grammarMatch[1]);
+    } catch (_) {}
+    if (window.QuizzyGrammar?.open(id)) return;
+    window.location.hash = "";
+    showHome();
+    return;
+  }
   if (singleMatch) {
     let id = "";
     try {
@@ -1156,8 +1175,12 @@ function initLibrary() {
     renderQuizLibrary();
   });
   document.getElementById("instant-play")?.addEventListener("click", instantPlay);
+  document.getElementById("start-grammar-cta")?.addEventListener("click", () => {
+    window.QuizzyGrammar?.navigate("grammar-joining-ideas");
+  });
   document.getElementById("browse-quizzes")?.addEventListener("click", () => {
     document.getElementById("library")?.scrollIntoView({ behavior: document.body.classList.contains("no-motion") ? "auto" : "smooth" });
+    document.getElementById("library-title")?.focus({ preventScroll: true });
   });
   document.getElementById("start-selected")?.addEventListener("click", startSelectedSession);
   document.getElementById("clear-selection")?.addEventListener("click", () => {
@@ -2340,7 +2363,7 @@ if (quizSelectEl) {
 }
 
 document.addEventListener("keydown", (e) => {
-  const overlayOpen = ["shop", "duel", "online-panel", "settings-panel"].some((id) => {
+  const overlayOpen = ["shop", "duel", "online-panel", "settings-panel", "grammar-view"].some((id) => {
     const el = document.getElementById(id);
     return el && !el.hidden;
   });
@@ -2902,6 +2925,7 @@ initSettings();
 initDialogFocusTrap();
 initStudyCountdown();
 initLibrary();
+window.QuizzyGrammar?.init();
 updateCoinsUI();
 refreshBJ();
 refreshRO();

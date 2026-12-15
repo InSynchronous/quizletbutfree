@@ -130,13 +130,19 @@ try {
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForTimeout(700);
 
-  assert.equal(await page.locator(".set-group").count(), 3);
-  assert.equal(await page.locator(".set-row").count(), 14);
-  assert.equal(await page.locator("#library-count").textContent(), "14 of 14 sets");
+  assert.equal(await page.locator(".set-group").count(), 4);
+  assert.equal(await page.locator(".set-row").count(), 23);
+  assert.equal(await page.locator("#library-count").textContent(), "23 of 23 sets");
+  assert.equal(await page.locator(".front-hero").isVisible(), true);
+  assert.match(await page.locator("#home-title").textContent(), /English IA/);
+  assert.equal(await page.locator(".front-preview").isVisible(), true);
+  assert.equal(await page.locator("#start-grammar-cta").isVisible(), true);
+  assert.equal(await page.locator("#browse-quizzes").isVisible(), true);
+  assert.match(await page.locator(".front-footnote").textContent(), /9 grammar skills/);
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "light");
   assert.equal(await page.evaluate(() => document.documentElement.style.colorScheme), "light");
   await checkA11y("home");
-  pass("library renders 14 sets in 3 groups");
+  pass("library renders 23 sets in 4 groups");
 
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("skip-link")), true);
@@ -145,6 +151,22 @@ try {
   await page.waitForTimeout(200);
   assert.equal(await page.evaluate(() => document.activeElement?.id), "main-content");
   pass("skip link appears and moves focus to main");
+
+  await page.click("#browse-quizzes");
+  await page.waitForTimeout(500);
+  assert.ok((await page.locator("#library").evaluate((el) => el.getBoundingClientRect().top)) < 220, "browse sets should scroll to the library");
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "library-title");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.click("#start-grammar-cta");
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator("#grammar-view").isVisible(), true);
+  assert.equal(await page.evaluate(() => window.location.hash), "#grammar/grammar-joining-ideas");
+  assert.equal(await page.locator("#grammar-kind-badge").textContent(), "Write one");
+  await page.click("#grammar-back");
+  await page.waitForTimeout(250);
+  assert.equal(await page.locator("#home-view").isVisible(), true);
+  assert.equal(await page.evaluate(() => window.location.hash), "");
+  pass("front page buttons open grammar and jump to the library");
 
   await page.click("#settings-open");
   assert.equal(await page.locator("#settings-panel").isVisible(), true);
@@ -239,6 +261,10 @@ try {
   assert.equal(await page.locator(".set-row").count(), 6);
   assert.equal(await page.locator(".set-group").count(), 1);
   await page.fill("#quiz-search", "");
+  await page.click('[data-filter="Grammar"]');
+  assert.equal(await page.locator(".set-row").count(), 9);
+  assert.equal(await page.locator(".set-group").count(), 1);
+  assert.equal(await page.locator(".set-group-title").textContent(), "Grammar");
   await page.click('[data-filter="A Christmas Carol"]');
   assert.equal(await page.locator(".set-row").count(), 7);
   await page.click('[data-filter="Farewell to Manzanar"]');
@@ -246,11 +272,14 @@ try {
   await page.click('[data-filter="The Odyssey"]');
   assert.equal(await page.locator(".set-row").count(), 1);
   await page.click('[data-filter="all"]');
-  assert.equal(await page.locator(".set-row").count(), 14);
+  assert.equal(await page.locator(".set-row").count(), 23);
+  await page.fill("#quiz-search", "relative");
+  assert.equal(await page.locator(".set-row").count(), 1);
+  assert.match(await page.locator(".set-group-title").textContent(), /^Grammar$/);
   await page.fill("#quiz-search", "zzzz");
   assert.equal(await page.locator("#library-empty").isVisible(), true);
   await page.click("#clear-filters");
-  assert.equal(await page.locator(".set-row").count(), 14);
+  assert.equal(await page.locator(".set-row").count(), 23);
   await page.locator(".set-row", { hasText: "Stave 1" }).locator(".set-title").click();
   await page.waitForTimeout(250);
   assert.equal(await page.locator("#study-view").isVisible(), true);
@@ -258,6 +287,261 @@ try {
   await page.waitForTimeout(200);
   assert.equal(await page.locator("#home-view").isVisible(), true);
   pass("search, filters, empty state, slash shortcut, row click");
+
+  await page.locator(".set-row", { hasText: "Joining ideas" }).locator(".set-start").click();
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => window.location.hash), "#grammar/grammar-joining-ideas");
+  assert.equal(await page.locator("#grammar-view").isVisible(), true);
+  assert.equal(await page.locator("#home-view").isVisible(), false);
+  assert.equal(await page.locator("#grammar-kind-badge").textContent(), "Write one");
+  assert.equal(await page.locator(".grammar-choice").count(), 0);
+  assert.equal(await page.locator("#grammar-write-area").isVisible(), true);
+  assert.equal(await page.locator("#grammar-progress-label").textContent(), "Prompt 1 of 7");
+  assert.equal(await page.locator("#grammar-progress").getAttribute("aria-valuenow"), "0");
+  assert.equal(await page.locator("#grammar-mastery-label").textContent(), "0 of 7 mastered");
+  assert.match(await page.locator("#grammar-instruction").textContent(), /Combine the sentences/);
+  assert.equal(await page.locator("#grammar-cues .grammar-cue").count(), 4);
+  await checkA11y("grammar write");
+
+  await page.click("#grammar-hint");
+  assert.equal(await page.locator("#grammar-hint-box").isVisible(), true);
+  assert.match(await page.locator("#grammar-hint-box").textContent(), /comma and so/);
+  assert.equal(await page.locator("#grammar-hint").textContent(), "Hide hint");
+  await page.click("#grammar-hint");
+  assert.equal(await page.locator("#grammar-hint-box").isVisible(), false);
+
+  await page.fill("#grammar-answer", "The library closes at six so the study group moved to a late café.");
+  await page.click("#grammar-check");
+  await page.waitForTimeout(100);
+  assert.match(await page.locator("#grammar-feedback").textContent(), /Put a comma before so/);
+  assert.equal(await page.locator("#grammar-attempt-label").textContent(), "Attempt 2");
+  await page.fill("#grammar-answer", "The library closes at six, so the study group went to a late cafe.");
+  await page.click("#grammar-check");
+  await page.waitForTimeout(100);
+  assert.match(await page.locator("#grammar-feedback").textContent(), /^Strong sentence\./);
+  assert.equal(await page.locator("#grammar-answer").getAttribute("readonly"), "");
+  assert.equal(await page.locator("#grammar-next").isVisible(), true);
+  assert.equal(await page.locator("#grammar-progress").getAttribute("aria-valuenow"), "1");
+  await checkA11y("grammar write graded");
+  await page.click("#grammar-next");
+  await page.waitForTimeout(100);
+
+  await page.fill("#grammar-answer", "The wind picked up, so the team held practice indoors.");
+  await page.press("#grammar-answer", "Enter");
+  await page.waitForTimeout(100);
+  assert.match(await page.locator("#grammar-feedback").textContent(), /^Strong sentence\./);
+  await page.click("#grammar-next");
+  await page.waitForTimeout(100);
+
+  assert.equal(await page.locator("#grammar-progress-label").textContent(), "Prompt 3 of 7");
+  await page.fill("#grammar-answer", "The study room was full, so we moved.");
+  await page.click("#grammar-check");
+  await page.waitForTimeout(100);
+  assert.match(await page.locator("#grammar-feedback").textContent(), /Keep the idea from sentence 2/);
+  await page.fill("#grammar-answer", "The study room was full, so we moved to the quiet corner near the window.");
+  await page.click("#grammar-check");
+  await page.waitForTimeout(100);
+  assert.match(await page.locator("#grammar-feedback").textContent(), /^Strong sentence\./);
+  await page.click("#grammar-next");
+  await page.waitForTimeout(100);
+
+  await page.fill("#grammar-answer", "The final draft was four pages, but the first draft was twelve pages.");
+  await page.click("#grammar-check");
+  await page.waitForTimeout(100);
+  assert.match(await page.locator("#grammar-feedback").textContent(), /^Strong sentence\./);
+  await page.click("#grammar-next");
+  await page.waitForTimeout(100);
+
+  await page.fill("#grammar-answer", "You can review the notes tonight, so you can review them before class tomorrow.");
+  await page.click("#grammar-check");
+  await page.waitForTimeout(100);
+  assert.match(await page.locator("#grammar-feedback").textContent(), /offers another option/);
+  assert.match(await page.locator("#grammar-feedback").textContent(), /Use or to join the ideas instead/);
+  await page.click("#grammar-check");
+  await page.waitForTimeout(80);
+  assert.equal(await page.locator("#grammar-hint-box").isVisible(), true);
+  assert.match(await page.locator("#grammar-hint-box").textContent(), /Put a comma before or/);
+  assert.equal(await page.locator("#grammar-model").isVisible(), false);
+  await page.click("#grammar-check");
+  await page.waitForTimeout(80);
+  assert.equal(await page.locator("#grammar-model").isVisible(), true);
+  await page.click("#grammar-model");
+  await page.waitForTimeout(100);
+  assert.equal(await page.locator("#grammar-model-box").isVisible(), true);
+  assert.match(await page.locator("#grammar-model-box").textContent(), /You can review the notes tonight, or you can review them before class tomorrow\./);
+  assert.equal(await page.locator("#grammar-next").isVisible(), true);
+  await page.click("#grammar-next");
+  await page.waitForTimeout(100);
+
+  await page.fill("#grammar-answer", "The bus arrived early, so we had time to grab a coffee.");
+  await page.click("#grammar-check");
+  await page.waitForTimeout(100);
+  assert.match(await page.locator("#grammar-feedback").textContent(), /^Strong sentence\./);
+  await page.click("#grammar-next");
+  await page.waitForTimeout(100);
+  await page.fill("#grammar-answer", "The café opens at nine, and the library opens at eight.");
+  await page.click("#grammar-check");
+  await page.waitForTimeout(100);
+  assert.match(await page.locator("#grammar-feedback").textContent(), /^Strong sentence\./);
+  assert.equal(await page.locator("#grammar-next").textContent(), "See results");
+  await page.click("#grammar-next");
+  await page.waitForTimeout(120);
+
+  assert.equal(await page.locator("#grammar-result").isVisible(), true);
+  assert.equal(await page.locator("#grammar-card").isVisible(), false);
+  assert.equal(await page.locator("#grammar-result-score").textContent(), "6/7");
+  assert.match(await page.locator("#grammar-result-summary").textContent(), /4 of 7 strong on the first try\. 6 of 7 mastered in this session\./);
+  assert.equal(await page.locator(".missed-item").count(), 3);
+  const savedGrammar = await page.evaluate(() => JSON.parse(localStorage.getItem("quizzy-grammar-v1")));
+  const masteredIds = Object.entries(savedGrammar.items).filter(([, entry]) => entry.mastered).map(([id]) => id);
+  assert.equal(masteredIds.length, 6);
+  assert.equal(savedGrammar.items["joining-choice-1"].mastered, true);
+  assert.equal(savedGrammar.items["joining-choice-1"].firstTry, false);
+  assert.equal(savedGrammar.items["adverb-3"], undefined);
+  assert.equal(await page.evaluate(() => document.activeElement?.id), "grammar-result-title");
+  await checkA11y("grammar result");
+
+  await page.click("#grammar-restart");
+  await page.waitForTimeout(150);
+  assert.equal(await page.locator("#grammar-card").isVisible(), true);
+  assert.equal(await page.locator("#grammar-result").isVisible(), false);
+  assert.equal(await page.locator("#grammar-progress-label").textContent(), "Prompt 1 of 7");
+  assert.equal(await page.locator("#grammar-progress").getAttribute("aria-valuenow"), "0");
+  await page.click("#grammar-back");
+  await page.waitForTimeout(250);
+  assert.equal(await page.locator("#home-view").isVisible(), true);
+  assert.equal(await page.locator("#grammar-view").isVisible(), false);
+  assert.equal(await page.evaluate(() => window.location.hash), "");
+  const joiningRow = page.locator(".set-row", { hasText: "Joining ideas" });
+  assert.match(await joiningRow.locator(".set-meta").textContent(), /7 prompts · 6 of 7 mastered/);
+  pass("grammar typed prompts accept variants, give relevant hints, and save mastery");
+
+  const dailyAfterGrammar = await page.evaluate(() => {
+    const activity = JSON.parse(localStorage.getItem("quizzy-activity-v1"));
+    return Object.values(activity.days).reduce((sum, day) => sum + day.answered, 0);
+  });
+  assert.equal(dailyAfterGrammar, 11);
+  await page.evaluate(() => localStorage.removeItem("quizzy-activity-v1"));
+  pass("grammar answers count toward the daily goal");
+
+  const grammarCases = [
+    {
+      hash: "#grammar/grammar-conjunctive-adverbs",
+      title: "Conjunctive adverbs",
+      wrong: "The road was flooded, therefore, the field trip moved to next week.",
+      hint: /Put a semicolon before therefore/,
+      wrongTwo: "The road was flooded; therefore the field trip moved to next week.",
+      hintTwo: /Add a comma after therefore/,
+      valid: "The road was flooded; the field trip, therefore, moved to next week."
+    },
+    {
+      hash: "#grammar/grammar-complex-sentences",
+      title: "Complex sentences",
+      wrong: "We kept our coats on, because the room was cold.",
+      hint: /No comma is needed before because/,
+      wrongTwo: "Because the room was cold we kept our coats on.",
+      hintTwo: /Add a comma after the opening because clause/,
+      valid: "We kept our coats on because it was cold in the room."
+    },
+    {
+      hash: "#grammar/grammar-appositives",
+      title: "Appositives",
+      wrong: "My uncle, a botanist keeps a greenhouse behind his house.",
+      hint: /one on each side/,
+      wrongTwo: "My uncle a botanist keeps a greenhouse behind his house.",
+      hintTwo: /An appositive needs commas/,
+      valid: "A botanist, my uncle keeps a greenhouse behind his house."
+    },
+    {
+      hash: "#grammar/grammar-relative-clauses",
+      title: "Relative clauses",
+      wrong: "The student, who wrote the winning essay is in my history class.",
+      hint: /Leave out the commas/,
+      wrongTwo: "The student which wrote the winning essay is in my history class.",
+      hintTwo: /Use who or that to join the ideas instead/,
+      valid: "The student that is in my history class wrote the winning essay."
+    }
+  ];
+  const classroomCases = [
+    {
+      hash: "#grammar/grammar-passive-voice",
+      title: "Active and passive voice",
+      wrong: "The ball was kicked to Felix.",
+      hint: /still uses passive voice/,
+      valid: "Megan kicked the ball over to Felix."
+    },
+    {
+      hash: "#grammar/grammar-fragments",
+      title: "Fragments",
+      wrong: "Going to the mall.",
+      hint: /still a fragment/,
+      valid: "My sister was going to the mall."
+    },
+    {
+      hash: "#grammar/grammar-capitalization",
+      title: "Capitalization",
+      wrong: "She said, “dogs are not the only creatures that bite.”",
+      hint: /Check the capitalization of "Dogs"/,
+      wrongTwo: "she said, “Dogs are not the only creatures that bite.”",
+      hintTwo: /Start the sentence with a capital letter/,
+      valid: "“Dogs are not the only creatures that bite,” she said."
+    },
+    {
+      hash: "#grammar/grammar-commas",
+      title: "Commas",
+      wrong: "I went to the zoo the fish market and the bank.",
+      hint: /Separate all three items in the list/,
+      valid: "I visited the zoo, the fish market, and the bank."
+    }
+  ];
+  for (const item of [...grammarCases, ...classroomCases]) {
+    await page.goto(`${BASE}${item.hash}`, { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(300);
+    assert.equal(await page.locator("#grammar-view-title").textContent(), item.title);
+    assert.equal(await page.locator("#grammar-write-area").isVisible(), true);
+    await page.fill("#grammar-answer", item.wrong);
+    await page.click("#grammar-check");
+    await page.waitForTimeout(80);
+    assert.match(await page.locator("#grammar-feedback").textContent(), item.hint);
+    if (item.wrongTwo) {
+      await page.fill("#grammar-answer", item.wrongTwo);
+      await page.click("#grammar-check");
+      await page.waitForTimeout(80);
+      assert.match(await page.locator("#grammar-feedback").textContent(), item.hintTwo);
+    }
+    await page.fill("#grammar-answer", item.valid);
+    await page.click("#grammar-check");
+    await page.waitForTimeout(80);
+    assert.match(await page.locator("#grammar-feedback").textContent(), /^Strong sentence\./);
+  }
+  pass("each grammar skill gives targeted feedback and accepts alternate answers");
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(`${BASE}?mobile#grammar/grammar-relative-clauses`, { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(350);
+  assert.equal(await page.locator("#grammar-view").isVisible(), true);
+  assert.equal(await page.locator("#grammar-view-title").textContent(), "Relative clauses");
+  assert.equal(await page.locator("#grammar-kind-badge").textContent(), "Write one");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0);
+  await page.fill("#grammar-answer", "The student, who wrote the winning essay is in my history class.");
+  await page.click("#grammar-check");
+  await page.waitForTimeout(80);
+  assert.match(await page.locator("#grammar-feedback").textContent(), /Leave out the commas/);
+  await page.click("#grammar-hint");
+  assert.equal(await page.locator("#grammar-hint-box").isVisible(), true);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0);
+  await page.evaluate(() => window.applyTheme("dark", false));
+  await checkA11y("grammar mobile dark");
+  await page.evaluate(() => window.applyTheme("light", false));
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(BASE, { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(250);
+  assert.equal(await page.locator("#home-view").isVisible(), true);
+  assert.equal(await page.locator(".set-row").count(), 23);
+  await page.evaluate(() => localStorage.removeItem("quizzy-activity-v1"));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(300);
+  pass("grammar opens from deep link and fits mobile in dark mode");
 
   await page.click("#instant-play");
   await page.waitForTimeout(250);

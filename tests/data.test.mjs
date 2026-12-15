@@ -8,12 +8,13 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const sandbox = { window: {} };
 vm.createContext(sandbox);
 
-for (const file of ["cards.js", "quizzes.js", "christmas-carol.js"]) {
+for (const file of ["cards.js", "quizzes.js", "christmas-carol.js", "grammar.js"]) {
   vm.runInContext(fs.readFileSync(root + file, "utf8"), sandbox, { filename: file });
 }
 
 const QUIZZES = vm.runInContext("QUIZZES", sandbox);
 const CARDS = vm.runInContext("CARDS", sandbox);
+const GRAMMAR_SETS = vm.runInContext("GRAMMAR_SETS", sandbox);
 const QUIZ_IDS = Object.keys(QUIZZES);
 
 const expectedCounts = {
@@ -137,4 +138,83 @@ test("the Odyssey deck uses the shared vocabulary cards", () => {
     QUIZZES.odyssey.cards.map((card) => card.term),
     CARDS.map((card) => card.term)
   );
+});
+
+
+function normalizeGrammar(text, caseSensitive = false) {
+  const value = String(text)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/\s+/g, " ")
+    .replace(/\s+([,.;:!?])/g, "$1")
+    .replace(/([,.;:!?])(?=[^\s])/g, "$1 ")
+    .replace(/\.+$/, "")
+    .trim();
+  return caseSensitive ? value : value.toLowerCase();
+}
+
+test("the grammar sets carry seven typed prompts with multiple accepted answers", () => {
+  assert.equal(GRAMMAR_SETS.length, 9);
+  const titles = GRAMMAR_SETS.map((set) => set.title);
+  for (const expected of ["Active and passive voice", "Fragments", "Capitalization", "Commas"]) {
+    assert.ok(titles.includes(expected), `missing grammar set ${expected}`);
+  }
+  const setIds = new Set();
+  const itemIds = new Set();
+  for (const set of GRAMMAR_SETS) {
+    assert.ok(set.id.startsWith("grammar-"), `${set.id} has a bad id`);
+    assert.ok(!setIds.has(set.id), `duplicate grammar set ${set.id}`);
+    setIds.add(set.id);
+    assert.ok(set.title.trim().length > 0, `${set.id} has no title`);
+    assert.ok(set.instruction.trim().length > 0, `${set.id} has no instruction`);
+    assert.ok(set.rule.trim().length > 0, `${set.id} has no rule`);
+    assert.ok(Array.isArray(set.cues), `${set.id} cues are missing`);
+    assert.equal(set.items.length, 7, `${set.id} should have 7 prompts`);
+
+    const kinds = set.items.map((item) => item.kind);
+    assert.equal(kinds.filter((kind) => kind === "write").length, 7, `${set.id} should have 7 typed prompts`);
+
+    const prompts = new Set();
+    for (const item of set.items) {
+      assert.ok(item.id.trim().length > 0, `${set.id} has an item without an id`);
+      assert.ok(!itemIds.has(item.id), `duplicate grammar item ${item.id}`);
+      itemIds.add(item.id);
+      assert.ok(item.hint.trim().length > 20, `${item.id} needs a specific hint`);
+      assert.ok(item.relation.trim().length > 0, `${item.id} has no relation`);
+      const singleSentenceSet = ["grammar-passive-voice", "grammar-fragments", "grammar-capitalization", "grammar-commas"].includes(set.id);
+      assert.ok(Array.isArray(item.sentences) && item.sentences.length === (singleSentenceSet ? 1 : 2), `${item.id} has the wrong number of sentences`);
+      for (const sentence of item.sentences) assert.ok(sentence.trim().length > 0, `${item.id} has an empty sentence`);
+      const promptKey = normalizeGrammar(item.sentences.join(" | "));
+      assert.ok(!prompts.has(promptKey), `${set.id} repeats the prompt in ${item.id}`);
+      prompts.add(promptKey);
+
+      assert.ok(Array.isArray(item.answers) && item.answers.length >= 2, `${item.id} needs multiple accepted answers`);
+      assert.ok(Array.isArray(item.acceptedCues), `${item.id} acceptedCues is missing`);
+      const answers = new Set();
+      for (const answer of item.answers) {
+        assert.ok(answer.trim().length > 0, `${item.id} has an empty answer`);
+        const key = normalizeGrammar(answer, Boolean(set.caseSensitive));
+        assert.ok(!answers.has(key), `${item.id} has a duplicate answer: ${answer}`);
+        answers.add(key);
+        if (item.acceptedCues.length) {
+          assert.ok(item.acceptedCues.some((cue) => key.toLowerCase().includes(cue)), `${item.id} answer does not use an accepted cue: ${answer}`);
+        }
+        if (set.punctuation === "relative") {
+          assert.ok(!key.includes(","), `${item.id} relative answer should not use commas`);
+        }
+        for (const marker of item.passiveMarkers || []) {
+          assert.ok(!key.toLowerCase().includes(marker), `${item.id} active answer still uses ${marker}`);
+        }
+      }
+      if (set.punctuation === "capitalization") {
+        assert.equal(set.caseSensitive, true);
+        for (const word of item.requiredCaps || []) {
+          const re = new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`);
+          for (const answer of item.answers) assert.match(answer, re, `${item.id} answer should capitalize ${word}`);
+        }
+      }
+    }
+  }
 });

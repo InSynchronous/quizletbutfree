@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7f5">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Practice sets for Farewell to Manzanar, A Christmas Carol, and Odyssey vocabulary. Scores stay in this browser.">
+  <meta name="description" content="Practice sets for Farewell to Manzanar, A Christmas Carol, The Odyssey, and grammar sentence combining. Progress stays in this browser.">
   <script>
     (function () {
       try {
@@ -24,7 +24,7 @@
   </script>
   <title>quizzy · study sets</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a7a4f'/%3E%3Ctext x='32' y='45' font-family='-apple-system,Segoe UI,Arial,sans-serif' font-size='36' font-weight='600' fill='%23ffffff' text-anchor='middle'%3Eq%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=20261213-3">
+  <link rel="stylesheet" href="styles.css?v=20261214-2">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -45,7 +45,7 @@
 
   <header class="site-header">
     <div class="topbar container">
-      <button id="brand-home" class="wordmark" type="button" aria-label="quizzy library">quizzy<span aria-hidden="true">.</span></button>
+      <button id="brand-home" class="wordmark" type="button" aria-label="quizzy home">quizzy<span aria-hidden="true">.</span></button>
 
       <nav class="topnav" aria-label="Main">
         <button id="shop-open" class="nav-link" type="button">Arcade</button>
@@ -99,11 +99,42 @@
 
   <main id="main-content" class="container" tabindex="-1">
     <section id="home-view" aria-labelledby="home-title">
-      <div class="page-head">
-        <div>
-          <h1 id="home-title">Library</h1>
-          <p class="lede">Farewell to Manzanar, A Christmas Carol, and Odyssey vocabulary. Pick a set, or stack a few for a longer run.</p>
+      <div class="front-hero">
+        <div class="front-copy">
+          <h1 id="home-title">English IA,<br><span class="front-title-accent">without the clutter.</span></h1>
+          <p class="lede">Chapter sets for Farewell to Manzanar, A Christmas Carol, and The Odyssey, plus grammar practice with typed answers and hints that explain the miss.</p>
+          <div class="front-actions">
+            <button id="start-grammar-cta" class="button button-primary button-large" type="button">
+              <span>Practice grammar</span>
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+            </button>
+            <button id="browse-quizzes" class="button button-secondary button-large" type="button">
+              <span>Browse sets</span>
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+            </button>
+          </div>
+          <p class="front-footnote">9 grammar skills and 14 quiz sets. Progress stays in this browser.</p>
         </div>
+
+        <aside class="front-preview" aria-label="Sample grammar practice">
+          <div class="preview-head">
+            <span class="preview-kicker">Grammar practice</span>
+            <span class="preview-count">Joining ideas · 3 of 7</span>
+          </div>
+          <div class="preview-prompt">
+            <p class="preview-instruction">Combine the two sentences. Use a comma and the joining word that fits.</p>
+            <div class="preview-lines">
+              <p><span>1</span>The gym lights flickered.</p>
+              <p><span>2</span>The coach paused the scrimmage.</p>
+            </div>
+            <div class="preview-cues"><span>Join with</span><b>and</b><b>but</b><b>so</b><b>or</b></div>
+            <div class="preview-field">
+              <span class="preview-label">Your sentence</span>
+              <p>The gym lights flickered, so the coach paused the scrimmage.</p>
+            </div>
+            <p class="preview-feedback"><span class="preview-check" aria-hidden="true">✓</span>Strong sentence. Put a comma before so.</p>
+          </div>
+        </aside>
       </div>
 
       <div class="today-grid">
@@ -159,7 +190,7 @@
       <section id="library" class="library" aria-labelledby="library-title">
         <div class="library-head">
           <div class="library-title-wrap">
-            <h2 id="library-title">All sets</h2>
+            <h2 id="library-title" tabindex="-1">All sets</h2>
             <span id="library-count" class="library-count"></span>
           </div>
           <button id="instant-play" class="button button-primary" type="button">
@@ -176,13 +207,14 @@
           </label>
           <div id="quiz-filters" class="filter-chips" role="group" aria-label="Filter sets by book">
             <button class="filter-chip active" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="filter-chip" type="button" data-filter="Grammar" aria-pressed="false">Grammar</button>
             <button class="filter-chip" type="button" data-filter="A Christmas Carol" aria-pressed="false">Christmas Carol</button>
             <button class="filter-chip" type="button" data-filter="Farewell to Manzanar" aria-pressed="false">Manzanar</button>
             <button class="filter-chip" type="button" data-filter="The Odyssey" aria-pressed="false">Odyssey</button>
           </div>
         </div>
 
-        <p class="library-hint">Check two or more sets to run them together.</p>
+        <p class="library-hint">Check two or more quiz sets to run them together.</p>
 
         <div id="quiz-grid" class="quiz-list"></div>
 
@@ -205,12 +237,107 @@
       </section>
     </section>
 
+
+    <section id="grammar-view" hidden aria-labelledby="grammar-view-title">
+      <div class="study-wrap">
+        <div class="study-topline">
+          <button id="grammar-back" class="back-button" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+            Home
+          </button>
+        </div>
+
+        <header class="study-head">
+          <div class="study-title-row">
+            <div class="study-title-copy">
+              <p class="study-kicker">Grammar practice</p>
+              <h1 id="grammar-view-title">Joining ideas</h1>
+            </div>
+          </div>
+          <div class="study-meters">
+            <div class="study-progress-block">
+              <div class="meter-labels">
+                <p id="grammar-mastery-label">0 of 7 mastered</p>
+                <span id="grammar-progress-label">Prompt 1 of 7</span>
+              </div>
+              <div id="grammar-progress" role="progressbar" aria-label="Grammar session progress" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0">
+                <div id="grammar-bar"></div>
+              </div>
+            </div>
+            <div class="study-goal">
+              <div class="study-goal-head">
+                <span>Skill</span>
+                <strong id="grammar-skill">Compound sentences</strong>
+              </div>
+              <p id="grammar-skill-note">Combine two short sentences into one compound sentence.</p>
+            </div>
+          </div>
+        </header>
+
+        <section id="grammar-card" class="quiz-card grammar-card" aria-labelledby="grammar-question-title">
+          <h2 id="grammar-question-title" class="sr-only">Combine the sentences</h2>
+          <div class="prompt-meta">
+            <div class="grammar-badges">
+              <span id="grammar-kind-badge" class="badge">Write one</span>
+              <span id="grammar-skill-badge" class="badge">Compound sentences</span>
+            </div>
+            <span id="grammar-attempt-label" class="grammar-attempt">Attempt 1</span>
+          </div>
+          <p id="grammar-instruction" class="grammar-instruction"></p>
+          <div id="grammar-sentences" class="grammar-sentences" tabindex="-1"></div>
+          <div id="grammar-cues" class="grammar-cues"></div>
+
+          <form id="grammar-form" class="grammar-form" novalidate>
+            <div id="grammar-write-area">
+              <label class="field-label" for="grammar-answer">Your sentence</label>
+              <input id="grammar-answer" class="text-input grammar-input" type="text" autocomplete="off" spellcheck="false" placeholder="Combine the two sentences here">
+            </div>
+            <p id="grammar-feedback" class="grammar-feedback" aria-live="polite"></p>
+            <div id="grammar-hint-box" class="hint-box grammar-hint-box" hidden></div>
+            <div id="grammar-model-box" class="grammar-model-box" hidden></div>
+            <div class="grammar-actions">
+              <span id="grammar-keys" class="keyboard-hint"></span>
+              <button id="grammar-hint" class="button button-quiet" type="button">Hint</button>
+              <button id="grammar-model" class="button button-quiet" type="button" hidden>Show model</button>
+              <button id="grammar-next" class="button button-primary" type="button" hidden>Next prompt</button>
+              <button id="grammar-check" class="button button-primary" type="submit" disabled>Check answer</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="grammar-result" class="quiz-card result-card" hidden aria-labelledby="grammar-result-title">
+          <div class="result-summary">
+            <div class="result-figure">
+              <strong id="grammar-result-score">0/7</strong>
+              <span>mastered</span>
+            </div>
+            <div class="result-copy">
+              <p class="card-kicker">Session complete</p>
+              <h2 id="grammar-result-title" tabindex="-1">Session complete</h2>
+              <p id="grammar-result-summary"></p>
+              <p id="grammar-result-detail"></p>
+              <p id="grammar-result-mastery"></p>
+            </div>
+          </div>
+          <div class="review-heading">
+            <h3>Review</h3>
+            <span>Prompts that needed another pass</span>
+          </div>
+          <div id="grammar-missed"></div>
+          <div class="result-actions">
+            <button id="grammar-restart" class="button button-primary" type="button">Practice again</button>
+            <button id="grammar-result-back" class="button button-quiet" type="button">Back to home</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
     <section id="study-view" aria-labelledby="quiz-title" hidden>
       <div class="study-wrap">
         <div class="study-topline">
           <button id="back-to-library" class="back-button" type="button">
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
-            Library
+            Home
           </button>
           <div id="quiz-picker-row" class="quiz-picker">
             <label for="quiz-select">Switch set</label>
@@ -399,7 +526,7 @@
           <div id="result-actions">
             <button id="retry-missed" class="button button-secondary" type="button">Retry missed</button>
             <button id="restart" class="button button-primary" type="button">Practice again</button>
-            <button id="result-home" class="button button-quiet" type="button">Back to library</button>
+            <button id="result-home" class="button button-quiet" type="button">Back to home</button>
           </div>
         </section>
 
@@ -629,12 +756,13 @@
     </div>
   </section>
 
-  <script src="cards.js?v=20261213-3"></script>
-  <script src="quizzes.js?v=20261213-3"></script>
-  <script src="christmas-carol.js?v=20261213-3"></script>
-  <script src="quiz.js?v=20261213-3"></script>
+  <script src="cards.js?v=20261214-1"></script>
+  <script src="quizzes.js?v=20261214-1"></script>
+  <script src="christmas-carol.js?v=20261214-1"></script>
+  <script src="grammar.js?v=20261214-2"></script>
+  <script src="quiz.js?v=20261214-1"></script>
   <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
   <script src="https://cdn.pubnub.com/sdk/javascript/pubnub.9.4.0.min.js"></script>
-  <script src="online.js?v=20261213-3"></script>
+  <script src="online.js?v=20261214-1"></script>
 </body>
 </html>
