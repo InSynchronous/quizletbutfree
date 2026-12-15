@@ -26,13 +26,15 @@ const expectedCounts = {
   "manzanar-21-22": 26,
   "manzanar-all": 135,
   odyssey: 30,
+  "odyssey-vocab-blanks": 30,
   "christmas-carol-1": 26,
   "christmas-carol-2": 26,
   "christmas-carol-3": 26,
   "christmas-carol-4": 26,
   "christmas-carol-5": 26,
   "christmas-carol-all": 130,
-  "christmas-carol-vocab": 30
+  "christmas-carol-vocab": 30,
+  "christmas-carol-vocab-blanks": 30
 };
 
 function countItems(id, seen = new Set()) {
@@ -51,7 +53,7 @@ function normalize(text) {
 }
 
 test("quiz manifest has the expected sets and counts", () => {
-  assert.equal(QUIZ_IDS.length, 14);
+  assert.equal(QUIZ_IDS.length, 16);
   for (const [id, count] of Object.entries(expectedCounts)) {
     assert.ok(QUIZZES[id], `missing ${id}`);
     assert.equal(countItems(id), count, `${id} has ${countItems(id)} items`);
@@ -101,25 +103,51 @@ test("question sets are complete and gradeable", () => {
   }
 });
 
-test("flashcard decks have unique terms, definitions, and fill-in-the-blank sentences", () => {
+test("flashcard decks have unique terms and definitions without fill-in-the-blank items", () => {
   for (const quiz of Object.values(QUIZZES)) {
     if (quiz.type !== "flashcards") continue;
     const terms = new Set();
-    const sentences = new Set();
     for (const card of quiz.cards) {
       assert.ok(card.term.trim().length > 0, `${quiz.id} has a card with no term`);
       assert.ok(card.definition.trim().length > 0, `${quiz.id} has a card with no definition`);
       assert.ok(!terms.has(normalize(card.term)), `${quiz.id} repeats ${card.term}`);
       terms.add(normalize(card.term));
-      assert.ok(typeof card.sentence === "string" && card.sentence.trim().length > 0, `${quiz.id} ${card.term} has no fill-in-the-blank sentence`);
-      const blanks = card.sentence.match(/_{3,}/g) || [];
-      assert.equal(blanks.length, 1, `${quiz.id} ${card.term} needs exactly one blank`);
-      const sentenceKey = normalize(card.sentence);
-      assert.ok(!sentences.has(sentenceKey), `${quiz.id} repeats a fill-in-the-blank sentence`);
-      sentences.add(sentenceKey);
-      const termPattern = new RegExp(`\\b${card.term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
-      assert.ok(!termPattern.test(card.sentence), `${quiz.id} ${card.term} answer appears in its sentence`);
+      assert.equal(card.sentence, undefined, `${quiz.id} ${card.term} still includes a fill-in-the-blank sentence`);
     }
+  }
+});
+
+test("fill-in-the-blank sets hold the sentence items split from vocabulary decks", () => {
+  const pairs = [
+    { deckId: "odyssey", blankId: "odyssey-vocab-blanks" },
+    { deckId: "christmas-carol-vocab", blankId: "christmas-carol-vocab-blanks" }
+  ];
+  for (const { deckId, blankId } of pairs) {
+    const deck = QUIZZES[deckId];
+    const blanks = QUIZZES[blankId];
+    assert.ok(deck && blanks, `missing ${deckId} or ${blankId}`);
+    assert.equal(blanks.type, "notebooklm", `${blankId} should use the question-set structure`);
+    assert.equal(blanks.questions.length, deck.cards.length, `${blankId} count should match ${deckId} cards`);
+    const terms = new Set(deck.cards.map((card) => normalize(card.term)));
+    const answeredTerms = new Set();
+    const sentences = new Set();
+    for (const question of blanks.questions) {
+      assert.equal(question.type, "multiple_choice", `${blankId} should use multiple choice`);
+      assert.equal((question.question.match(/_{3,}/g) || []).length, 1, `${blankId} question needs exactly one blank`);
+      const sentenceKey = normalize(question.question);
+      assert.ok(!sentences.has(sentenceKey), `${blankId} repeats a fill-in-the-blank sentence`);
+      sentences.add(sentenceKey);
+      const correct = question.answerOptions.filter((option) => option.isCorrect);
+      assert.equal(correct.length, 1, `${blankId} question should have one correct option`);
+      const answerText = normalize(correct[0].text);
+      assert.ok(terms.has(answerText), `${blankId} answer is not from the ${deckId} deck`);
+      assert.ok(!answeredTerms.has(answerText), `${blankId} repeats an answer word`);
+      answeredTerms.add(answerText);
+      for (const option of question.answerOptions) {
+        assert.ok(terms.has(normalize(option.text)), `${blankId} option is not from the ${deckId} deck`);
+      }
+    }
+    assert.equal(answeredTerms.size, terms.size, `${blankId} should cover every ${deckId} term`);
   }
 });
 

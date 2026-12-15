@@ -1,6 +1,6 @@
 # quizzy
 
-Study sets for Farewell to Manzanar, A Christmas Carol, and Odyssey vocabulary, plus grammar practice for sentence combining, active and passive voice, fragments, capitalization, and comma rules. Quill-style grammar skills grade typed sentences against grammar rules, accept paraphrases and alternate punctuation placements, and explain the specific miss. Active/passive voice and fragments use multiple-choice questions with per-option rationales. Vocabulary decks include a fill-in-the-blank mode that builds multiple-choice questions from each card's sentence and the rest of its deck. Static files only: no account, no backend, progress in localStorage. Light is the default theme; Dark is available in settings.
+Study sets for Farewell to Manzanar, A Christmas Carol, and Odyssey vocabulary, plus grammar practice for sentence combining, active and passive voice, fragments, capitalization, and comma rules. Quill-style grammar skills grade typed sentences against grammar rules, accept paraphrases and alternate punctuation placements, and explain the specific miss. Active/passive voice and fragments use multiple-choice questions with per-option rationales. Vocabulary decks are term-and-definition flashcards, and separate fill-in-the-blank vocabulary sets practice sentence completion with multiple-choice options drawn from the matching deck. Static files only: no account, no backend, progress in localStorage. Light is the default theme; Dark is available in settings.
 
 ## Run it
 
@@ -17,7 +17,7 @@ npm install
 npm test
 ```
 
-`npm run test:data` checks every set, question, option, rationale, card sentence, grammar prompt, accepted answer, and composed bundle. `npm run test:grammar` exercises the grammar checker directly with paraphrases, punctuation placements, wrong joining words, misplaced clauses, comma splices, capitalization errors, and multiple-choice grading. `npm run test:ui` boots a local server, drives Chrome through the front page, library filters, grammar typed sessions and multiple-choice feedback, a full 26-question set, flashcards and fill-in-the-blank vocabulary practice, the arcade, a two-page 1v1 match, keyboard shortcuts, focus traps, both themes, four viewport widths, reduced motion, and axe accessibility audits.
+`npm run test:data` checks every set, question, option, rationale, card, fill-in-the-blank set, grammar prompt, accepted answer, and composed bundle. `npm run test:grammar` exercises the grammar checker directly with paraphrases, punctuation placements, wrong joining words, misplaced clauses, comma splices, capitalization errors, and multiple-choice grading. `npm run test:ui` boots a local server, drives Chrome through the front page, library filters, grammar typed sessions and multiple-choice feedback, a full 26-question set, flashcards and fill-in-the-blank vocabulary practice, the arcade, a two-page 1v1 match, keyboard shortcuts, focus traps, both themes, four viewport widths, reduced motion, and axe accessibility audits.
 
 The UI suite uses Google Chrome through Playwright. Point it at another Chromium build with `CHROME_CHANNEL=chromium npm run test:ui`.
 
