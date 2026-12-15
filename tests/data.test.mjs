@@ -101,15 +101,24 @@ test("question sets are complete and gradeable", () => {
   }
 });
 
-test("flashcard decks have unique terms and definitions", () => {
+test("flashcard decks have unique terms, definitions, and fill-in-the-blank sentences", () => {
   for (const quiz of Object.values(QUIZZES)) {
     if (quiz.type !== "flashcards") continue;
     const terms = new Set();
+    const sentences = new Set();
     for (const card of quiz.cards) {
       assert.ok(card.term.trim().length > 0, `${quiz.id} has a card with no term`);
       assert.ok(card.definition.trim().length > 0, `${quiz.id} has a card with no definition`);
       assert.ok(!terms.has(normalize(card.term)), `${quiz.id} repeats ${card.term}`);
       terms.add(normalize(card.term));
+      assert.ok(typeof card.sentence === "string" && card.sentence.trim().length > 0, `${quiz.id} ${card.term} has no fill-in-the-blank sentence`);
+      const blanks = card.sentence.match(/_{3,}/g) || [];
+      assert.equal(blanks.length, 1, `${quiz.id} ${card.term} needs exactly one blank`);
+      const sentenceKey = normalize(card.sentence);
+      assert.ok(!sentences.has(sentenceKey), `${quiz.id} repeats a fill-in-the-blank sentence`);
+      sentences.add(sentenceKey);
+      const termPattern = new RegExp(`\\b${card.term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+      assert.ok(!termPattern.test(card.sentence), `${quiz.id} ${card.term} answer appears in its sentence`);
     }
   }
 });
