@@ -7435,6 +7435,499 @@ const QUIZZES = {
       }
     ]
   },
+  "theme-craft": {
+    "id": "theme-craft",
+    "title": "Theme Craft — Drafting Thematic Statements",
+    "type": "notebooklm",
+    "questions": [
+      {
+        "answerOptions": [
+          {
+            "isCorrect": false,
+            "rationale": "\"Pride\" names a subject in a single word; it does not say anything about pride or what the text suggests about it.",
+            "text": "Pride"
+          },
+          {
+            "isCorrect": false,
+            "rationale": "This is a topic phrase. It points to a subject but makes no claim that a reader could support or dispute.",
+            "text": "The dangers of pride"
+          },
+          {
+            "isCorrect": true,
+            "rationale": "This is a complete sentence that makes a claim about why people behave a certain way, and a story could develop and support it.",
+            "text": "People sometimes cling to pride because admitting a mistake feels like losing part of themselves."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "This describes a character in a specific story rather than stating an idea about people or life that the story reveals.",
+            "text": "The main character struggles with pride throughout the story."
+          }
+        ],
+        "hint": "A thematic statement is a full sentence that makes a claim about people or life, not just a label for a subject.",
+        "question": "Which option is a thematic statement rather than a topic?",
+        "type": "multiple_choice"
+      },
+      {
+        "answerOptions": [
+          {
+            "isCorrect": true,
+            "rationale": "A single word names a subject. A thematic statement needs a sentence that states an idea about that subject.",
+            "text": "\"Generosity\" is a topic label, not a claim about what the text says about generosity."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "The word is short and reveals no plot events; the real problem is that it contains no claim.",
+            "text": "\"Generosity\" is too long and gives away the ending of the story."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "A one-word label has no tense, so tense is not the issue; the label fails to state an idea.",
+            "text": "\"Generosity\" is written in the wrong tense for a theme."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "A topic label cannot contradict a text because it does not assert anything; it simply names a subject.",
+            "text": "\"Generosity\" directly contradicts the text it is supposed to explain."
+          }
+        ],
+        "hint": "Ask whether the line makes an assertion that could be supported with evidence from the text.",
+        "question": "A student writes \"Generosity\" as a theme. Why is this a weak theme statement?",
+        "type": "multiple_choice"
+      },
+      {
+        "answerOptions": [
+          {
+            "isCorrect": false,
+            "rationale": "The phrase names a subject, not a sequence of events, so plot summary is not the problem.",
+            "text": "It summarizes the plot instead of naming a subject."
+          },
+          {
+            "isCorrect": true,
+            "rationale": "Readers could not agree or disagree with the phrase because it never states an idea about family.",
+            "text": "It names a topic area but makes no claim about family or what the text suggests about it."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "The phrase is not a command; it is a topic label that leaves the actual idea unstated.",
+            "text": "It tells the reader what to do instead of describing human behavior."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "The phrase is not a complete sentence and includes no character or detail from a specific story.",
+            "text": "It is a complete sentence that is too specific to one character."
+          }
+        ],
+        "hint": "Notice that the phrase tells you what subject to think about but not what the text claims about it.",
+        "question": "Why is \"The importance of family\" a weak theme statement?",
+        "type": "multiple_choice"
+      },
+      {
+        "answerOptions": [
+          {
+            "isCorrect": false,
+            "rationale": "The sentence has a subject and verb and several details, so it is not a one-word label.",
+            "text": "It is a one-word label with no verb."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "The sentence describes what happens to Scrooge; it does not instruct the reader to do anything.",
+            "text": "It is written as a command telling readers how to act."
+          },
+          {
+            "isCorrect": true,
+            "rationale": "A thematic statement would draw an idea from Scrooge's change, such as what makes people capable of changing, rather than stopping at the event itself.",
+            "text": "It retells a specific plot event instead of stating an idea about people or life that the story explores."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "The sentence is tied to one character and one plot, which is the opposite of being too universal.",
+            "text": "It is too universal and could apply to any story ever told."
+          }
+        ],
+        "hint": "Check whether the sentence describes something that happens in the plot or states an idea about people in general.",
+        "question": "A student offers \"Scrooge becomes generous after the three spirits visit him\" as a theme for A Christmas Carol. What is the main problem?",
+        "type": "multiple_choice"
+      },
+      {
+        "answerOptions": [
+          {
+            "isCorrect": false,
+            "rationale": "The line is a full sentence with a clear subject and verb, so it is not a label.",
+            "text": "It is a topic label rather than a sentence."
+          },
+          {
+            "isCorrect": true,
+            "rationale": "A thematic statement presents an idea about people or life for readers to consider; a command tells readers what they ought to do.",
+            "text": "It gives a direct moral command instead of stating an observation about human behavior that the text explores."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "The sentence states a general rule rather than retelling events, so plot summary is not the flaw.",
+            "text": "It only summarizes the plot and never mentions an idea."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "The sentence takes a very clear position; in fact, it is so prescriptive that it sounds like advice rather than a theme.",
+            "text": "It is too neutral to take a position on its subject."
+          }
+        ],
+        "hint": "The sentence uses the word \"should\" and speaks directly to the reader. Consider whether a theme is a command or an observation.",
+        "question": "Why is \"You should always put your family before money\" a weak thematic statement?",
+        "type": "multiple_choice"
+      },
+      {
+        "answerOptions": [
+          {
+            "isCorrect": false,
+            "rationale": "This is still a fragment that names a topic; it makes no claim about loyalty.",
+            "text": "Loyalty in the story."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "This is a complete sentence, but it is so general and obvious that it gives no specific idea about how loyalty works or what it asks of people.",
+            "text": "Loyalty is a good thing."
+          },
+          {
+            "isCorrect": true,
+            "rationale": "This sentence makes a specific, arguable claim about what loyalty requires, which a story can illustrate and a reader can debate.",
+            "text": "Loyalty survives hardship only when people are willing to put someone else's needs above their own."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "This reports what characters do in a particular text instead of stating an idea about loyalty that readers can apply beyond the plot.",
+            "text": "The characters show loyalty to each other in several chapters."
+          }
+        ],
+        "hint": "Look for a complete sentence that makes a claim about how loyalty works or what it costs.",
+        "question": "Which revision best turns the topic \"Loyalty\" into a thematic statement?",
+        "type": "multiple_choice"
+      },
+      {
+        "answerOptions": [
+          {
+            "isCorrect": false,
+            "rationale": "This is a one-word topic label with no claim.",
+            "text": "Guilt."
+          },
+          {
+            "isCorrect": true,
+            "rationale": "This sentence makes a specific claim about how guilt affects people and can be supported, questioned, or refined with evidence from the text.",
+            "text": "Guilt can push people toward cruelty until they find a way to make things right."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "This tells us the subject of the story but does not state what the story suggests about guilt.",
+            "text": "The story is about guilt."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "This is a plot detail about one character, not a general idea about guilt that the story develops.",
+            "text": "The narrator feels guilty after the accident."
+          }
+        ],
+        "hint": "The strongest option should be a complete sentence with a specific, arguable claim about people or life, not a topic label or a plot fact.",
+        "question": "Which of these is the strongest thematic statement?",
+        "type": "multiple_choice"
+      },
+      {
+        "answerOptions": [
+          {
+            "isCorrect": false,
+            "rationale": "This is a topic label rather than a statement about what the story suggests.",
+            "text": "Honesty."
+          },
+          {
+            "isCorrect": true,
+            "rationale": "This states a specific idea about what makes honesty possible, and the girl's choice to admit her mistake illustrates it.",
+            "text": "Honesty becomes possible when a person values the truth more than the appearance of being perfect."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "This summarizes the plot without drawing an idea from it.",
+            "text": "The girl hides the mistake and then admits it."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "This is a moral command. It does not grow out of the specific tension between reputation and honesty in the story.",
+            "text": "People should always tell the truth."
+          }
+        ],
+        "hint": "Choose the sentence that states an idea about honesty that the girl's experience could support.",
+        "question": "A story describes a girl who hides a mistake and later admits it. Which theme statement fits the story best?",
+        "type": "multiple_choice"
+      },
+      {
+        "answerOptions": [
+          {
+            "isCorrect": false,
+            "rationale": "Word choice is not what makes a theme strong; clarity and a defensible claim matter more.",
+            "text": "It uses more advanced vocabulary than a theme usually needs."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "The sentence states an idea about ambition and says nothing about specific events, so it is not a plot summary.",
+            "text": "It summarizes the entire plot in one sentence."
+          },
+          {
+            "isCorrect": true,
+            "rationale": "The sentence gives readers something to argue for or against, while \"Ambition\" only names a subject.",
+            "text": "It makes a claim about what ambition can do to a person, which readers can debate and support with evidence."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "The sentence describes a pattern in human behavior; it does not order the reader to do anything.",
+            "text": "It is a direct command that tells readers to avoid ambition."
+          }
+        ],
+        "hint": "Compare what each option tells the reader. A strong theme makes a claim that can be discussed and supported.",
+        "question": "Why is \"Ambition can consume a person who measures every choice by success\" stronger than \"Ambition\"?",
+        "type": "multiple_choice"
+      },
+      {
+        "answerOptions": [
+          {
+            "isCorrect": true,
+            "rationale": "Almost anyone would agree with the sentence without reading the story, so it cannot guide a close reading.",
+            "text": "It is too general and obvious to say anything specific about the text; a strong theme needs an idea worth defending."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "The line is a full sentence, so it is not a label; its flaw is vagueness.",
+            "text": "It is a one-word label rather than a sentence."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "The sentence contains no characters or events, so it does not summarize the plot.",
+            "text": "It retells a plot event from the story."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "The sentence comments on love; it does not issue a command.",
+            "text": "It orders the reader to love other people."
+          }
+        ],
+        "hint": "The sentence makes a claim, but ask yourself whether the claim is specific enough to be worth defending with a text.",
+        "question": "Why is \"Love is important\" a weak thematic statement even though it is a complete sentence?",
+        "type": "multiple_choice"
+      },
+      {
+        "answerOptions": [
+          {
+            "isCorrect": false,
+            "rationale": "This reports an event from the novella, so it is plot summary.",
+            "text": "Scrooge watches the Ghost of Christmas Past show him scenes from his childhood."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "This is a descriptive detail about a character, not an idea the novella develops.",
+            "text": "Marley's ghost wears a chain made of cash-boxes and ledgers."
+          },
+          {
+            "isCorrect": true,
+            "rationale": "This states an idea about change and hope that the novella supports through Scrooge's visits and his nephew's persistence.",
+            "text": "Even a person who has hurt others can change when someone refuses to give up on them."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "This retells a moment in the plot and does not state an idea about life or people.",
+            "text": "Tiny Tim is sick, and Scrooge asks the Ghost of Christmas Present whether the boy will live."
+          }
+        ],
+        "hint": "Eliminate options that only report events, then check which remaining sentence makes a claim about people or life.",
+        "question": "Which sentence about A Christmas Carol is a thematic statement rather than a plot summary?",
+        "type": "multiple_choice"
+      },
+      {
+        "answerOptions": [
+          {
+            "isCorrect": false,
+            "rationale": "This is a historical summary of the plot rather than an idea the memoir explores.",
+            "text": "The Wakatsuki family is sent to Manzanar during World War II."
+          },
+          {
+            "isCorrect": true,
+            "rationale": "This makes a claim about identity and resilience that the memoir develops through the family's years in camp.",
+            "text": "A person's sense of identity can hold through injustice when family and community help keep it intact."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "This is a one-word topic label.",
+            "text": "Injustice."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "This is a topic phrase, not a sentence that makes a claim about what the search reveals.",
+            "text": "A search for identity."
+          }
+        ],
+        "hint": "Look for a claim about identity or family that the memoir's events could support, not just a historical fact or a topic.",
+        "question": "Which theme statement best fits Farewell to Manzanar?",
+        "type": "multiple_choice"
+      },
+      {
+        "answerOptions": [
+          {
+            "isCorrect": false,
+            "rationale": "This summarizes the plot instead of stating an idea about the journey.",
+            "text": "Odysseus travels for ten years and meets many monsters on his way home."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "This is a one-word topic label.",
+            "text": "Perseverance."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "This is a complete sentence, but it is too flat and general to capture a specific idea about Odysseus's journey.",
+            "text": "Long journeys are hard."
+          },
+          {
+            "isCorrect": true,
+            "rationale": "This makes a specific claim about what the journey requires, which the poem supports through Odysseus's long struggle and his need to hold back as well as fight.",
+            "text": "Returning home takes endurance and restraint, not only strength in battle."
+          }
+        ],
+        "hint": "A theme should say something specific about what the journey reveals, not just name a topic or retell the trip.",
+        "question": "Which theme statement best fits The Odyssey?",
+        "type": "multiple_choice"
+      },
+      {
+        "answerOptions": [
+          {
+            "isCorrect": false,
+            "rationale": "Setting details may support an idea, but this question does not ask what the text suggests about justice.",
+            "text": "What is the setting of the story?"
+          },
+          {
+            "isCorrect": true,
+            "rationale": "This question asks for a claim about justice and human behavior, which is exactly what a thematic statement needs.",
+            "text": "What does the story suggest happens to people when they seek justice or fail to get it?"
+          },
+          {
+            "isCorrect": false,
+            "rationale": "Counting dialogue does not help the writer state an idea about justice.",
+            "text": "Which character has the most lines in the story?"
+          },
+          {
+            "isCorrect": false,
+            "rationale": "Finding the word is a start, but the writer needs to explain what the text suggests about justice, not just locate the term.",
+            "text": "Where does the word justice appear in the text?"
+          }
+        ],
+        "hint": "The question should push the writer from naming a topic toward making a claim about what the text suggests.",
+        "question": "A student has written the weak theme \"Justice.\" Which question would best help the student revise it into a thematic statement?",
+        "type": "multiple_choice"
+      },
+      {
+        "answerOptions": [
+          {
+            "isCorrect": true,
+            "rationale": "A one-word label such as \"Justice\" leaves the writer's idea unstated, while a sentence makes the idea clear enough to defend.",
+            "text": "A theme works better as a sentence because it needs to make a claim about people or life, not just name a subject."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "A theme does not need two sentences; it needs a complete claim, which can often fit in one sentence.",
+            "text": "One-word themes are always wrong because a theme must be at least two sentences long."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "Retelling events produces a summary, not a theme; the theme should state an idea drawn from those events.",
+            "text": "A theme should retell every major event so readers can follow the plot."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "A command gives instructions, while a theme presents an idea about people or life for readers to consider.",
+            "text": "A theme should be a command that tells readers exactly how to behave."
+          }
+        ],
+        "hint": "Think about the difference between naming a subject and making a claim about it.",
+        "question": "A classmate claims that a theme should be a single word so it stays broad enough. Which response is best?",
+        "type": "multiple_choice"
+      },
+      {
+        "answerOptions": [
+          {
+            "isCorrect": false,
+            "rationale": "This is shorter, but it still only reports a change in the plot.",
+            "text": "Scrooge changes from mean to kind."
+          },
+          {
+            "isCorrect": true,
+            "rationale": "This moves from Scrooge's specific change to a general claim about what makes change possible, which the novella supports.",
+            "text": "People can change when they are forced to see the harm their choices have caused others."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "This is a one-word topic label, not a thematic statement.",
+            "text": "Kindness."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "This is a command or moral lesson rather than a claim about how people change.",
+            "text": "Be kind to everyone you meet."
+          }
+        ],
+        "hint": "Keep the idea behind Scrooge's change, but turn it into a claim about people in general.",
+        "question": "A student drafts \"In A Christmas Carol, Scrooge is mean at the start and kind at the end.\" Which revision makes it a thematic statement?",
+        "type": "multiple_choice"
+      },
+      {
+        "answerOptions": [
+          {
+            "isCorrect": false,
+            "rationale": "The sentence is a complete claim with several words, so length is not the issue.",
+            "text": "It is only one word, so it cannot state an idea."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "The sentence states an opinion rather than summarizing events, so plot summary is not the flaw.",
+            "text": "It is a plot summary that retells too many events."
+          },
+          {
+            "isCorrect": true,
+            "rationale": "A theme has to be supported by the text. This statement runs against the ending the novella builds toward.",
+            "text": "The novella shows Scrooge's wealth leaving him isolated and his generosity bringing him connection, so the claim contradicts the text."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "The sentence makes a claim about money and happiness; it does not tell the reader to do anything.",
+            "text": "It is phrased as a command instead of a statement."
+          }
+        ],
+        "hint": "Check whether the statement fits what the novella actually shows about wealth and happiness.",
+        "question": "Why would \"Money is the only reliable source of happiness\" be a poor theme for A Christmas Carol?",
+        "type": "multiple_choice"
+      },
+      {
+        "answerOptions": [
+          {
+            "isCorrect": false,
+            "rationale": "The story focuses on pride and accepting help, not on whether sports are enjoyable.",
+            "text": "Sports are more fun with friends."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "The athlete loses and then learns to work with others, so this statement misses what the story suggests about pride and help.",
+            "text": "Winning is everything."
+          },
+          {
+            "isCorrect": false,
+            "rationale": "This is a topic label, not a statement about what the story suggests about working with others.",
+            "text": "Teamwork."
+          },
+          {
+            "isCorrect": true,
+            "rationale": "This states a specific idea about pride that the athlete's refusal, loss, and later choice to train with the team all support.",
+            "text": "Pride can keep a person from accepting the help they need."
+          }
+        ],
+        "hint": "Find the sentence that draws a specific idea about pride or help from the athlete's experience.",
+        "question": "A story tells how a proud athlete refuses help, loses a match, and then learns to train with a team. Which theme statement fits the story best?",
+        "type": "multiple_choice"
+      }
+    ]
+  },
   "odyssey": {
     "id": "odyssey",
     "title": "Odyssey 509–1333",

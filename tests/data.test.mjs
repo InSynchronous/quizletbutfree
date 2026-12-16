@@ -27,6 +27,7 @@ const expectedCounts = {
   "manzanar-all": 135,
   odyssey: 30,
   "odyssey-vocab-blanks": 30,
+  "theme-craft": 18,
   "christmas-carol-1": 26,
   "christmas-carol-2": 26,
   "christmas-carol-3": 26,
@@ -53,7 +54,7 @@ function normalize(text) {
 }
 
 test("quiz manifest has the expected sets and counts", () => {
-  assert.equal(QUIZ_IDS.length, 16);
+  assert.equal(QUIZ_IDS.length, 17);
   for (const [id, count] of Object.entries(expectedCounts)) {
     assert.ok(QUIZZES[id], `missing ${id}`);
     assert.equal(countItems(id), count, `${id} has ${countItems(id)} items`);
