@@ -130,9 +130,9 @@ try {
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForTimeout(700);
 
-  assert.equal(await page.locator(".set-group").count(), 4);
-  assert.equal(await page.locator(".set-row").count(), 25);
-  assert.equal(await page.locator("#library-count").textContent(), "25 of 25 sets");
+  assert.equal(await page.locator(".set-group").count(), 5);
+  assert.equal(await page.locator(".set-row").count(), 26);
+  assert.equal(await page.locator("#library-count").textContent(), "26 of 26 sets");
   const initialGrammarRow = page.locator('.grammar-row[data-grammar-id="grammar-joining-ideas"]');
   assert.equal(await initialGrammarRow.locator(".set-progress-value").textContent(), "0%");
   assert.equal(await initialGrammarRow.locator(".set-progress .set-track").getAttribute("aria-valuenow"), "0");
@@ -141,16 +141,19 @@ try {
   assert.equal(carolListIds.indexOf("christmas-carol-vocab-blanks"), carolListIds.indexOf("christmas-carol-vocab") + 1);
   const pickerIds = await page.locator("#quiz-select option").evaluateAll((options) => options.map((option) => option.value));
   assert.equal(pickerIds.indexOf("christmas-carol-vocab-blanks"), pickerIds.indexOf("christmas-carol-vocab") + 1);
+  assert.ok(pickerIds.includes("theme-craft"), "picker includes the theme craft set");
+  assert.equal(await page.locator('.set-row[data-quiz-id="theme-craft"]').count(), 1);
+  assert.match(await page.locator('.set-row[data-quiz-id="theme-craft"]').textContent(), /Drafting Thematic Statements/);
   assert.equal(await page.locator(".front-hero").isVisible(), true);
   assert.match(await page.locator("#home-title").textContent(), /English IA/);
   assert.equal(await page.locator(".front-preview").isVisible(), true);
   assert.equal(await page.locator("#start-grammar-cta").isVisible(), true);
   assert.equal(await page.locator("#browse-quizzes").isVisible(), true);
-  assert.match(await page.locator(".front-footnote").textContent(), /9 grammar skills and 16 quiz sets/);
+  assert.match(await page.locator(".front-footnote").textContent(), /9 grammar skills and 17 quiz sets/);
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "light");
   assert.equal(await page.evaluate(() => document.documentElement.style.colorScheme), "light");
   await checkA11y("home");
-  pass("library renders 25 sets in 4 groups");
+  pass("library renders 26 sets in 5 groups");
 
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement?.classList.contains("skip-link")), true);
@@ -278,18 +281,21 @@ try {
   assert.equal(await page.locator('.set-row[data-quiz-id="christmas-carol-vocab-blanks"]').count(), 1);
   await page.click('[data-filter="Farewell to Manzanar"]');
   assert.equal(await page.locator(".set-row").count(), 6);
+  await page.click('[data-filter="Theme Craft"]');
+  assert.equal(await page.locator(".set-row").count(), 1);
+  assert.equal(await page.locator('.set-row[data-quiz-id="theme-craft"]').count(), 1);
   await page.click('[data-filter="The Odyssey"]');
   assert.equal(await page.locator(".set-row").count(), 2);
   assert.equal(await page.locator('.set-row[data-quiz-id="odyssey-vocab-blanks"]').count(), 1);
   await page.click('[data-filter="all"]');
-  assert.equal(await page.locator(".set-row").count(), 25);
+  assert.equal(await page.locator(".set-row").count(), 26);
   await page.fill("#quiz-search", "relative");
   assert.equal(await page.locator(".set-row").count(), 1);
   assert.match(await page.locator(".set-group-title").textContent(), /^Grammar$/);
   await page.fill("#quiz-search", "zzzz");
   assert.equal(await page.locator("#library-empty").isVisible(), true);
   await page.click("#clear-filters");
-  assert.equal(await page.locator(".set-row").count(), 25);
+  assert.equal(await page.locator(".set-row").count(), 26);
   await page.locator(".set-row", { hasText: "Stave 1" }).locator(".set-title").click();
   await page.waitForTimeout(250);
   assert.equal(await page.locator("#study-view").isVisible(), true);
@@ -607,7 +613,7 @@ try {
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(250);
   assert.equal(await page.locator("#home-view").isVisible(), true);
-  assert.equal(await page.locator(".set-row").count(), 25);
+  assert.equal(await page.locator(".set-row").count(), 26);
   await page.evaluate(() => localStorage.removeItem("quizzy-activity-v1"));
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForTimeout(300);
