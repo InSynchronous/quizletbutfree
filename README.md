@@ -2,6 +2,12 @@
 
 Study sets for Farewell to Manzanar, A Christmas Carol, and Odyssey vocabulary, multiple-choice practice for drafting thematic statements, plus grammar practice for sentence combining, active and passive voice, fragments, capitalization, and comma rules. Quill-style grammar skills grade typed sentences against grammar rules, accept paraphrases and alternate punctuation placements, and explain the specific miss. Active/passive voice and fragments use multiple-choice questions with per-option rationales. Vocabulary decks are term-and-definition flashcards, and separate fill-in-the-blank vocabulary sets practice sentence completion with multiple-choice options drawn from the matching deck. Static files only: no account, no backend, progress in localStorage. Light is the default theme; Dark is available in settings.
 
+## Who’s online
+
+The presence panel shows who else has the page open right now, which set they want to practice, and a Challenge button for starting a live 1v1 match. Open it from the green online count in the header.
+
+![Who’s online panel showing live players and Challenge buttons](docs/who-is-online.webp)
+
 ## Run it
 
 ```bash
@@ -29,4 +35,5 @@ The UI suite uses Google Chrome through Playwright. Point it at another Chromium
 - `online.js`: presence, challenges, WebRTC duels
 - `cards.js`, `quizzes.js`, `christmas-carol.js`: quiz content
 - `grammar.js`: grammar skill sets, rule-based typed sentence grader, multiple-choice items, targeted hints, mastery storage
+- `docs/who-is-online.webp`: screenshot of the live presence panel used in this README
 - `tests/`: data validation, grammar checker tests, and end-to-end UI checks
