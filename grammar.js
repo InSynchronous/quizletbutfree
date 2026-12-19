@@ -3089,7 +3089,7 @@ const GRAMMAR_SETS = [
   }
 
   function modalOpen() {
-    return ["shop", "duel", "online-panel", "settings-panel"].some((id) => {
+    return ["finals-modal", "shop", "duel", "online-panel", "settings-panel"].some((id) => {
       const el = document.getElementById(id);
       return el && !el.hidden;
     });

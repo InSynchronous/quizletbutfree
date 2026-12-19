@@ -93,6 +93,9 @@ const shopEl = document.getElementById("shop");
 const shopOpenBtn = document.getElementById("shop-open");
 const shopCloseBtn = document.getElementById("shop-close");
 const shopCoinsEl = document.getElementById("shop-coins");
+const finalsModalEl = document.getElementById("finals-modal");
+const finalsCardEl = document.getElementById("finals-card");
+const finalsReopenBtn = document.getElementById("finals-reopen");
 const homeViewEl = document.getElementById("home-view");
 const studyViewEl = document.getElementById("study-view");
 const quizGridEl = document.getElementById("quiz-grid");
@@ -1214,7 +1217,7 @@ function initLibrary() {
     showToast(`Daily goal set to ${activity.goal} answers.`);
   });
   document.addEventListener("keydown", (event) => {
-    const overlayOpen = ["shop", "duel", "online-panel", "settings-panel"].some((id) => {
+    const overlayOpen = ["finals-modal", "shop", "duel", "online-panel", "settings-panel"].some((id) => {
       const el = document.getElementById(id);
       return el && !el.hidden;
     });
@@ -1922,11 +1925,11 @@ function getGrade(pct) {
   return "Rough round. Retry the misses first, then run the set again.";
 }
 
-function launchConfetti(n = 80) {
+function launchConfetti(n = 80, palette = null) {
   if (document.body.classList.contains("no-motion")) return;
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const rootStyle = getComputedStyle(document.documentElement);
-  const colors = ["--primary", "--primary-bright", "--green", "--blue", "--text-soft"]
+  const colors = palette || ["--primary", "--primary-bright", "--green", "--blue", "--text-soft"]
     .map((token) => rootStyle.getPropertyValue(token).trim())
     .filter(Boolean);
   for (let i = 0; i < n; i++) {
@@ -1940,6 +1943,54 @@ function launchConfetti(n = 80) {
     c.style.height = `${10 + Math.random() * 8}px`;
     document.body.appendChild(c);
     setTimeout(() => c.remove(), 5000);
+  }
+}
+
+const FINALS_CONFETTI_COLORS = ["#ffd166", "#ff7369", "#7ae0a8", "#fff1cf", "#79c9ff", "#ff9f43"];
+
+function launchFinalsBurst(n = 84) {
+  if (document.body.classList.contains("no-motion")) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement("div");
+    const cannon = i % 3 === 0;
+    c.className = cannon ? "confetti festive cannon" : "confetti festive";
+    c.style.background = pick(FINALS_CONFETTI_COLORS);
+    const size = 5 + Math.random() * 6;
+    c.style.width = `${size.toFixed(1)}px`;
+    c.style.height = `${(size * (0.7 + Math.random() * 1.1)).toFixed(1)}px`;
+    if (Math.random() < 0.28) c.style.borderRadius = "50%";
+    const spin = (Math.random() < 0.5 ? -1 : 1) * (220 + Math.random() * 640);
+    c.style.setProperty("--spin", `${spin.toFixed(0)}deg`);
+    c.style.setProperty("--s", (0.8 + Math.random() * 0.7).toFixed(2));
+    if (cannon) {
+      const leftSide = i % 2 === 0;
+      const dir = leftSide ? 1 : -1;
+      c.style.left = `${leftSide ? -14 : vw + 14}px`;
+      c.style.top = `${(vh * (0.88 + Math.random() * 0.08)).toFixed(1)}px`;
+      const targetX = dir * vw * (0.28 + Math.random() * 0.32);
+      const peakY = -vh * (0.42 + Math.random() * 0.3);
+      c.style.setProperty("--mx", `${(targetX * 0.62).toFixed(1)}px`);
+      c.style.setProperty("--my", `${peakY.toFixed(1)}px`);
+      c.style.setProperty("--ex", `${targetX.toFixed(1)}px`);
+      c.style.setProperty("--ey", `${(Math.abs(peakY) * 0.35 + vh * 0.16).toFixed(1)}px`);
+      c.style.setProperty("--mspin", `${(spin * 0.55).toFixed(0)}deg`);
+    } else {
+      c.style.left = `${(vw * (0.22 + Math.random() * 0.56)).toFixed(1)}px`;
+      c.style.top = `${(vh * (0.3 + Math.random() * 0.3)).toFixed(1)}px`;
+      const angle = Math.random() * Math.PI * 2;
+      const radius = Math.min(vw, vh) * (0.16 + Math.random() * 0.34);
+      c.style.setProperty("--ex", `${(Math.cos(angle) * radius * 1.35).toFixed(1)}px`);
+      c.style.setProperty("--ey", `${(Math.sin(angle) * radius * 0.9 + Math.min(vh * 0.18, 150)).toFixed(1)}px`);
+    }
+    const duration = 1.8 + Math.random() * 1.9;
+    const delay = Math.random() * 0.35;
+    c.style.animationDuration = `${duration.toFixed(2)}s`;
+    c.style.animationDelay = `${delay.toFixed(2)}s`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), (duration + delay + 0.2) * 1000);
   }
 }
 
@@ -2406,7 +2457,7 @@ if (quizSelectEl) {
 }
 
 document.addEventListener("keydown", (e) => {
-  const overlayOpen = ["shop", "duel", "online-panel", "settings-panel", "grammar-view"].some((id) => {
+  const overlayOpen = ["finals-modal", "shop", "duel", "online-panel", "settings-panel", "grammar-view"].some((id) => {
     const el = document.getElementById(id);
     return el && !el.hidden;
   });
@@ -2503,7 +2554,7 @@ if (shopEl) {
 }
 
 function initDialogFocusTrap() {
-  const overlays = ["shop", "duel", "online-panel"]
+  const overlays = ["finals-modal", "shop", "duel", "online-panel"]
     .map((id) => document.getElementById(id))
     .filter(Boolean);
   document.addEventListener("keydown", (event) => {
@@ -2923,6 +2974,62 @@ if (roFreeBtn) {
   });
 }
 
+const FINALS_NOTE_KEY = "quizzy-finals-note-dismissed";
+let finalsReturnFocus = null;
+
+function finalsNoteDismissed() {
+  try {
+    return localStorage.getItem(FINALS_NOTE_KEY) === "1";
+  } catch (_) {
+    return false;
+  }
+}
+
+function openFinalsModal() {
+  if (!finalsModalEl || !finalsModalEl.hidden) return;
+  const active = document.activeElement;
+  finalsReturnFocus = active && active !== document.body && !finalsModalEl.contains(active) ? active : null;
+  for (const id of ["shop", "duel", "online-panel", "settings-panel"]) {
+    const overlay = document.getElementById(id);
+    if (overlay) overlay.hidden = true;
+  }
+  document.getElementById("settings-open")?.setAttribute("aria-expanded", "false");
+  finalsModalEl.hidden = false;
+  finalsCardEl?.focus({ preventScroll: true });
+  launchConfetti(40, FINALS_CONFETTI_COLORS);
+  launchFinalsBurst(84);
+}
+
+function closeFinalsModal() {
+  if (!finalsModalEl || finalsModalEl.hidden) return;
+  finalsModalEl.hidden = true;
+  try {
+    localStorage.setItem(FINALS_NOTE_KEY, "1");
+  } catch (_) {}
+  const target = finalsReturnFocus;
+  finalsReturnFocus = null;
+  if (target && document.contains(target) && !finalsModalEl.contains(target)) {
+    target.focus({ preventScroll: true });
+  }
+}
+
+function initFinalsModal() {
+  if (!finalsModalEl) return;
+  document.getElementById("finals-close")?.addEventListener("click", closeFinalsModal);
+  document.getElementById("finals-dismiss")?.addEventListener("click", closeFinalsModal);
+  finalsReopenBtn?.addEventListener("click", openFinalsModal);
+  finalsModalEl.addEventListener("click", (event) => {
+    if (event.target === finalsModalEl) closeFinalsModal();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !finalsModalEl.hidden) {
+      event.preventDefault();
+      closeFinalsModal();
+    }
+  });
+  if (!finalsNoteDismissed()) openFinalsModal();
+}
+
 window.QuizzyApp = {
   startDuelMatch(quizId, questionOrder) {
     const quiz = QUIZZES[quizId];
@@ -2973,3 +3080,4 @@ updateCoinsUI();
 refreshBJ();
 refreshRO();
 routeFromHash();
+initFinalsModal();
